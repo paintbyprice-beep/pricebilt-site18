@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Bot-Gate Multi-Pass — &lt;500ms API Key Failover Router</title>
+<style>
+:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--grn:#238636;--em:#3fb950}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:18px;max-width:650px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:16px}.brand{font-weight:800;color:var(--gold)}.brand span{color:var(--txt)}
+.box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px}
+label{display:block;font-size:.74rem;color:var(--mut);text-transform:uppercase;font-weight:700;margin-bottom:5px}
+input,textarea{width:100%;background:#080c12;border:1px solid var(--bdr);color:var(--txt);border-radius:7px;padding:10px;font-family:monospace;font-size:.84rem;margin-bottom:12px}
+.btn{width:100%;background:var(--gold);color:#05080d;border:none;padding:12px;border-radius:8px;font-weight:800;cursor:pointer;margin-bottom:10px}
+.log{background:#06090f;border:1px solid var(--bdr);border-radius:8px;padding:10px;font-family:monospace;font-size:.78rem;color:var(--em);min-height:90px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">PRICE BUILT, <span>INC. // BOT-GATE</span></div><small style="color:var(--em)">&lt;500ms 429 FAILOVER</small></div>
+<div class="box">
+  <label>Target API Endpoint URL</label>
+  <input id="ep" value="https://github.com">
+  <label>Backup Bearer Keys (One Per Line — Auto-Rotates on 429/Timeout)</label>
+  <textarea id="keys" rows="3" placeholder="key_primary_01&#10;key_backup_02&#10;key_backup_03">key_primary_01
+key_backup_02</textarea>
+  <button class="btn" onclick="route()">&#9889; Execute Failover Pass</button>
+  <div class="log" id="log">Ready. Enter endpoint and keys to run failover pass.</div>
+</div>
+<script>
+async function route(){const ep=document.getElementById('ep').value.trim(),ks=document.getElementById('keys').value.split('\n').map(s=>s.trim()).filter(Boolean),lg=document.getElementById('log');lg.textContent='Starting Multi-Pass...\n';for(let i=0;i<ks.length;i++){const t0=performance.now();try{const r=await fetch(ep,{headers:{Authorization:'Bearer '+ks[i]}});const ms=Math.round(performance.now()-t0);if(r.status===429||r.status>=500){lg.textContent+=`[Key #${i+1}] HTTP ${r.status} in ${ms}ms -> Rotating next key...\n`;continue}const txt=await r.text();lg.textContent+=`[Key #${i+1}] SUCCESS (HTTP ${r.status}) in ${ms}ms:\n${txt.slice(0,220)}`;return}catch(e){lg.textContent+=`[Key #${i+1}] Network/CORS err -> Rotating...\n`}}lg.textContent+='All keys exhausted.'}
+</script>
+</body>
+</html>
