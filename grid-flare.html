@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Grid-Flare — Offline GPS Homing Beacon &amp; SOS Strobe</title>
+<style>
+:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--grn:#238636;--em:#3fb950;--red:#da3633}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:18px;max-width:620px;margin:0 auto;line-height:1.45;transition:background .1s}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:18px}
+.brand{font-weight:800;color:var(--gold);letter-spacing:.06em;font-size:.98rem}.brand span{color:var(--txt)}
+.badge{font-family:monospace;font-size:.7rem;color:var(--em);border:1px solid rgba(63,185,80,.4);padding:3px 8px;border-radius:99px}
+.box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:18px;margin-bottom:16px}
+.readout{font-family:monospace;font-size:1.1rem;color:var(--gold);margin:8px 0}
+.big{font-size:2.1rem;font-weight:800;color:var(--em);font-family:monospace;margin:6px 0}
+.sub{font-size:.82rem;color:var(--mut);margin-bottom:12px}
+.btn{width:100%;background:var(--gold);color:#05080d;border:none;padding:13px;border-radius:8px;font-weight:800;font-size:.95rem;cursor:pointer;margin-bottom:10px}
+.btn-g{background:var(--grn);color:#fff}
+.btn-r{background:var(--red);color:#fff}
+.foot{text-align:center;font-size:.75rem;color:var(--mut);margin-top:16px}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">PRICE BUILT, <span>INC. // GRID-FLARE</span></div><div class="badge">OFFLINE SAT-GPS</div></div>
+<div class="box">
+  <div class="sub">LIVE SATELLITE COORDINATES (NO CELL OR DATA NEEDED)</div>
+  <div class="readout" id="pos">Acquiring GPS satellites...</div>
+  <div class="sub" id="acc">Accuracy: --</div>
+  <button class="btn btn-g" onclick="pinBase()">&#128205; Lock Base / Truck / Camp Pin Here</button>
+  <button class="btn" onclick="copyPos()">&#128203; Copy SOS Coordinates for Text / Sonic-Link</button>
+</div>
+<div class="box" id="navBox" style="display:none">
+  <div class="sub">RETURN DISTANCE &amp; BEARING TO LOCKED BASE PIN</div>
+  <div class="big" id="dist">--</div>
+  <div class="readout" id="bear">Bearing: --</div>
+</div>
+<div class="box">
+  <button class="btn btn-r" id="strobeBtn" onclick="toggleStrobe()">&#128680; Activate High-Visibility SOS Strobe</button>
+</div>
+<div class="foot">100% Offline Hardware GPS &bull; Zero Map Downloads &bull; Price Built, Inc.</div>
+<script>
+let cur=null,base=JSON.parse(localStorage.getItem('gf_base')||'null'),stTimer=null,fl=false;
+if(base)document.getElementById('navBox').style.display='block';
+navigator.geolocation&&navigator.geolocation.watchPosition(p=>{cur={lat:p.coords.latitude,lon:p.coords.longitude};document.getElementById('pos').textContent=cur.lat.toFixed(6)+', '+cur.lon.toFixed(6);document.getElementById('acc').textContent='Satellite Lock Accuracy: ±'+Math.round(p.coords.accuracy*3.28084)+' ft';if(base)calc()},e=>{document.getElementById('pos').textContent='Enable Location/GPS permission in browser.'},{enableHighAccuracy:true});
+function pinBase(){if(!cur)return alert('Waiting for GPS lock...');base=cur;localStorage.setItem('gf_base',JSON.stringify(base));document.getElementById('navBox').style.display='block';calc();alert('Base Pin Saved Offline!')}
+function calc(){const R=6371000,r=d=>d*Math.PI/180,dLat=r(base.lat-cur.lat),dLon=r(base.lon-cur.lon),a=Math.sin(dLat/2)**2+Math.cos(r(cur.lat))*Math.cos(r(base.lat))*Math.sin(dLon/2)**2,m=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)),ft=m*3.28084;document.getElementById('dist').textContent=ft<1500?Math.round(ft)+' ft':(ft/5280).toFixed(2)+' mi';const y=Math.sin(dLon)*Math.cos(r(base.lat)),x=Math.cos(r(cur.lat))*Math.sin(r(base.lat))-Math.sin(r(cur.lat))*Math.cos(r(base.lat))*Math.cos(dLon),br=(Math.atan2(y,x)*180/Math.PI+360)%360,dirs=['N','NE','E','SE','S','SW','W','NW'];document.getElementById('bear').textContent='Heading: '+Math.round(br)+'° '+dirs[Math.round(br/45)%8]}
+function copyPos(){if(!cur)return alert('Waiting for GPS lock...');navigator.clipboard.writeText('SOS GPS: '+cur.lat.toFixed(6)+', '+cur.lon.toFixed(6));alert('Coordinates copied!')}
+function toggleStrobe(){if(stTimer){clearInterval(stTimer);stTimer=null;document.body.style.background='#05080d';document.getElementById('strobeBtn').textContent='🚨 Activate High-Visibility SOS Strobe';return}document.getElementById('strobeBtn').textContent='⏹ Stop SOS Strobe';stTimer=setInterval(()=>{fl=!fl;document.body.style.background=fl?'#ffffff':'#da3633'},140)}
+</script>
+</body>
+</html>
