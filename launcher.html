@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Pricebilt Work Launcher — Offline HTML/JS Sandbox</title>
+<style>
+:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--grn:#238636;--em:#3fb950}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:860px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:14px}.brand{font-weight:800;color:var(--gold)}.brand span{color:var(--txt)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.btn{background:var(--gold);color:#05080d;border:none;padding:10px 14px;border-radius:7px;font-weight:800;cursor:pointer}.btn-g{background:var(--grn);color:#fff}
+textarea{width:100%;height:180px;background:#080c12;border:1px solid var(--bdr);color:var(--em);border-radius:8px;padding:12px;font-family:monospace;font-size:.82rem;margin-bottom:12px}
+iframe{width:100%;height:340px;background:#fff;border:1px solid var(--gold);border-radius:8px}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">PRICE BUILT, <span>INC. // WORK LAUNCHER</span></div><small style="color:var(--em)">OFFLINE SANDBOX</small></div>
+<div class="bar">
+  <input type="file" id="f" accept=".html,.htm" onchange="loadFile()" style="color:var(--mut)">
+  <button class="btn btn-g" onclick="run()">&#9654; Run Sandbox</button>
+</div>
+<textarea id="code" placeholder="Load any local .html utility above or paste HTML/JS code here to execute offline...">&lt;h2 style="font-family:sans-serif;padding:20px"&gt;Pricebilt Sandbox Ready &amp;mdash; Load any .html file above!&lt;/h2&gt;</textarea>
+<iframe id="frame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+<script>
+function loadFile(){const f=document.getElementById('f').files[0];if(!f)return;const r=new FileReader();r.onload=e=>{document.getElementById('code').value=e.target.result;run()};r.readAsText(f)}
+function run(){document.getElementById('frame').srcdoc=document.getElementById('code').value}run();
+</script>
+</body>
+</html>
