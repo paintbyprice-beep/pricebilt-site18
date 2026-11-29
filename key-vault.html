@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Key-Vault &amp; .env Guard — Offline Log Sanitizer</title>
+<style>
+:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--grn:#238636;--em:#3fb950}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:18px;max-width:680px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:16px}.brand{font-weight:800;color:var(--gold)}.brand span{color:var(--txt)}
+.box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px}
+textarea{width:100%;min-height:130px;background:#080c12;border:1px solid var(--bdr);color:var(--txt);border-radius:8px;padding:12px;font-family:monospace;font-size:.84rem;margin-bottom:12px}
+.btn{width:100%;background:var(--gold);color:#05080d;border:none;padding:12px;border-radius:8px;font-weight:800;cursor:pointer;margin-bottom:10px}.btn-g{background:var(--grn);color:#fff}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">PRICE BUILT, <span>INC. // KEY-VAULT</span></div><small style="color:var(--em)">AIR-GAPPED SCRUBBER</small></div>
+<div class="box">
+  <textarea id="raw" placeholder="Paste raw terminal logs, .env files, or JSON containing sk_live_..., Bearer tokens, or 0x private keys..."></textarea>
+  <button class="btn" onclick="scrub()">&#128737; Scrub All Secret Keys &amp; Tokens Locally</button>
+  <textarea id="clean" readonly placeholder="Sanitized output appears here..."></textarea>
+  <button class="btn btn-g" onclick="cp()">&#128203; Copy Safe Log</button>
+</div>
+<script>
+function scrub(){let s=document.getElementById('raw').value;s=s.replace(/(sk|pk|rk)_(live|test)_[A-Za-z0-9]{10,}/g,'$1_$2_[REDACTED]');s=s.replace(/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi,'Bearer [REDACTED]');s=s.replace(/\b0x[a-fA-F0-9]{32,64}\b/g,'0x[REDACTED_HEX]');s=s.replace(/(API_KEY|SECRET|TOKEN|PASSWORD)\s*=\s*["']?[^\s"']+["']?/gi,'$1=[REDACTED]');document.getElementById('clean').value=s}
+function cp(){navigator.clipboard.writeText(document.getElementById('clean').value);alert('Sanitized log copied!')}
+</script>
+</body>
+</html>
