@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Price-Pulse — Crypto Arbitrage &amp; Net Spread Calculator</title>
+<style>
+:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--em:#3fb950;--red:#da3633}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:18px;max-width:620px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:16px}.brand{font-weight:800;color:var(--gold)}.brand span{color:var(--txt)}
+.box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:.74rem;color:var(--mut);text-transform:uppercase;font-weight:700;margin-bottom:4px}
+input{width:100%;background:#080c12;border:1px solid var(--bdr);color:var(--txt);border-radius:7px;padding:10px;font-size:.92rem;margin-bottom:12px}
+.res{background:#06090f;border:1px solid var(--gold);border-radius:8px;padding:14px;font-family:monospace;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">PRICE BUILT, <span>INC. // PRICE-PULSE</span></div><small style="color:var(--em)">NET SPREAD ENGINE</small></div>
+<div class="box">
+  <div class="row">
+    <div><label>Buy Price ($)</label><input type="number" id="b" value="94200" step="any" oninput="run()"></div>
+    <div><label>Sell Price ($)</label><input type="number" id="s" value="94650" step="any" oninput="run()"></div>
+    <div><label>Trade Size ($ USD)</label><input type="number" id="sz" value="5000" oninput="run()"></div>
+    <div><label>Total Fees + Slippage (%)</label><input type="number" id="fee" value="0.25" step="any" oninput="run()"></div>
+  </div>
+  <div class="res" id="out"></div>
+</div>
+<script>
+function run(){const b=+document.getElementById('b').value||0,s=+document.getElementById('s').value||0,sz=+document.getElementById('sz').value||0,f=+document.getElementById('fee').value||0;if(!b)return;const gross=((s-b)/b)*sz,fees=sz*(f/100),net=gross-fees,pct=((net/sz)*100).toFixed(3);document.getElementById('out').innerHTML=`Gross Spread: $${gross.toFixed(2)}<br>Fees &amp; Slippage: -$${fees.toFixed(2)}<br><strong style="color:${net>=0?'var(--em)':'var(--red)'};font-size:1.1rem">Net Profit: $${net.toFixed(2)} (${pct}%)</strong>`}run();
+</script>
+</body>
+</html>
