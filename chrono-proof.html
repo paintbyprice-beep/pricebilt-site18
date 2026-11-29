@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Chrono-Proof — Offline SHA-256 Photo &amp; File Notary</title>
+<style>
+:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--grn:#238636;--em:#3fb950;--red:#da3633}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:18px;max-width:620px;margin:0 auto;line-height:1.45}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:18px}
+.brand{font-weight:800;color:var(--gold);letter-spacing:.06em;font-size:.98rem}.brand span{color:var(--txt)}
+.badge{font-family:monospace;font-size:.7rem;color:var(--em);border:1px solid rgba(63,185,80,.4);padding:3px 8px;border-radius:99px}
+.box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:18px;margin-bottom:16px}
+label{display:block;font-size:.78rem;color:var(--mut);text-transform:uppercase;font-weight:700;margin-bottom:6px;letter-spacing:.04em}
+input[type=file],input[type=text]{width:100%;background:#080c12;border:1px solid var(--bdr);color:var(--txt);border-radius:8px;padding:12px;font-size:.9rem;margin-bottom:14px}
+.btn{width:100%;background:var(--gold);color:#05080d;border:none;padding:13px;border-radius:8px;font-weight:800;font-size:.95rem;cursor:pointer;margin-bottom:8px}
+.btn-g{background:var(--grn);color:#fff}
+.cert{background:#06090f;border:1px solid var(--gold);border-radius:10px;padding:14px;font-family:monospace;font-size:.78rem;word-break:break-all;display:none;margin-top:10px}
+.cert b{color:var(--gold);display:block;margin-top:8px}.cert span{color:var(--em)}
+.v-ok{color:var(--em);font-weight:800;margin-top:8px}.v-no{color:var(--red);font-weight:800;margin-top:8px}
+.foot{text-align:center;font-size:.75rem;color:var(--mut);margin-top:16px}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">PRICE BUILT, <span>INC. // CHRONO-PROOF</span></div><div class="badge">SHA-256 NOTARY</div></div>
+<div class="box">
+  <label>1. Select Photo, Video, PDF, or Contract</label>
+  <input type="file" id="f1" onchange="sealFile()">
+  <label>Optional Note / Location / Case Label</label>
+  <input type="text" id="note" placeholder="e.g. Front bumper inspection before repair">
+  <button class="btn" onclick="sealFile()">&#128272; Generate Tamper-Proof SHA-256 Seal</button>
+  <div class="cert" id="cert">
+    <b>FILE NAME:</b><span id="cName"></span>
+    <b>FILE SIZE:</b><span id="cSize"></span>
+    <b>UTC TIMESTAMP:</b><span id="cTime"></span>
+    <b>NOTE:</b><span id="cNote"></span>
+    <b>SHA-256 FINGERPRINT:</b><span id="cHash"></span>
+    <button class="btn btn-g" style="margin-top:12px" onclick="dlCert()">&#128229; Download Verification Certificate (.txt)</button>
+  </div>
+</div>
+<div class="box">
+  <label>2. Verify Any File Against a Saved Hash</label>
+  <input type="text" id="vHash" placeholder="Paste original 64-character SHA-256 hash here">
+  <input type="file" id="f2" onchange="verifyFile()">
+  <div id="vRes"></div>
+</div>
+<div class="foot">100% Offline Cryptographic Hashing &bull; Zero Files Uploaded &bull; Price Built, Inc.</div>
+<script>
+let lastCert='';
+/** @param {File} file */
+async function sha256(file){const buf=await file.arrayBuffer(),dig=await crypto.subtle.digest('SHA-256',buf);return Array.from(new Uint8Array(dig)).map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function sealFile(){const inp=/** @type {HTMLInputElement} */(document.getElementById('f1')),f=inp.files&&inp.files[0];if(!f)return;const h=await sha256(f),t=new Date().toISOString(),n=/** @type {HTMLInputElement} */(document.getElementById('note')).value||'None';document.getElementById('cName').textContent=f.name;document.getElementById('cSize').textContent=f.size+' bytes';document.getElementById('cTime').textContent=t;document.getElementById('cNote').textContent=n;document.getElementById('cHash').textContent=h;document.getElementById('cert').style.display='block';lastCert=`PRICE BUILT, INC. — CHRONO-PROOF CERTIFICATE\nFile: ${f.name}\nSize: ${f.size} bytes\nUTC Time: ${t}\nNote: ${n}\nSHA-256: ${h}\n`}
+function dlCert(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lastCert],{type:'text/plain'}));a.download='chrono-proof-receipt.txt';a.click()}
+async function verifyFile(){const inp=/** @type {HTMLInputElement} */(document.getElementById('f2')),f=inp.files&&inp.files[0],orig=/** @type {HTMLInputElement} */(document.getElementById('vHash')).value.trim().toLowerCase(),r=document.getElementById('vRes');if(!f||!orig)return;const h=await sha256(f);r.innerHTML=h===orig?'<div class="v-ok">&#9989; VERIFIED AUTHENTIC — Exact 100% byte-for-byte match.</div>':'<div class="v-no">&#10060; MISMATCH DETECTED — File was modified or does not match hash.</div>'}
+</script>
+</body>
+</html>
