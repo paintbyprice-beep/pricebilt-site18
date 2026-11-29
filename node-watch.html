@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Node-Watch — Endpoint &amp; RPC Latency Monitor</title>
+<style>
+:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--em:#3fb950;--red:#da3633}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:18px;max-width:650px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:16px}.brand{font-weight:800;color:var(--gold)}.brand span{color:var(--txt)}
+.bar{display:flex;gap:8px;margin-bottom:14px}input{flex:1;background:#080c12;border:1px solid var(--bdr);color:var(--txt);border-radius:7px;padding:10px;font-size:.9rem}
+.btn{background:var(--gold);color:#05080d;border:none;padding:10px 16px;border-radius:7px;font-weight:800;cursor:pointer}
+.row{background:var(--card);border:1px solid var(--bdr);border-radius:9px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-family:monospace;font-size:.84rem}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">PRICE BUILT, <span>INC. // NODE-WATCH</span></div><small style="color:var(--em)">LIVE TELEMETRY</small></div>
+<div class="bar"><input id="u" placeholder="https://solana.com"><button class="btn" onclick="add()">+ Ping</button></div>
+<div id="list"></div>
+<script>
+let urls=['https://pricebilt.info','https://github.com'];
+function add(){const v=document.getElementById('u').value.trim();if(v){urls.push(v);document.getElementById('u').value='';pingAll()}}
+async function pingAll(){const el=document.getElementById('list');el.innerHTML='';for(const u of urls){const t0=performance.now();let st='ONLINE',col='var(--em)';try{await fetch(u,{mode:'no-cors',cache:'no-store'})}catch(e){st='UNREACHABLE';col='var(--red)'}const ms=Math.round(performance.now()-t0);el.innerHTML+=`<div class="row"><span>${u}</span><b style="color:${col}">${st} (${ms} ms)</b></div>`}}
+pingAll();setInterval(pingAll,15000);
+</script>
+</body>
+</html>
