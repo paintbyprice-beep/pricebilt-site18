@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Cam-Deck — Multi-Band 2.4GHz / 5GHz Local Camera Viewer</title>
+<style>
+:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--grn:#238636;--em:#3fb950;--red:#da3633}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:960px;margin:0 auto;line-height:1.45}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:16px}
+.brand{font-weight:800;color:var(--gold);letter-spacing:.06em;font-size:.98rem}.brand span{color:var(--txt)}
+.badge{font-family:monospace;font-size:.7rem;color:var(--em);border:1px solid rgba(63,185,80,.4);padding:3px 9px;border-radius:99px}
+.bar{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:14px;display:grid;grid-template-columns:1fr 2fr 1fr auto;gap:8px;margin-bottom:16px}
+@media(max-width:720px){.bar{grid-template-columns:1fr}}
+input,select{background:#080c12;border:1px solid var(--bdr);color:var(--txt);border-radius:7px;padding:10px;font-size:.88rem;width:100%}
+.btn{background:var(--gold);color:#05080d;border:none;padding:10px 16px;border-radius:7px;font-weight:800;font-size:.88rem;cursor:pointer;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.cam{background:var(--card);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.chead{padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);font-size:.84rem}
+.chead b{color:var(--gold)}.band{font-family:monospace;font-size:.68rem;color:var(--em);background:rgba(63,185,80,.12);padding:2px 6px;border-radius:4px;margin-left:6px}
+.vwrap{background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.vwrap img{width:100%;height:100%;object-fit:contain}
+.err{color:var(--mut);font-size:.78rem;padding:12px;text-align:center}
+.cfoot{padding:8px 12px;display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--bdr)}
+.sbtn{background:#1b2432;color:var(--txt);border:1px solid var(--bdr);padding:6px 10px;border-radius:6px;font-size:.76rem;font-weight:700;cursor:pointer}
+.sbtn.del{color:#ff7b72;border-color:rgba(218,54,51,.4)}
+.foot{text-align:center;font-size:.75rem;color:var(--mut);margin-top:20px}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">PRICE BUILT, <span>INC. // CAM-DECK</span></div><div class="badge">2.4GHz + 5GHz LAN</div></div>
+<div class="bar">
+  <input id="cName" placeholder="Label (e.g. Driveway 2.4G)">
+  <input id="cUrl" placeholder="http://192.168.1 or /snapshot.jpg">
+  <select id="cMode"><option value="mjpeg">Live MJPEG Stream</option><option value="snap">Snapshot Poll (1s)</option></select>
+  <button class="btn" onclick="addCam()">+ Add Camera</button>
+</div>
+<div class="grid" id="grid"></div>
+<div class="foot">100% Local LAN Video Monitor &bull; Supports 2.4GHz &amp; 5GHz IP Cameras &bull; Price Built, Inc.</div>
+<script>
+let cams=JSON.parse(localStorage.getItem('pb_cams')||'[]'),timers=[];
+function save(){localStorage.setItem('pb_cams',JSON.stringify(cams))}
+function addCam(){const name=document.getElementById('cName').value.trim()||'Camera '+(cams.length+1),url=document.getElementById('cUrl').value.trim(),mode=document.getElementById('cMode').value;if(!url)return alert('Enter a local camera HTTP stream or snapshot URL.');cams.push({id:Date.now(),name,url,mode});save();document.getElementById('cName').value='';document.getElementById('cUrl').value='';render()}
+function delCam(id){cams=cams.filter(c=>c.id!==id);save();render()}
+function snap(url,name){const a=document.createElement('a');a.href=url;a.target='_blank';a.download=name.replace(/\s+/g,'_')+'_'+Date.now()+'.jpg';a.click()}
+function render(){timers.forEach(clearInterval);timers=[];const g=document.getElementById('grid');if(!cams.length){g.innerHTML='<div class="cam" style="padding:24px;text-align:center;color:var(--mut)">No cameras added yet. Enter a 2.4GHz or 5GHz local IP camera URL above (HTTP MJPEG or Snapshot JPG) to start monitoring.</div>';return}g.innerHTML=cams.map(c=>`<div class="cam"><div class="chead"><div><b>${c.name}</b><span class="band">2.4G/5G LAN</span></div><small style="color:var(--mut)">${c.mode.toUpperCase()}</small></div><div class="vwrap" id="v_${c.id}"><img id="img_${c.id}" src="${c.url}" onerror="document.getElementById('v_${c.id}').innerHTML='<div class=err>Stream offline or requires local RTSP-to-HTTP bridge (go2rtc).<br>${c.url}</div>'"></div><div class="cfoot"><button class="sbtn" onclick="snap('${c.url}','${c.name}')">&#128247; Open / Save Frame</button><button class="sbtn del" onclick="delCam(${c.id})">Remove</button></div></div>`).join('');cams.forEach(c=>{if(c.mode==='snap'){timers.push(setInterval(()=>{const el=document.getElementById('img_'+c.id);if(el)el.src=c.url+(c.url.includes('?')?'&':'?')+'t='+Date.now()},1000))}})}
+render();
+</script>
+</body>
+</html>
