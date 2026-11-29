@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Satoshi-Split — Offline Treasury &amp; Revenue Router</title>
+<style>
+:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--grn:#238636;--em:#3fb950}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:18px;max-width:620px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:16px}.brand{font-weight:800;color:var(--gold)}.brand span{color:var(--txt)}
+.box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:.75rem;color:var(--mut);text-transform:uppercase;font-weight:700;margin-bottom:5px}
+input{width:100%;background:#080c12;border:1px solid var(--bdr);color:var(--txt);border-radius:7px;padding:10px;font-size:.95rem;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.out{background:#06090f;border:1px solid var(--gold);border-radius:8px;padding:12px;font-family:monospace;font-size:.85rem}
+.out div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #1a2230}.out b{color:var(--em)}
+.btn{width:100%;background:var(--gold);color:#05080d;border:none;padding:12px;border-radius:8px;font-weight:800;cursor:pointer;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">PRICE BUILT, <span>INC. // SATOSHI-SPLIT</span></div><small style="color:var(--em)">OFFLINE ROUTER</small></div>
+<div class="box">
+  <label>Incoming Payout Amount ($ USD or BTC/Sats)</label>
+  <input type="number" id="amt" value="1000" oninput="calc()">
+  <div class="row">
+    <div><label>Tax Reserve (%)</label><input type="number" id="pTax" value="25" oninput="calc()"></div>
+    <div><label>Cold Storage (%)</label><input type="number" id="pCold" value="35" oninput="calc()"></div>
+    <div><label>Ops / Tools (%)</label><input type="number" id="pOps" value="15" oninput="calc()"></div>
+    <div><label>Owner Draw (%)</label><input type="number" id="pDraw" value="25" oninput="calc()"></div>
+  </div>
+  <div class="out" id="res"></div>
+  <button class="btn" onclick="cp()">&#128203; Copy Ledger Breakdown</button>
+</div>
+<script>
+let txt='';function calc(){const a=parseFloat(document.getElementById('amt').value)||0,t=+document.getElementById('pTax').value||0,c=+document.getElementById('pCold').value||0,o=+document.getElementById('pOps').value||0,d=+document.getElementById('pDraw').value||0,tot=t+c+o+d;const vT=(a*t/100).toFixed(2),vC=(a*c/100).toFixed(2),vO=(a*o/100).toFixed(2),vD=(a*d/100).toFixed(2);document.getElementById('res').innerHTML=`<div><span>Tax Reserve (${t}%):</span><b>$${vT}</b></div><div><span>Cold Storage (${c}%):</span><b>$${vC}</b></div><div><span>Ops Float (${o}%):</span><b>$${vO}</b></div><div><span>Owner Draw (${d}%):</span><b>$${vD}</b></div><div style="border:none;color:${tot===100?'var(--em)':'#ff7b72'}"><span>Total Allocation:</span><b>${tot}%</b></div>`;txt=`Satoshi-Split ($${a}): Tax $${vT} | Cold $${vC} | Ops $${vO} | Draw $${vD}`}function cp(){navigator.clipboard.writeText(txt);alert('Split ledger copied!')}calc();
+</script>
+</body>
+</html>
