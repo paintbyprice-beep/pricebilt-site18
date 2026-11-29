@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Ghost-Note — Air-Gapped AES-256 Dead-Drop &amp; Whisper Vault</title>
+<style>
+:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--grn:#238636;--em:#3fb950;--red:#da3633}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:18px;max-width:620px;margin:0 auto;line-height:1.45}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:18px}
+.brand{font-weight:800;color:var(--gold);letter-spacing:.06em;font-size:1rem}.brand span{color:var(--txt)}
+.badge{font-family:monospace;font-size:.7rem;color:var(--em);border:1px solid rgba(63,185,80,.4);padding:3px 8px;border-radius:99px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.tab{background:var(--card);border:1px solid var(--bdr);color:var(--mut);padding:11px;border-radius:8px;font-weight:700;cursor:pointer;font-size:.9rem}
+.tab.act{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.1)}
+.box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:18px}
+label{display:block;font-size:.78rem;color:var(--mut);text-transform:uppercase;font-weight:700;margin-bottom:6px;letter-spacing:.04em}
+textarea,input{width:100%;background:#080c12;border:1px solid var(--bdr);color:var(--txt);border-radius:8px;padding:12px;font-size:.95rem;margin-bottom:14px;font-family:inherit}
+textarea{min-height:105px;resize:vertical}
+.btn{width:100%;background:var(--gold);color:#05080d;border:none;padding:13px;border-radius:8px;font-weight:800;font-size:.95rem;cursor:pointer;margin-bottom:10px}
+.btn-g{background:var(--grn);color:#fff}
+.btn-r{background:var(--red);color:#fff}
+.out{background:#06090f;border:1px dashed var(--gold);border-radius:8px;padding:12px;font-family:monospace;font-size:.78rem;word-break:break-all;color:var(--em);margin-top:8px;display:none}
+.msg{font-size:.95rem;color:var(--txt);white-space:pre-wrap;margin-bottom:10px}
+.foot{text-align:center;font-size:.75rem;color:var(--mut);margin-top:20px}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">PRICE BUILT, <span>INC. // GHOST-NOTE</span></div><div class="badge">AES-256 OFFLINE</div></div>
+<div class="tabs">
+  <button class="tab act" id="t1" onclick="sw(1)">1. Seal Dead-Drop</button>
+  <button class="tab" id="t2" onclick="sw(2)">2. Unlock Drop</button>
+</div>
+<div class="box" id="p1">
+  <label>Secret Message, Wi-Fi Pass, or API Key</label>
+  <textarea id="sec" placeholder="Type anything private... Zero servers ever see this."></textarea>
+  <label>Shared Secret PIN or Passphrase</label>
+  <input id="pin1" type="password" placeholder="e.g. 4829 or family-code">
+  <button class="btn" onclick="seal()">&#128274; Seal AES-256 Dead-Drop</button>
+  <div class="out" id="res1">
+    <div id="cipherTxt" style="margin-bottom:10px"></div>
+    <button class="btn btn-g" onclick="cp()">&#128203; Copy Encrypted Drop Code</button>
+    <button class="btn" onclick="dlFile()">&#128229; Download Standalone Vault File (.html)</button>
+  </div>
+</div>
+<div class="box" id="p2" style="display:none">
+  <label>Paste Encrypted Drop Code</label>
+  <textarea id="inp" placeholder="Paste GHOST1:... code here"></textarea>
+  <label>Enter Secret PIN or Passphrase</label>
+  <input id="pin2" type="password" placeholder="Enter PIN to decrypt">
+  <button class="btn btn-g" onclick="openDrop()">&#128275; Decrypt &amp; Read Now</button>
+  <div class="out" id="res2">
+    <div class="msg" id="plainTxt"></div>
+    <button class="btn btn-r" onclick="burn()">&#128293; Burn &amp; Wipe From Screen Memory</button>
+  </div>
+</div>
+<div class="foot">100% Local WebCrypto AES-256-GCM &bull; Zero Cloud &bull; Price Built, Inc.</div>
+<script>
+function sw(n){document.getElementById('p1').style.display=n===1?'block':'none';document.getElementById('p2').style.display=n===2?'block':'none';document.getElementById('t1').className=n===1?'tab act':'tab';document.getElementById('t2').className=n===2?'tab act':'tab'}
+async function dk(p,s){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:100000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(){const txt=document.getElementById('sec').value,p=document.getElementById('pin1').value;if(!txt||!p)return alert('Enter both a message and PIN.');const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await dk(p,s),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(txt))),buf=new Uint8Array(28+ct.length);buf.set(s,0);buf.set(iv,16);buf.set(ct,28);const b64='GHOST1:'+btoa(String.fromCharCode(...buf));document.getElementById('cipherTxt').textContent=b64;document.getElementById('res1').style.display='block'}
+function cp(){navigator.clipboard.writeText(document.getElementById('cipherTxt').textContent);alert('Encrypted Drop Code copied! Text or email it anywhere safely.')}
+function dlFile(){const c=document.getElementById('cipherTxt').textContent,h=document.documentElement.outerHTML.replace('id="inp" placeholder="Paste GHOST1:... code here">','id="inp">'+c);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>'+h],{type:'text/html'}));a.download='ghost-drop-locked.html';a.click()}
+async function openDrop(){try{const raw=document.getElementById('inp').value.trim().replace(/^GHOST1:/,''),p=document.getElementById('pin2').value,bin=Uint8Array.from(atob(raw),c=>c.charCodeAt(0)),s=bin.slice(0,16),iv=bin.slice(16,28),ct=bin.slice(28),k=await dk(p,s),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct);document.getElementById('plainTxt').textContent=new TextDecoder().decode(pt);document.getElementById('res2').style.display='block'}catch(e){alert('Wrong PIN or damaged drop code.')}}
+function burn(){document.getElementById('inp').value='';document.getElementById('pin2').value='';document.getElementById('plainTxt').textContent='';document.getElementById('res2').style.display='none';alert('Memory wiped cleanly.')}
+</script>
+</body>
+</html>
