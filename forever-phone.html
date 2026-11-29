@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Forever Phone — Session Continuity &amp; Failover Bridge</title>
+<style>
+:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--grn:#238636;--em:#3fb950}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:18px;max-width:650px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:16px}.brand{font-weight:800;color:var(--gold)}.brand span{color:var(--txt)}
+.box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px}
+.stat{font-family:monospace;font-size:.84rem;color:var(--em);margin-bottom:12px}
+textarea{width:100%;min-height:130px;background:#080c12;border:1px solid var(--bdr);color:var(--txt);border-radius:8px;padding:12px;font-size:.92rem;margin-bottom:12px}
+.btn{width:100%;background:var(--gold);color:#05080d;border:none;padding:12px;border-radius:8px;font-weight:800;cursor:pointer;margin-bottom:8px}.btn-g{background:var(--grn);color:#fff}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">PRICE BUILT, <span>INC. // FOREVER PHONE</span></div><small style="color:var(--em)">FAILOVER BRIDGE</small></div>
+<div class="box">
+  <div class="stat" id="net">Network Status: Checking...</div>
+  <textarea id="pad" placeholder="Persistent offline scratchpad &amp; session handoff buffer (auto-saves locally even if connection drops)..."></textarea>
+  <button class="btn btn-g" onclick="exportBundle()">&#128229; Export Portable Session Snapshot (.json)</button>
+  <button class="btn" onclick="cp()">&#128203; Copy Buffer for Instant Device Handoff</button>
+</div>
+<script>
+const pad=document.getElementById('pad'),net=document.getElementById('net');pad.value=localStorage.getItem('fp_buf')||'';pad.oninput=()=>localStorage.setItem('fp_buf',pad.value);function upd(){net.textContent='Connection State: '+(navigator.onLine?'ONLINE (Ready for Sync)':'OFFLINE (Local Failover Cache Active)')}window.addEventListener('online',upd);window.addEventListener('offline',upd);upd();function cp(){navigator.clipboard.writeText(pad.value);alert('Session buffer copied!')}function exportBundle(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({ts:new Date().toISOString(),data:pad.value},null,2)],{type:'application/json'}));a.download='forever-phone-session.json';a.click()}
+</script>
+</body>
+</html>
