@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sonic-Link Mk-II — Offline Acoustic &amp; Flash Transceiver</title>
+<style>
+:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--grn:#238636;--em:#3fb950}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:18px;max-width:620px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:16px}.brand{font-weight:800;color:var(--gold)}.brand span{color:var(--txt)}
+.box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;margin-bottom:14px}
+textarea{width:100%;min-height:85px;background:#080c12;border:1px solid var(--bdr);color:var(--txt);border-radius:8px;padding:10px;font-size:.95rem;margin-bottom:10px}
+.btn{width:100%;background:var(--gold);color:#05080d;border:none;padding:12px;border-radius:8px;font-weight:800;cursor:pointer;margin-bottom:8px}.btn-g{background:var(--grn);color:#fff}
+.st{font-family:monospace;font-size:.8rem;color:var(--em);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">PRICE BUILT, <span>INC. // SONIC-LINK MK-II</span></div><small style="color:var(--em)">AIRPLANE MODE</small></div>
+<div class="box">
+  <textarea id="msg" placeholder="Enter message or tap SOS GPS below..."></textarea>
+  <button class="btn btn-g" onclick="addGps()">&#128205; Insert Live Offline GPS Coordinates</button>
+  <button class="btn" onclick="txAudio()">&#128266; Transmit Acoustic FSK Chirp Packet</button>
+  <button class="btn" onclick="txMorse()">&#128294; Pulse Screen / Morse Beacon</button>
+  <div class="st" id="st">Ready for zero-network air-gap transmission.</div>
+</div>
+<script>
+const M={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.','.':'.-.-.-',',':'--..--','-':'-....-',' ':'/'};
+function addGps(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{document.getElementById('msg').value+=` GPS:${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`;document.getElementById('st').textContent='GPS coordinates locked.'},()=>alert('Enable GPS permission.'))}
+function txAudio(){const txt=document.getElementById('msg').value||'PING';const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();g.gain.setValueAtTime(.3,c.currentTime);let t=c.currentTime;for(let i=0;i<txt.length;i++){const ch=txt.charCodeAt(i);for(let b=0;b<8;b++){o.frequency.setValueAtTime((ch>>b)&1?2200:1400,t);t+=.035}}o.connect(g);g.connect(c.destination);o.start();o.stop(t);document.getElementById('st').textContent='FSK Acoustic Packet Transmitted ('+txt.length+' bytes).'}
+async function txMorse(){const txt=(document.getElementById('msg').value||'SOS').toUpperCase(),st=document.getElementById('st');st.textContent='Transmitting Morse pulses...';for(const ch of txt){const code=M[ch]||'';for(const sym of code){document.body.style.background='#ffffff';await new Promise(r=>setTimeout(r,sym==='-'?360:120));document.body.style.background='#05080d';await new Promise(r=>setTimeout(r,120))}await new Promise(r=>setTimeout(r,240))}st.textContent='Morse sequence complete.'}
+</script>
+</body>
+</html>
