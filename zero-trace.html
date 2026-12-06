@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Zero-Trace — Offline Photo GPS &amp; EXIF Metadata Scrubber</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#05080d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zero-Trace">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--grn:#238636;--em:#3fb950}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -15,6 +22,8 @@ input[type=file]{width:100%;background:#080c12;border:1px solid var(--bdr);color
 .stat{background:#06090f;border:1px solid var(--gold);border-radius:8px;padding:12px;font-family:monospace;font-size:.82rem;color:var(--em);margin-bottom:14px;display:none;text-align:left}
 .btn{width:100%;background:var(--grn);color:#fff;border:none;padding:13px;border-radius:8px;font-weight:800;font-size:.95rem;cursor:pointer;display:none}
 .foot{text-align:center;font-size:.74rem;color:var(--mut);margin-top:16px}
+.install{display:none;width:100%;margin-top:14px;background:transparent;color:var(--gold);border:1px solid var(--gold);padding:12px;border-radius:8px;font-weight:800;font-size:.9rem;cursor:pointer}
+.ios-tip{display:none;text-align:center;font-size:.76rem;color:var(--mut);margin-top:10px}
 </style>
 </head>
 <body>
@@ -26,10 +35,22 @@ input[type=file]{width:100%;background:#080c12;border:1px solid var(--bdr);color
   <button class="btn" id="dlBtn" onclick="saveClean()">&#128737; Download 100% Metadata-Free Photo (.jpg)</button>
 </div>
 <div class="foot">100% Local Canvas Pixel Rebuild &bull; Zero Cloud Upload &bull; Price Built, Inc.</div>
+<button class="install" id="installBtn" type="button">&#11015;&#65039; Install app</button>
+<p class="ios-tip" id="iosTip">On iPhone or iPad: tap Share, then &ldquo;Add to Home Screen&rdquo;.</p>
 <script>
 let cleanUrl='',cleanName='clean-photo.jpg';
 function scrub(){const f=document.getElementById('pic').files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);cleanUrl=c.toDataURL('image/jpeg',0.94);cleanName='zerotrace_'+f.name.replace(/\.[^.]+$/,'')+'.jpg';const inf=document.getElementById('info');inf.style.display='block';inf.innerHTML=`ORIGINAL FILE: ${f.name} (${Math.round(f.size/1024)} KB)<br>RESOLUTION: ${c.width} &times; ${c.height} px<br>STATUS: &#9989; All GPS, EXIF &amp; camera tags stripped locally.`;document.getElementById('dlBtn').style.display='block'};img.src=URL.createObjectURL(f)}
 function saveClean(){const a=document.createElement('a');a.href=cleanUrl;a.download=cleanName;a.click()}
+// Installable app: manifest + service worker + install prompt
+let deferredPrompt=null;
+const installBtn=document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;installBtn.style.display='block'});
+installBtn.addEventListener('click',async()=>{if(!deferredPrompt)return;installBtn.style.display='none';deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(_){}deferredPrompt=null});
+window.addEventListener('appinstalled',()=>{installBtn.style.display='none';deferredPrompt=null});
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){installBtn.style.display='none'}
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(isIOS&&navigator.standalone!==true){document.getElementById('iosTip').style.display='block'}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{})})}
 </script>
 </body>
 </html>
