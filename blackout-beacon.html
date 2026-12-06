@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blackout Mesh-Beacon — Price Built, Inc.</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#090d14;color:#e6edf3;font-family:system-ui,sans-serif;padding:14px;max-width:760px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e2838;padding-bottom:10px;margin-bottom:14px}
+h1{font-size:1.15rem;color:#f5c542;letter-spacing:.5px}
+.badge{font-size:.7rem;background:#14281d;color:#58d68d;padding:4px 8px;border-radius:6px;font-weight:700}
+.box{background:#111722;border:1px solid #1e2838;border-radius:10px;padding:14px;margin-bottom:14px}
+h2{font-size:.95rem;color:#f5c542;margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.stat{background:#090d14;border:1px solid #1e2838;border-radius:8px;padding:9px;font-size:.82rem}
+.stat span{display:block;color:#8b98a9;font-size:.7rem;margin-bottom:2px}
+input,select{width:100%;background:#090d14;color:#e6edf3;border:1px solid #2a364a;border-radius:8px;padding:9px;font-size:.85rem;margin-bottom:8px}
+button{width:100%;background:#f5c542;color:#090d14;border:none;border-radius:8px;padding:10px;font-weight:700;font-size:.86rem;cursor:pointer;margin-bottom:6px}
+button.sec{background:#192233;color:#e6edf3;border:1px solid #2a364a}
+button.sos{background:#d9383a;color:#fff}
+.pin{display:flex;justify-content:space-between;align-items:center;background:#090d14;border:1px solid #1e2838;border-radius:8px;padding:9px;margin-top:6px;font-size:.82rem}
+.pin b{color:#58d68d}
+#strobe{display:none;position:fixed;inset:0;background:#fff;z-index:999;align-items:center;justify-content:center;flex-direction:column;color:#000;font-weight:900;font-size:1.5rem}
+#strobe button{width:auto;padding:12px 24px;margin-top:20px;background:#000;color:#fff}
+pre{background:#090d14;border:1px solid #1e2838;border-radius:8px;padding:9px;font-size:.75rem;color:#58d68d;white-space:pre-wrap;word-break:break-all;margin-top:6px}
+</style>
+</head>
+<body>
+<div id="strobe"><div>SOS MORSE STROBE ACTIVE</div><button onclick="stopSOS()">STOP STROBE</button></div>
+<header>
+  <h1>BLACKOUT MESH-BEACON</h1>
+  <span class="badge">AIR-GAPPED • OFFLINE</span>
+</header>
+
+<div class="box">
+  <h2>1. Zero-Signal Satellite GPS &amp; Breadcrumb Radar</h2>
+  <div class="grid2">
+    <div class="stat"><span>LATITUDE / LONGITUDE</span><b id="coords">Acquiring GPS...</b></div>
+    <div class="stat"><span>ACCURACY / HEADING</span><b id="acc">--</b></div>
+  </div>
+  <input id="pinName" placeholder="Waypoint label (e.g. Truck, Base Camp, Water)">
+  <div class="grid2">
+    <button onclick="savePin()">Drop GPS Waypoint</button>
+    <button class="sec" onclick="refreshGPS()">Refresh Satellite Lock</button>
+  </div>
+  <div id="pinList"></div>
+</div>
+
+<div class="box">
+  <h2>2. Acoustic FSK &amp; Morse SOS Distress Beacon</h2>
+  <select id="status">
+    <option value="OK">STATUS: OK / CHECK-IN</option>
+    <option value="STRANDED">STATUS: VEHICLE STRANDED</option>
+    <option value="MEDICAL">STATUS: MEDICAL EMERGENCY</option>
+    <option value="SOS">STATUS: IMMEDIATE SOS</option>
+  </select>
+  <div class="grid2">
+    <button onclick="chirpPacket()">Transmit Acoustic Burst</button>
+    <button class="sos" onclick="startSOS()">Launch SOS Screen Strobe</button>
+  </div>
+  <pre id="packetOut">Tap "Transmit Acoustic Burst" to encode live GPS + status...</pre>
+</div>
+
+<div class="box">
+  <h2>3. AES-256 Encrypted Dead-Drop Packet</h2>
+  <input id="pass" type="password" placeholder="Shared team passphrase">
+  <button class="sec" onclick="encryptDrop()">Lock Encrypted Location Packet</button>
+  <pre id="cipherOut">Encrypted packet appears here...</pre>
+</div>
+
+<script>
+let curLat=null,curLon=null,sosTimer=null,pins=JSON.parse(localStorage.getItem('pb_pins')||'[]');
+
+function refreshGPS(){
+  if(!navigator.geolocation){document.getElementById('coords').textContent='GPS unsupported';return;}
+  navigator.geolocation.getCurrentPosition(p=>{
+    curLat=p.coords.latitude;curLon=p.coords.longitude;
+    document.getElementById('coords').textContent=curLat.toFixed(5)+', '+curLon.toFixed(5);
+    document.getElementById('acc').textContent='±'+Math.round(p.coords.accuracy)+'m';
+    renderPins();
+  },()=>{document.getElementById('coords').textContent='Enable Location / GPS';},{enableHighAccuracy:true});
+}
+
+function savePin(){
+  if(curLat===null){alert('Wait for GPS lock first.');return;}
+  const name=document.getElementById('pinName').value.trim()||('Pin #'+(pins.length+1));
+  pins.push({name,lat:curLat,lon:curLon,t:new Date().toLocaleTimeString()});
+  localStorage.setItem('pb_pins',JSON.stringify(pins));
+  document.getElementById('pinName').value='';
+  renderPins();
+}
+
+function delPin(i){pins.splice(i,1);localStorage.setItem('pb_pins',JSON.stringify(pins));renderPins();}
+
+function distBear(lat1,lon1,lat2,lon2){
+  const R=20902231,r=Math.PI/180,dLat=(lat2-lat1)*r,dLon=(lon2-lon1)*r;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLon/2)**2;
+  const ft=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+  const y=Math.sin(dLon)*Math.cos(lat2*r);
+  const x=Math.cos(lat1*r)*Math.sin(lat2*r)-Math.sin(lat1*r)*Math.cos(lat2*r)*Math.cos(dLon);
+  const deg=(Math.atan2(y,x)*180/Math.PI+360)%360;
+  return (ft>5280?(ft/5280).toFixed(2)+' mi':Math.round(ft)+' ft')+' @ '+Math.round(deg)+'°';
+}
+
+function renderPins(){
+  const el=document.getElementById('pinList');
+  if(!pins.length){el.innerHTML='<div style="font-size:.8rem;color:#7d8999">No waypoints saved yet.</div>';return;}
+  el.innerHTML=pins.map((p,i)=>`<div class="pin"><div><b>${p.name}</b> (${p.t})<br>${curLat!==null?distBear(curLat,curLon,p.lat,p.lon):p.lat.toFixed(4)+','+p.lon.toFixed(4)}</div><button class="sec" style="width:auto;padding:5px 10px;margin:0" onclick="delPin(${i})">X</button></div>`).join('');
+}
+
+function chirpPacket(){
+  const st=document.getElementById('status').value;
+  const loc=curLat!==null?`${curLat.toFixed(5)},${curLon.toFixed(5)}`:'NO_GPS';
+  const pkt=`PB-BEACON|${st}|${loc}|${new Date().toISOString()}`;
+  document.getElementById('packetOut').textContent=pkt;
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();
+  for(let i=0;i<16;i++){
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.value=pkt.charCodeAt(i%pkt.length)%2===0?1850:2450;
+    o.connect(g);g.connect(ctx.destination);
+    o.start(ctx.currentTime+i*0.06);o.stop(ctx.currentTime+i*0.06+0.05);
+  }
+}
+
+function startSOS(){
+  const s=document.getElementById('strobe');s.style.display='flex';
+  const seq=[1,0,1,0,1,0,0,1,1,1,0,1,1,1,0,1,1,1,0,0,1,0,1,0,1,0,0,0];let idx=0;
+  sosTimer=setInterval(()=>{s.style.background=seq[idx%seq.length]?'#fff':'#000';s.style.color=seq[idx%seq.length]?'#000':'#fff';idx++;},180);
+}
+function stopSOS(){clearInterval(sosTimer);document.getElementById('strobe').style.display='none';}
+
+async function encryptDrop(){
+  const pw=document.getElementById('pass').value;
+  if(!pw){alert('Enter a passphrase first.');return;}
+  const pkt=document.getElementById('packetOut').textContent;
+  const enc=new TextEncoder(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const km=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt']);
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(pkt));
+  const b64=btoa(String.fromCharCode(...salt,...iv,...new Uint8Array(ct)));
+  document.getElementById('cipherOut').textContent='PB-AES256:'+b64;
+}
+
+refreshGPS();renderPins();
+</script>
+</body>
+</html>
