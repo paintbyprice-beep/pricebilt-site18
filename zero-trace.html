@@ -1,69 +1,66 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zero-Trace Photo GPS Wiper (Free Live Demo) — Price Built, Inc.</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photo GPS Wiper | Price Built, Inc.</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#080c13;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;padding:16px;max-width:760px;margin:auto;line-height:1.5}
-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1c2536;padding-bottom:12px;margin-bottom:16px}
-h1{font-size:1.15rem;color:#f5c542}
-.badge{background:#132a1e;color:#58d68d;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:99px}
-.box{background:#0f1623;border:1px solid #1e293b;border-radius:12px;padding:16px;margin-bottom:16px}
-h2{font-size:.98rem;color:#f5c542;margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px}
-p.desc{font-size:.84rem;color:#9fb0c7;margin-bottom:12px}
-input[type=file]{width:100%;background:#080c13;color:#e6edf3;border:1px dashed #f5c542;border-radius:8px;padding:14px;margin-bottom:12px}
-.stat{background:#080c13;border:1px solid #1e293b;border-radius:8px;padding:10px;font-size:.84rem;color:#58d68d;margin-bottom:12px}
-canvas{max-width:100%;border-radius:8px;border:1px solid #1e293b;display:none;margin-bottom:12px}
-a.btn{display:inline-block;width:100%;background:#f5c542;color:#080c13;border-radius:8px;padding:11px 14px;font-weight:800;font-size:.88rem;text-align:center;text-decoration:none}
-footer{text-align:center;font-size:.8rem;color:#7d8ea6;margin-top:20px}
-footer a{color:#f5c542}
+body{background:#0e141b;color:#eef2f6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.5;padding:16px}
+.w{max-width:680px;margin:0 auto}a{color:#d4af37}
+h1{font-size:1.5rem;margin:8px 0}
+.c{background:#1a2431;border:1px solid #2a3647;border-radius:10px;padding:16px;margin:14px 0}
+input[type=file]{width:100%;padding:12px;border:1px dashed #d4af37;border-radius:8px;background:#0e141b;color:#eef2f6}
+.m{font-size:.88rem;color:#9aa7b6;margin-top:8px}.ok{color:#58d68d}.warn{color:#ffb74d}.err{color:#ff8a80}
+img{max-width:100%;border-radius:8px;margin-top:12px}
+.btn{display:inline-block;background:#d4af37;color:#0e141b;padding:12px 18px;border-radius:7px;font-weight:800;margin-top:12px;text-decoration:none}
 </style>
 </head>
-<body>
-<header>
-  <h1>ZERO-TRACE PHOTO GPS WIPER</h1>
-  <span class="badge">FREE LIVE DEMO • OFFLINE</span>
-</header>
-
-<div class="box">
-  <h2>Strip Hidden GPS &amp; Camera EXIF Metadata Locally</h2>
-  <p class="desc">Photos taken on smartphones embed exact home/job-site GPS coordinates, device serial tags, and timestamps. Select any photo below to re-render clean pixels locally via HTML5 Canvas with zero server uploads.</p>
-  <input type="file" id="fileIn" accept="image/*">
-  <div id="info" class="stat">Select a photo to strip all EXIF, GPS, and camera metadata...</div>
-  <canvas id="cvs"></canvas>
-  <a id="dlBtn" class="btn" style="display:none" download="clean-zero-trace.jpg">Download Clean Zero-Trace Photo</a>
+<body><div class="w">
+<a href="index.html">&larr; Price Built, Inc.</a>
+<h1>Photo GPS Wiper (free demo)</h1>
+<p class="m">Photos can carry hidden location and camera details. Choose a photo and get a clean copy. It all happens on your device and nothing is uploaded.</p>
+<div class="c">
+<input type="file" id="f" accept="image/*">
+<div id="r" hidden>
+<p class="m" id="i" role="status"></p>
+<img id="pv" alt="Clean photo preview">
+<a class="btn" id="dl" href="#">Download clean photo</a>
+<p class="m">The clean copy is re-saved as a new image, which leaves out the hidden data block. Check it before you share.</p>
+</div></div>
+<p class="m">The full toolkit handles batches and more formats. Questions: <a href="mailto:brian@pricebilt.info">brian@pricebilt.info</a></p>
 </div>
-
-<div class="box" style="text-align:center">
-  <h2>Unlock All 13 Air-Gapped Tools</h2>
-  <p class="desc">Get Sonic-Link Mk-II, Grid-Flare Homing Beacon, Chrono-Proof Notary, and 10 more standalone offline HTML utilities for $59 once.</p>
-  <a class="btn" href="https://buy.stripe.com/bJe3cx8NN2vydzk3B00kE0a" target="_blank">Get Full 13-Tool Suite ($59 Once)</a>
-</div>
-
-<footer><a href="index.html">← Back to Price Built, Inc. Storefront</a></footer>
-
 <script>
-document.getElementById('fileIn').addEventListener('change',function(e){
-  const f=e.target.files[0];
-  if(!f)return;
-  const img=new Image();
-  img.onload=function(){
-    const c=document.getElementById('cvs');
-    c.width=img.naturalWidth;c.height=img.naturalHeight;
-    const ctx=c.getContext('2d');
-    ctx.drawImage(img,0,0);
-    c.style.display='block';
-    const cleanUrl=c.toDataURL('image/jpeg',0.92);
-    const dl=document.getElementById('dlBtn');
-    dl.href=cleanUrl;
-    dl.download='clean-'+f.name.replace(/\.[^.]+$/,'')+'.jpg';
-    dl.style.display='inline-block';
-    document.getElementById('info').textContent='WIPED CLEAN: '+img.naturalWidth+'x'+img.naturalHeight+'px • All EXIF, GPS coordinates & camera tags stripped locally.';
-  };
-  img.src=URL.createObjectURL(f);
-});
+function $(i){return document.getElementById(i)}
+function hasExif(b){
+  var v=new Uint8Array(b);if(v[0]!==255||v[1]!==216)return null;
+  var i=2;
+  while(i<v.length-8&&v[i]===255){
+    var mk=v[i+1],len=(v[i+2]<<8)|v[i+3];
+    if(mk===225&&v[i+4]===69&&v[i+5]===120&&v[i+6]===105&&v[i+7]===102)return true;
+    if(mk===218)break;
+    i+=2+len;
+  }
+  return false;
+}
+function kb(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB'}
+$('f').onchange=function(){
+  var file=this.files[0];if(!file)return;
+  var r=$('r'),inf=$('i');r.hidden=false;inf.className='m';inf.textContent='Working...';
+  file.slice(0,262144).arrayBuffer().then(function(buf){
+    var ex=hasExif(buf),img=new Image(),url=URL.createObjectURL(file);
+    img.onerror=function(){inf.className='m err';inf.textContent='This browser can\u2019t open that image type. Try a JPEG or PNG.';$('pv').removeAttribute('src');$('dl').style.display='none'};
+    img.onload=function(){
+      var c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);
+      c.toBlob(function(b){
+        var u=URL.createObjectURL(b);$('pv').src=u;
+        var a=$('dl');a.style.display='inline-block';a.href=u;a.download='clean-'+file.name.replace(/\.[^.]+$/,'')+'.jpg';
+        var msg=ex===true?'Hidden camera/location data block found and removed. ':ex===false?'No hidden data block found in this file. ':'Re-saved as a clean copy. ';
+        inf.className='m '+(ex?'ok':'warn');inf.textContent=msg+'Original '+kb(file.size)+', clean copy '+kb(b.size)+'.';
+      },'image/jpeg',0.92);
+    };
+    img.src=url;
+  });
+};
 </script>
-</body>
-</html>
+</body></html>
