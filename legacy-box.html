@@ -1,59 +1,120 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Dead-Man's Whisper — Offline ICE Medical &amp; Family Legacy Vault</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead-Man's Whisper Vault (Free Live Demo) — Price Built, Inc.</title>
 <style>
-:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--grn:#238636;--em:#3fb950;--red:#da3633}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:18px;max-width:650px;margin:0 auto;line-height:1.45}
-.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:16px}
-.brand{font-weight:800;color:var(--gold);letter-spacing:.05em;font-size:.96rem}.brand span{color:var(--txt)}
-.badge{font-family:monospace;font-size:.7rem;color:var(--em);border:1px solid rgba(63,185,80,.4);padding:3px 8px;border-radius:99px}
-.box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;margin-bottom:16px}
-.box.ice{border-color:rgba(218,54,51,.6)}
-h2{font-size:1rem;margin-bottom:10px;color:var(--gold)}.box.ice h2{color:#ff7b72}
-label{display:block;font-size:.74rem;color:var(--mut);text-transform:uppercase;font-weight:700;margin-bottom:4px}
-input,textarea{width:100%;background:#080c12;border:1px solid var(--bdr);color:var(--txt);border-radius:7px;padding:10px;font-size:.92rem;margin-bottom:11px;font-family:inherit}
-textarea{min-height:95px;resize:vertical}
-.btn{width:100%;background:var(--gold);color:#05080d;border:none;padding:12px;border-radius:8px;font-weight:800;font-size:.94rem;cursor:pointer;margin-bottom:8px}
-.btn-g{background:var(--grn);color:#fff}
-.plain{background:#06090f;border:1px solid var(--em);border-radius:8px;padding:12px;white-space:pre-wrap;font-size:.92rem;margin-top:8px;display:none}
-.foot{text-align:center;font-size:.74rem;color:var(--mut);margin-top:16px}
+body{background:#080c13;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;padding:16px;max-width:760px;margin:auto;line-height:1.5}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1c2536;padding-bottom:12px;margin-bottom:16px}
+h1{font-size:1.15rem;color:#f5c542}
+.badge{background:#132a1e;color:#58d68d;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:99px}
+.box{background:#0f1623;border:1px solid #1e293b;border-radius:12px;padding:16px;margin-bottom:16px}
+h2{font-size:.98rem;color:#f5c542;margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px}
+p.desc{font-size:.84rem;color:#9fb0c7;margin-bottom:12px}
+input,textarea{width:100%;background:#080c13;color:#e6edf3;border:1px solid #2a3954;border-radius:8px;padding:10px;font-size:.88rem;margin-bottom:10px;font-family:inherit}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,a.btn{display:inline-block;width:100%;background:#f5c542;color:#080c13;border:none;border-radius:8px;padding:11px 14px;font-weight:800;font-size:.88rem;cursor:pointer;text-align:center;text-decoration:none}
+button.sec{background:#162033;color:#e6edf3;border:1px solid #2a3954}
+.ice-card{background:#141c2b;border:1px solid #58d68d;border-radius:8px;padding:12px;margin-top:10px;font-size:.86rem}
+pre{background:#080c13;border:1px solid #1e293b;border-radius:8px;padding:10px;font-size:.76rem;color:#58d68d;white-space:pre-wrap;word-break:break-all;margin-top:10px}
+footer{text-align:center;font-size:.8rem;color:#7d8ea6;margin-top:20px}
+footer a{color:#f5c542}
 </style>
 </head>
 <body>
-<div class="top"><div class="brand">PRICE BUILT, <span>INC. // LEGACY VAULT</span></div><div class="badge">OFFLINE ICE + AES-256</div></div>
-<div class="box ice">
-  <h2>&#128657; Open Emergency ICE Card (Always Readable)</h2>
-  <label>Full Name &amp; Blood Type</label>
-  <input id="iceName" placeholder="e.g. Brian Price — O+">
-  <label>Emergency Contact (ICE) Name &amp; Phone</label>
-  <input id="icePhone" placeholder="e.g. Spouse / Family — 970-555-0199">
-  <label>Allergies, Critical Meds &amp; Medical Notes</label>
-  <textarea id="iceMed" style="min-height:65px" placeholder="e.g. No known drug allergies..."></textarea>
+<header>
+  <h1>DEAD-MAN'S WHISPER VAULT</h1>
+  <span class="badge">FREE LIVE DEMO • OFFLINE</span>
+</header>
+
+<div class="box">
+  <h2>1. Open Emergency ICE Medical Card</h2>
+  <p class="desc">Stored locally on your device so first responders can read critical medical details with zero cell signal.</p>
+  <div class="row">
+    <input id="iceName" placeholder="Full Name">
+    <input id="iceBlood" placeholder="Blood Type (e.g. O+)">
+  </div>
+  <input id="iceContact" placeholder="Emergency Contact Name & Phone">
+  <input id="iceAllergy" placeholder="Allergies / Critical Medications">
+  <button onclick="saveICE()">Save Local ICE Card</button>
+  <div id="iceView" class="ice-card" style="display:none"></div>
 </div>
-<div class="box" id="sealBox">
-  <h2>&#128274; Encrypted Family Legacy &amp; Master Vault</h2>
-  <label>Private Instructions (Safe PINs, Insurance, Wallets, Letters)</label>
-  <textarea id="secret" placeholder="Write private recovery instructions here. Encrypted locally before export."></textarea>
-  <label>Family Recovery Passphrase / PIN</label>
-  <input id="pass1" type="password" placeholder="Give this passphrase to your trusted family member">
-  <button class="btn btn-g" onclick="exportVault()">&#128229; Seal &amp; Download Standalone Family Safe-Box (.html)</button>
+
+<div class="box">
+  <h2>2. AES-256-GCM Encrypted Family Legacy Safe-Box</h2>
+  <p class="desc">Lock instructions, safe combinations, or recovery notes locally with military-grade WebCrypto AES-256 encryption. Nothing ever touches a server.</p>
+  <textarea id="secretMsg" placeholder="Write private instructions or recovery notes here..."></textarea>
+  <input id="passphrase" type="password" placeholder="Master Passphrase (Required to lock & unlock)">
+  <div class="row">
+    <button onclick="lockBox()">Encrypt &amp; Lock Box</button>
+    <button class="sec" onclick="unlockBox()">Unlock Ciphertext</button>
+  </div>
+  <pre id="vaultOut">Encrypted AES-256-GCM payload appears here...</pre>
 </div>
-<div class="box" id="unlockBox" style="display:none">
-  <h2>&#128275; Unlock Encrypted Family Legacy Vault</h2>
-  <input type="hidden" id="blob">
-  <label>Enter Family Recovery Passphrase / PIN</label>
-  <input id="pass2" type="password" placeholder="Enter passphrase to unlock">
-  <button class="btn" onclick="unlockVault()">Unlock Legacy Instructions</button>
-  <div class="plain" id="out"></div>
+
+<div class="box" style="text-align:center">
+  <h2>Unlock All 13 Air-Gapped Tools</h2>
+  <p class="desc">Get Sonic-Link Mk-II, Grid-Flare Homing Beacon, Chrono-Proof Notary, and 10 more standalone offline HTML utilities for $59 once.</p>
+  <a class="btn" href="https://buy.stripe.com/bJe3cx8NN2vydzk3B00kE0a" target="_blank">Get Full 13-Tool Suite ($59 Once)</a>
 </div>
-<div class="foot">100% Air-Gapped WebCrypto AES-256-GCM &bull; Zero Cloud Custody &bull; Price Built, Inc.</div>
+
+<footer><a href="index.html">← Back to Price Built, Inc. Storefront</a></footer>
+
 <script>
-async function dk(p,s){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:100000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function exportVault(){const sec=document.getElementById('secret').value,p=document.getElementById('pass1').value;if(!sec||!p)return alert('Enter private instructions and a recovery passphrase.');const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await dk(p,s),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(sec))),buf=new Uint8Array(28+ct.length);buf.set(s,0);buf.set(iv,16);buf.set(ct,28);const b64=btoa(String.fromCharCode(...buf));const doc=document.documentElement.cloneNode(true);doc.querySelector('#iceName').setAttribute('value',document.getElementById('iceName').value);doc.querySelector('#icePhone').setAttribute('value',document.getElementById('icePhone').value);doc.querySelector('#iceMed').textContent=document.getElementById('iceMed').value;doc.querySelector('#sealBox').style.display='none';doc.querySelector('#unlockBox').style.display='block';doc.querySelector('#blob').setAttribute('value',b64);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>\n'+doc.outerHTML],{type:'text/html'}));a.download='Family-Legacy-SafeBox.html';a.click()}
-async function unlockVault(){try{const bin=Uint8Array.from(atob(document.getElementById('blob').value),c=>c.charCodeAt(0)),k=await dk(document.getElementById('pass2').value,bin.slice(0,16)),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:bin.slice(16,28)},k,bin.slice(28));const out=document.getElementById('out');out.textContent=new TextDecoder().decode(pt);out.style.display='block'}catch(e){alert('Incorrect family passphrase.')}}
+function saveICE(){
+  const data={
+    name:document.getElementById('iceName').value.trim()||'Not set',
+    blood:document.getElementById('iceBlood').value.trim()||'Unknown',
+    contact:document.getElementById('iceContact').value.trim()||'None',
+    allergy:document.getElementById('iceAllergy').value.trim()||'None'
+  };
+  localStorage.setItem('pb_ice_demo',JSON.stringify(data));
+  renderICE();
+}
+function renderICE(){
+  const raw=localStorage.getItem('pb_ice_demo');
+  if(!raw)return;
+  const d=JSON.parse(raw);
+  const el=document.getElementById('iceView');
+  el.style.display='block';
+  el.innerHTML='<b>ACTIVE OFFLINE ICE RECORD</b><br>Name: '+d.name+' | Blood: '+d.blood+'<br>Contact: '+d.contact+'<br>Allergies/Meds: '+d.allergy;
+}
+async function deriveKey(pw,salt){
+  const enc=new TextEncoder();
+  const km=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function lockBox(){
+  const msg=document.getElementById('secretMsg').value;
+  const pw=document.getElementById('passphrase').value;
+  if(!msg||!pw){alert('Enter both a message and a passphrase.');return;}
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await deriveKey(pw,salt);
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(msg));
+  const packed=new Uint8Array(salt.length+iv.length+ct.byteLength);
+  packed.set(salt,0);packed.set(iv,16);packed.set(new Uint8Array(ct),28);
+  let bin='';packed.forEach(b=>bin+=String.fromCharCode(b));
+  document.getElementById('vaultOut').textContent='PB-VAULT:'+btoa(bin);
+}
+async function unlockBox(){
+  const raw=document.getElementById('vaultOut').textContent.trim();
+  const pw=document.getElementById('passphrase').value;
+  if(!raw.startsWith('PB-VAULT:')||!pw){alert('Paste an encrypted PB-VAULT payload and enter your passphrase.');return;}
+  try{
+    const bin=atob(raw.slice(9));
+    const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const key=await deriveKey(pw,bytes.slice(0,16));
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},key,bytes.slice(28));
+    document.getElementById('secretMsg').value=new TextDecoder().decode(pt);
+    alert('Vault unlocked successfully.');
+  }catch(e){alert('Invalid passphrase or corrupted payload.');}
+}
+renderICE();
 </script>
 </body>
 </html>
