@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pricebilt.info | MeshGrid Pro v5 Tactical Off-Grid Suite</title>
+  <style>
+    :root {
+      --bg: #070b08;
+      --panel: #0e1610;
+      --panel-alt: #131f16;
+      --border: #243b2a;
+      --green: #22c55e;
+      --green-dim: #15803d;
+      --gold: #eab308;
+      --gold-dim: #a16207;
+      --text: #e2e8f0;
+      --muted: #86efac;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; overflow-x: hidden; }
+    
+    /* Sticky HUD Header */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(7, 11, 8, 0.95);
+      border-bottom: 2px solid var(--gold);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      backdrop-filter: blur(6px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-weight: bold; font-size: 16px; color: var(--gold); letter-spacing: 1px; }
+    .brand-sub { font-size: 10px; color: var(--green); text-transform: uppercase; }
+    
+    .lang-bar { display: flex; gap: 4px; }
+    .lang-btn {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      padding: 4px 6px; font-size: 11px; border-radius: 4px; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--gold); color: #000; font-weight: bold; border-color: var(--gold); }
+
+    /* Container & Cards */
+    .container { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+    
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px; margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px;
+      color: var(--gold); font-weight: bold; font-size: 14px;
+    }
+    .badge {
+      background: var(--green-dim); color: #fff; font-size: 10px;
+      padding: 2px 6px; border-radius: 4px;
+    }
+
+    /* Controls */
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+    input, textarea, select {
+      width: 100%; background: #050806; color: var(--green);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 10px; font-size: 13px; margin-bottom: 10px;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--gold); }
+
+    .btn {
+      display: inline-block; width: 100%; padding: 11px;
+      background: var(--green-dim); color: #fff; border: 1px solid var(--green);
+      border-radius: 6px; font-weight: bold; font-size: 13px;
+      text-align: center; text-decoration: none; cursor: pointer;
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: var(--gold); color: #000; border-color: #fef08a; }
+    .btn-danger { background: #7f1d1d; border-color: var(--danger); }
+    .btn-row { display: flex; gap: 8px; }
+
+    /* Radar Canvas */
+    #radarCanvas {
+      width: 100%; height: 240px; background: #030604;
+      border: 1px solid var(--green-dim); border-radius: 6px; display: block;
+    }
+
+    /* Terminal Output */
+    .terminal {
+      background: #020403; border: 1px solid var(--border);
+      padding: 10px; border-radius: 6px; font-size: 12px;
+      color: var(--green); min-height: 70px; max-height: 150px;
+      overflow-y: auto; white-space: pre-wrap; margin-top: 6px;
+    }
+
+    /* Pricing Cards */
+    .tier-box {
+      border: 1px solid var(--gold-dim); background: var(--panel-alt);
+      padding: 12px; border-radius: 8px; margin-bottom: 12px;
+    }
+    .tier-price { font-size: 22px; color: var(--gold); font-weight: bold; margin: 4px 0; }
+    .tier-list { list-style: none; font-size: 12px; margin: 8px 0 12px 0; line-height: 1.6; }
+
+    /* Bottom Navigation */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      background: #050806; border-top: 2px solid var(--border);
+      display: flex; justify-content: space-around; padding: 6px 2px;
+    }
+    .nav-item {
+      background: none; border: none; color: #94a3b8;
+      font-size: 10px; padding: 6px 4px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .nav-item.active { color: var(--gold); font-weight: bold; }
+
+    /* Fullscreen SOS Overlay */
+    #sosOverlay {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: #000; align-items: center; justify-content: center;
+      flex-direction: column; text-align: center;
+    }
+    #sosOverlay.flash { background: #ffffff; color: #000; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HUD WITH MATCHING EMBLEM -->
+  <header>
+    <div class="brand">
+      <!-- Gold & Tactical Green Vector Shield Emblem -->
+      <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
+        <path d="M32 4L8 14V30C8 45.5 18.2 58.6 32 62C45.8 58.6 56 45.5 56 30V14L32 4Z" fill="#0e1610" stroke="#eab308" stroke-width="3.5"/>
+        <path d="M32 10L14 17.5V30C14 42.2 21.8 52.5 32 55.5C42.2 52.5 50 42.2 50 30V17.5L32 10Z" fill="#131f16" stroke="#22c55e" stroke-width="1.5"/>
+        <!-- Mesh Nodes -->
+        <circle cx="32" cy="22" r="3.5" fill="#eab308"/>
+        <circle cx="21" cy="36" r="3.5" fill="#22c55e"/>
+        <circle cx="43" cy="36" r="3.5" fill="#22c55e"/>
+        <circle cx="32" cy="45" r="3.5" fill="#eab308"/>
+        <line x1="32" y1="22" x2="21" y2="36" stroke="#22c55e" stroke-width="2"/>
+        <line x1="32" y1="22" x2="43" y2="36" stroke="#22c55e" stroke-width="2"/>
+        <line x1="21" y1="36" x2="43" y2="36" stroke="#eab308" stroke-width="2"/>
+        <line x1="21" y1="36" x2="32" y2="45" stroke="#22c55e" stroke-width="2"/>
+        <line x1="43" y1="36" x2="32" y2="45" stroke="#22c55e" stroke-width="2"/>
+      </svg>
+      <div>
+        <div class="brand-title">PRICEBILT.INFO</div>
+        <div class="brand-sub" data-i18n="subtitle">MESHGRID PRO v5 // TACTICAL HUD</div>
+      </div>
+    </div>
+    <div class="lang-bar">
+      <button class="lang-btn active" onclick="setLang('en', this)">EN</button>
+      <button class="lang-btn" onclick="setLang('es', this)">ES</button>
+      <button class="lang-btn" onclick="setLang('fr', this)">FR</button>
+      <button class="lang-btn" onclick="setLang('de', this)">DE</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- TAB 1: RADIO & LORA PACKET BRIDGE -->
+    <div id="tab-radio" class="tab-view active">
+      <div class="card">
+        <div class="card-header">
+          <span data-i18n="radio_title">HARDWARE RADIO BRIDGE</span>
+          <span class="badge" id="connStatus">OFFLINE</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="connectBLE()" data-i18n="btn_ble">PAIR BLE NODE</button>
+          <button class="btn" onclick="connectSerial()" data-i18n="btn_usb">USB SERIAL</button>
+        </div>
+        <div class="terminal" id="radioLog">[SYSTEM] Ready for Meshtastic / LoRa serial or BLE link...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span data-i18n="splitter_title">2026 LORA BYTE AUTO-SPLITTER</span>
+          <span class="badge">237B MAX</span>
+        </div>
+        <label data-i18n="lbl_msg">LONG PAYLOAD MESSAGE</label>
+        <textarea id="loraInput" rows="3" placeholder="Enter tactical dispatch or coordinates..." oninput="splitLora()"></textarea>
+        <div id="loraChunks" class="terminal">[0/0] Awaiting payload...</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: VECTOR RADAR & LINE OF SIGHT -->
+    <div id="tab-radar" class="tab-view">
+      <div class="card">
+        <div class="card-header">
+          <span data-i18n="radar_title">OFFLINE VECTOR PIN RADAR</span>
+          <span class="badge" id="gpsCoords">NO GPS FIX</span>
+        </div>
+        <canvas id="radarCanvas" width="600" height="240"></canvas>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn" onclick="getGPS()" data-i18n="btn_gps">LOCK GPS</button>
+          <button class="btn btn-gold" onclick="dropPin()" data-i18n="btn_pin">DROP WAYPOINT</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span data-i18n="los_title">LINE-OF-SIGHT HORIZON CALC</span>
+          <span class="badge">RF 915MHz</span>
+        </div>
+        <div class="btn-row">
+          <div>
+            <label>NODE A HEIGHT (FT)</label>
+            <input type="number" id="h1" value="6" oninput="calcLOS()" />
+          </div>
+          <div>
+            <label>NODE B HEIGHT (FT)</label>
+            <input type="number" id="h2" value="30" oninput="calcLOS()" />
+          </div>
+        </div>
+        <div class="terminal" id="losOutput">Max Theoretical RF Horizon: 11.21 Miles (18.04 km)</div>
+      </div>
+    </div>
+
+    <!-- TAB 3: AES-256 VAULT & ACOUSTIC AIR-BRIDGE -->
+    <div id="tab-vault" class="tab-view">
+      <div class="card">
+        <div class="card-header">
+          <span data-i18n="vault_title">AES-256-GCM ENCRYPTION VAULT</span>
+          <span class="badge">ZERO-SERVER</span>
+        </div>
+        <label>SHARED PASSPHRASE KEY</label>
+        <input type="password" id="vaultKey" placeholder="Enter squad encryption key..." />
+        <label>PLAINTEXT OR CIPHERTEXT</label>
+        <textarea id="vaultText" rows="3" placeholder="Message to encrypt or Base64 packet to decrypt..."></textarea>
