@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'">
+<title>Key-Vault &amp; .env Guard | Pricebilt, Inc.</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080c13;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.5;padding:16px}
+.wrap{max-width:780px;margin:0 auto}
+a{color:#f5c542;text-decoration:none}
+.back{display:inline-block;font-weight:700;font-size:.9rem;margin-bottom:8px}
+h1{font-size:1.55rem;color:#fff;margin-bottom:4px}
+.sub{color:#9fb0c7;font-size:.9rem;margin-bottom:14px}
+.pill{display:inline-block;background:#132a1e;color:#58d68d;border:1px solid #234d36;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:99px;margin-bottom:14px}
+.box{background:#0f1623;border:1px solid #1e293b;border-radius:10px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:.82rem;font-weight:700;color:#f5c542;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+textarea{width:100%;min-height:150px;background:#060a10;color:#e6edf3;border:1px solid #28374f;border-radius:8px;padding:11px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+textarea:focus{outline:none;border-color:#f5c542}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+button,.btn{font:700 .88rem system-ui,-apple-system,sans-serif;padding:10px 16px;border-radius:8px;border:none;cursor:pointer;display:inline-block;text-align:center}
+.btn-gold{background:#f5c542;color:#080c13}
+.btn-sec{background:#162033;color:#e6edf3;border:1px solid #2a3954}
+.status{font-size:.85rem;color:#58d68d;font-weight:600;margin-left:auto}
+.cta{background:#111b2b;border:1px solid #f5c542;border-radius:10px;padding:16px;margin:18px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+footer{margin-top:26px;text-align:center;font-size:.8rem;color:#7d8ea6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">&larr; Pricebilt, Inc.</a>
+  <h1>Key-Vault &amp; .env Guard</h1>
+  <p class="sub">Paste a <code>.env</code> file, stack trace, or terminal log before sharing it with AI chatbots, teammates, or bug reports. Secrets are masked locally in your browser.</p>
+  <span class="pill">Offline Locked &bull; Zero Network Requests &bull; Runs Locally</span>
+
+  <div class="box">
+    <label for="rawIn">1. Paste Raw .env, Config, or Terminal Log</label>
+    <textarea id="rawIn" placeholder="Paste text containing API keys, Bearer tokens, database URLs, or private hex keys..."></textarea>
+    <div class="row">
+      <button class="btn-gold" type="button" onclick="sanitize()">Mask Secrets Now</button>
+      <button class="btn-sec" type="button" onclick="loadSample()">Load Sample Leaked Log</button>
+      <button class="btn-sec" type="button" onclick="clearAll()">Clear</button>
+      <span class="status" id="countBadge"></span>
+    </div>
+  </div>
+
+  <div class="box">
+    <label for="cleanOut">2. Sanitized Safe-to-Share Output</label>
+    <textarea id="cleanOut" readonly placeholder="Masked output will appear here..."></textarea>
+    <div class="row">
+      <button class="btn-gold" type="button" onclick="copyOut()">Copy Safe Output</button>
+      <button class="btn-sec" type="button" onclick="downloadOut()">Download clean.txt</button>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div>
+      <strong>Need the rest of the Builder &amp; Off-Grid Toolkit?</strong>
+      <p style="font-size:.84rem;color:#9fb0c7;margin-top:2px">Get Bot-Gate API failover, Node-Watch RPC monitor, Satoshi-Split, and all 15 offline tools.</p>
+    </div>
+    <a class="btn btn-gold" href="https://buy.stripe.com/bJe3cx8NN2vydzk3B00kE0a" target="_blank" rel="noopener">Unlock All 15 Tools ($59) &rarr;</a>
+  </div>
+
+  <footer>
+    <b>Pricebilt, Inc.</b> &bull; Grand Junction, Colorado &bull; <a href="mailto:brian@pricebilt.info">brian@pricebilt.info</a>
+  </footer>
+</div>
+
+<script>
+function loadSample(){
+  const k1 = ['sk', 'proj', '98aBcDeFgHiJkLmNoPqRsTuVwXyZ123456'].join('-');
+  const k2 = ['sk', 'live', '51P9xYzAbCdEfGhIjKlMnOpQrStUvWxYz'].join('_');
+  const k3 = 'AKIA' + 'IOSFODNN7EXAMPLE';
+  const jwt = ['eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9', 'eyJzdWIiOiIxMjM0NTY3ODkwIn0', 'dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U'].join('.');
+  document.getElementById('rawIn').value = [
+    '# Production .env & Crash Trace',
+    'OPENAI_API_KEY=' + k1,
+    'STRIPE_SECRET_KEY=' + k2,
+    'AWS_ACCESS_KEY_ID=' + k3,
+    'DATABASE_URL=postgres://admin:SuperSecretPass99@db.internal:5432/prod',
+    'WALLET_PRIV_KEY=0x4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318',
+    'Authorization: Bearer ' + jwt,
+    'INFO [2026-12-10] Retrying RPC endpoint after timeout...'
+  ].join('\n');
+  sanitize();
+}
+
+function sanitize(){
+  let txt = document.getElementById('rawIn').value;
+  let hits = 0;
+  const sub = (re, fn) => {
+    txt = txt.replace(re, (...m) => { hits++; return fn(...m); });
+  };
+  sub(/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, () => 'Bearer [MASKED_TOKEN]');
+  sub(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, () => '[MASKED_JWT]');
+  sub(/\b(sk-proj-|sk-ant-|sk_live_|sk_test_|rk_live_|ghp_|gho_|github_pat_|xoxb-|xoxp-|AIza)[A-Za-z0-9_\-]{12,}\b/g, (_, p) => p + '[MASKED]');
+  sub(/\bAKIA[0-9A-Z]{16}\b/g, () => 'AKIA[MASKED_AWS_ID]');
+  sub(/\b0x[a-fA-F0-9]{64}\b/g, () => '0x[MASKED_PRIVATE_KEY]');
+  sub(/([a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^:\s/]+:)([^@\s]+)(@)/g, (_, pre, _pw, at) => pre + '[MASKED_PASS]' + at);
+  sub(/^([A-Z0-9_]*(?:KEY|SECRET|TOKEN|PASSWORD|PASS|PWD|CREDENTIAL|AUTH|MNEMONIC|SEED)[A-Z0-9_]*\s*=\s*)(.+)$/gm, (_, k, v) => {
+    return v.includes('[MASKED') ? k + v : k + '[MASKED_VALUE]';
+  });
+
+  document.getElementById('cleanOut').value = txt;
+  document.getElementById('countBadge').textContent = hits + (hits === 1 ? ' secret masked' : ' secrets masked');
+}
+
+function copyOut(){
+  const out = document.getElementById('cleanOut').value;
+  if(!out) return;
+  navigator.clipboard.writeText(out).then(() => {
+    document.getElementById('countBadge').textContent = 'Copied clean output!';
+  });
+}
+
+function downloadOut(){
+  const out = document.getElementById('cleanOut').value;
+  if(!out) return;
+  const url = URL.createObjectURL(new Blob([out], {type:'text/plain'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sanitized-log.txt';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function clearAll(){
+  document.getElementById('rawIn').value = '';
+  document.getElementById('cleanOut').value = '';
+  document.getElementById('countBadge').textContent = '';
+}
+</script>
+</body>
+</html>
+
