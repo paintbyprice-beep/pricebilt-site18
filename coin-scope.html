@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0e0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coin Scope">
+<title>PRICEBILT.INFO | Coin Scope & Macro Cam (PWA App)</title>
+<script>
+  // Inline PWA Web App Manifest + Shield Icon so it installs as a standalone home-screen app
+  (function() {
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+      <rect width="192" height="192" rx="36" fill="#0b0e0c"/>
+      <path d="M96 16L164 42V98C164 142 135 174 96 184C57 174 28 142 28 98V42L96 16Z" fill="#143822" stroke="#D4AF37" stroke-width="10"/>
+      <circle cx="96" cy="98" r="38" stroke="#F3D060" stroke-width="7" fill="none"/>
+      <text x="96" y="111" text-anchor="middle" fill="#F3D060" font-size="38" font-weight="bold" font-family="sans-serif">PB</text>
+    </svg>`;
+    const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+    const linkIcon = document.createElement('link');
+    linkIcon.rel = 'apple-touch-icon';
+    linkIcon.href = iconUrl;
+    document.head.appendChild(linkIcon);
+
+    const manifest = {
+      name: "Pricebilt Coin Scope & Macro Cam",
+      short_name: "Coin Scope",
+      start_url: "./coin-scope.html",
+      display: "standalone",
+      background_color: "#0b0e0c",
+      theme_color: "#0b0e0c",
+      icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(blob);
+    document.head.appendChild(manifestLink);
+  })();
+</script>
+<style>
+  :root {
+    --bg: #0b0e0c;
+    --panel: #131915;
+    --panel-alt: #1a231d;
+    --gold: #d4af37;
+    --gold-bright: #f3d060;
+    --green: #2ecc71;
+    --green-dim: #1c5936;
+    --blue: #3498db;
+    --blue-dim: #163752;
+    --red: #e74c3c;
+    --text: #eef3ef;
+    --muted: #93a398;
+    --border: #28362c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: 84px;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(11, 14, 12, 0.96);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.6px; color: var(--gold-bright); }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .badge-status {
+    background: var(--green-dim);
+    color: #9ff7c2;
+    border: 1px solid var(--green);
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+  .tab-section { display: none; }
+  .tab-section.active { display: block; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--gold);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Camera Viewport */
+  .viewport-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 440px;
+    background: #000;
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  #camCanvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .hud-overlay {
+    position: absolute;
+    top: 8px; left: 8px; right: 8px;
+    display: flex; justify-content: space-between;
+    pointer-events: none;
+    font-size: 11px; font-weight: 700;
+    text-shadow: 0 1px 3px #000;
+  }
+  .hud-pill {
+    background: rgba(0, 0, 0, 0.72);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    color: var(--gold-bright);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
+  .btn-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+
+  button, select, input[type="text"], input[type="number"] {
+    width: 100%;
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  button { cursor: pointer; text-align: center; }
+  button:active { transform: scale(0.98); }
+  .btn-gold { background: linear-gradient(180deg, #e5c158, #b89225); color: #111; border: none; font-weight: 800; }
+  .btn-green { background: var(--green-dim); border-color: var(--green); color: #b7f7d0; }
+  .btn-blue { background: var(--blue-dim); border-color: var(--blue); color: #bfe4ff; }
+  .btn-active { border-color: var(--gold-bright); background: #2b2614; color: var(--gold-bright); }
+
+  .slider-group { margin-bottom: 10px; }
+  .slider-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .slider-label span:last-child { color: var(--gold-bright); font-weight: 700; }
+  input[type="range"] { width: 100%; accent-color: var(--gold); height: 24px; }
+
+  .val-box {
+    background: #0f1511;
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 8px;
+  }
+  .val-price { font-size: 22px; font-weight: 800; color: var(--green); margin: 4px 0; }
+  .val-meta { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .alert-box {
+    background: rgba(231, 76, 60, 0.14);
+    border: 1px solid var(--red);
+    color: #ffb4ac;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+
+  /* Online Lookup Chips */
+  .lookup-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .lookup-grid a { text-decoration: none; }
+
+  /* Vault Items */
+  .vault-item {
+    display: flex;
+    gap: 10px;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  .vault-thumb { width: 68px; height: 68px; border-radius: 8px; object-fit: cover; border: 1px solid var(--gold); flex-shrink: 0; }
+  .vault-info { flex: 1; font-size: 12px; }
+  .vault-info strong { color: var(--gold-bright); font-size: 13px; display: block; }
+
+  /* Bottom Nav */
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #0d120f;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    z-index: 60;
+  }
+  nav.bottom-nav button {
+    border: none; border-radius: 0; background: transparent;
+    padding: 12px 4px; font-size: 11px; color: var(--muted); font-weight: 700;
+  }
+  nav.bottom-nav button.active {
+    color: var(--gold-bright);
+    border-top: 2px solid var(--gold-bright);
+    background: rgba(212, 175, 55, 0.08);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg width="34" height="38" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 3L58 13V34C58 51.5 46.8 64.6 32 69C17.2 64.6 6 51.5 6 34V13L32 3Z" fill="#143822" stroke="#D4AF37" stroke-width="4"/>
+      <circle cx="32" cy="35" r="14" stroke="#F3D060" stroke-width="2.5"/>
+      <text x="32" y="40" text-anchor="middle" fill="#F3D060" font-size="14" font-weight="bold" font-family="sans-serif">PB</text>
+    </svg>
+    <div>
+      <div class="brand-title">COIN SCOPE PRO</div>
+      <div class="brand-sub">Standalone App • Pricebilt.info</div>
+    </div>
+  </div>
+  <span class="badge-status" id="netBadge">OFFLINE + ONLINE READY</span>
+</header>
+
+<div class="container">
+
+  <!-- TAB 1: CAMERA & SCOPE -->
+  <section id="tab-cam" class="tab-section active">
+    <div class="card">
+      <div class="card-title">
+        <span>Camera Source (Phone Macro / USB Scope)</span>
+        <span id="camStatus" style="color:var(--green);">READY</span>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-gold" onclick="startRearPhoneCam()">Phone Rear Macro Cam</button>
+        <button class="btn-green" onclick="scanAndStartUsbOrNext()">USB Scope / Switch Lens</button>
+      </div>
+
+      <select id="cameraSelect" onchange="switchSelectedCamera()" style="margin-bottom:8px;">
+        <option value="">-- Tap Phone Rear Macro Cam or Select Lens --</option>
+      </select>
+
+      <div class="btn-row-3">
+        <button id="torchBtn" onclick="toggleFlashlight()">Torch / LED: OFF</button>
+        <button id="freezeBtn" onclick="toggleFreeze()">Freeze Frame</button>
+        <button onclick="document.getElementById('fileInput').click()">Load Photo</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="loadStaticPhoto(event)">
+
+      <div class="viewport-wrap">
+        <canvas id="camCanvas" width="800" height="800"></canvas>
+        <div class="hud-overlay">
+          <span class="hud-pill" id="hudZoom">ZOOM 1.0x | ROT 0°</span>
+          <span class="hud-pill" id="hudCal">RING: 24.3mm (Quarter)</span>
+        </div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label"><span>Digital Macro Zoom (In-Phone & USB)</span><span id="zoomVal">1.0x</span></div>
+        <input type="range" id="zoomSlider" min="1" max="6" step="0.1" value="1" oninput="updateControls()">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label"><span>Die Alignment Rotation</span><span id="rotVal">0°</span></div>
+        <input type="range" id="rotSlider" min="-180" max="180" step="1" value="0" oninput="updateControls()">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label"><span>Diameter Caliper Ring (Preset / Fine)</span><span id="ringVal">24.3 mm</span></div>
+        <input type="range" id="ringSlider" min="15" max="42" step="0.1" value="24.3" oninput="updateControls()">
+      </div>
+
+      <div class="btn-row-3">
+        <button onclick="setRingPreset(19.05, 'Cent')">19.1mm Cent</button>
+        <button onclick="setRingPreset(21.21, 'Nickel')">21.2mm Nickel</button>
+        <button onclick="setRingPreset(17.91, 'Dime')">17.9mm Dime</button>
+      </div>
+      <div class="btn-row-3">
+        <button onclick="setRingPreset(24.26, 'Quarter')">24.3mm Quarter</button>
+        <button onclick="setRingPreset(30.61, 'Half')">30.6mm Half</button>
+        <button onclick="setRingPreset(38.10, 'Morgan/Peace')">38.1mm Dollar</button>
+      </div>
+
+      <div class="card-title" style="margin-top:10px;">Optical Die Inspection Filters</div>
+      <div class="btn-row">
+        <button class="filter-btn btn-active" onclick="setFilter('natural', this)">Natural Color</button>
+        <button class="filter-btn" onclick="setFilter('ddo', this)">Doubled-Die / Crack Boost</button>
+        <button class="filter-btn" onclick="setFilter('mintmark', this)">Mint Mark Relief Edge</button>
+        <button class="filter-btn" onclick="setFilter('hairline', this)">Cleaning / Hairline Invert</button>
+      </div>
+    </div>
+
+    <!-- Offline Evaluator + Instant Online Search Trigger -->
+    <div class="card">
+      <div class="card-title">Instant Offline Evaluator & Online Lookup</div>
+      <div class="btn-row">
+        <select id="coinSeries" onchange="evaluateCoin()">
+          <option value="lincoln_wheat">Lincoln Wheat Cent (1909–1958)</option>
+          <option value="lincoln_mem">Lincoln Memorial Cent (1959–2008)</option>
+          <option value="jefferson">Jefferson Nickel (1938–Present)</option>
+          <option value="mercury">Mercury Dime (1916–1945) [90% Ag]</option>
+          <option value="roosevelt_ag">Roosevelt Dime (1946–1964) [90% Ag]</option>
+          <option value="washington_ag">Washington Quarter (1932–1964) [90% Ag]</option>
+          <option value="walking_half">Walking Liberty Half (1916–1947) [90% Ag]</option>
+          <option value="kennedy_40">Kennedy Half (1965–1970) [40% Ag]</option>
+          <option value="morgan">Morgan Silver Dollar (1878–1921) [90% Ag]</option>
+          <option value="peace">Peace Silver Dollar (1921–1935) [90% Ag]</option>
+        </select>
+        <select id="coinGrade" onchange="evaluateCoin()">
+          <option value="G4">G-4 (Good)</option>
+          <option value="VG8">VG-8 (Very Good)</option>
+          <option value="F12">F-12 (Fine)</option>
+          <option value="VF20">VF-20 (Very Fine)</option>
+          <option value="XF40" selected>XF-40 (Extremely Fine)</option>
+          <option value="AU55">AU-55 (About Uncirculated)</option>
+          <option value="MS63">MS-63 (Mint State)</option>
+          <option value="MS65">MS-65 (Gem Uncirculated)</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <input type="text" id="coinYearMint" placeholder="Year & Mint (e.g. 1909-S VDB, 1964 DDO)" oninput="evaluateCoin()">
+        <input type="number" id="silverSpot" value="31.50" step="0.25" placeholder="Silver Spot $" oninput="evaluateCoin()">
+      </div>
+
+      <div class="val-box" id="evalResult">
+        <div style="font-size:12px;color:var(--gold-bright);font-weight:700;" id="evalHeadline">Lincoln Wheat Cent — XF-40</div>
+        <div class="val-price" id="evalPrice">$0.75 – $1.09</div>
+        <div class="val-meta" id="evalNotes">95% Copper (3.11g, 19.05mm). Watch for 1909-S VDB, 1914-D, 1922 No-D, 1931-S, and 1955 Doubled Die Obverse.</div>
+        <div class="alert-box" id="evalAlert">AUTHENTICITY & SPECS: 3.11g | 19.05mm | Non-magnetic bronze.</div>
+      </div>
+
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn-gold" onclick="captureToVault()">Save Photo + Grade to Vault</button>
+        <button class="btn-blue" onclick="jumpToOnlineSearch()">Search This Coin Online</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SPECIFIC COIN ONLINE SEARCH -->
+  <section id="tab-search" class="tab-section">
+    <div class="card">
+      <div class="card-title">
+        <span>Specific Coin Online Price & Variety Search</span>
+        <span style="color:var(--blue);">LIVE WEB</span>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:0;">
+        Enter any specific coin, year, mint mark, or error below. When connected to Wi-Fi or cell data, tap any database to pull real-time auction sold prices, PCGS/NGC population reports, or Variety Vista die photos.
+      </p>
+
+      <input type="text" id="onlineCoinQuery" placeholder="e.g. 1982-D Small Date Copper Cent, 1916-D Mercury Dime, 1964 DDO" style="margin-bottom:8px;">
+
+      <div class="lookup-grid">
+        <button class="btn-gold" onclick="openCoinLookup('ebay')">eBay Sold Comps</button>
+        <button class="btn-blue" onclick="openCoinLookup('pcgs')">PCGS Price Guide</button>
+        <button class="btn-green" onclick="openCoinLookup('ngc')">NGC Coin Explorer</button>
+        <button class="btn-blue" onclick="openCoinLookup('variety')">Variety Vista / Wexler</button>
+        <button onclick="openCoinLookup('heritage')">Heritage Auctions</button>
+        <button onclick="openCoinLookup('numista')">Numista Specs & World</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Quick-Tap High-Value Error Searches</div>
+      <div class="btn-row">
+        <button onclick="quickSearch('1943 Copper Lincoln Cent')">1943 Copper Cent</button>
+        <button onclick="quickSearch('1982-D Small Date Bronze Cent')">1982-D Small Date</button>
+        <button onclick="quickSearch('1955 Doubled Die Obverse Cent')">1955 DDO Cent</button>
+        <button onclick="quickSearch('1969-S Doubled Die Obverse Cent')">1969-S DDO Cent</button>
+        <button onclick="quickSearch('1992 Close AM Lincoln Cent')">1992 Close AM Cent</button>
+        <button onclick="quickSearch('1916-D Mercury Dime')">1916-D Mercury Dime</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PHOTO VAULT -->
+  <section id="tab-vault" class="tab-section">
+    <div class="card">
+      <div class="card-title">
+        <span>Offline Coin Inspection Vault</span>
+        <span id="vaultCount">0 Saved</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn-green" onclick="exportVaultCSV()">Export CSV Spreadsheet</button>
+        <button onclick="clearVault()" style="color:#ffb4ac;">Clear Vault</button>
+      </div>
+      <div id="vaultList" style="margin-top:10px;">
+        <div style="color:var(--muted);font-size:13px;">No coins captured yet. Use the Camera tab to snap and save coin evaluations offline.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: INSTALL AS APP & SEPARATE URL -->
+  <section id="tab-app" class="tab-section">
+    <div class="card">
+      <div class="card-title">Install as a Standalone Phone App (PWA)</div>
+      <p style="font-size:13px;color:var(--text);line-height:1.5;margin-top:0;">
+        Once uploaded to GitHub as <code>coin-scope.html</code>, open <strong><code>https://pricebilt.info/coin-scope.html</code></strong> on your phone and add it to your Home Screen so it launches full-screen like a native app without browser bars:
+      </p>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6;">
+        <div><strong style="color:var(--gold-bright);">Android (Chrome / Brave / Edge):</strong> Tap the <strong>3-dot menu (⋮)</strong> in the top-right &rarr; tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</div>
+        <div style="margin-top:6px;"><strong style="color:var(--gold-bright);">iPhone / iPad (Safari):</strong> Tap the <strong>Share icon (□↑)</strong> at the bottom &rarr; scroll down and tap <strong>Add to Home Screen</strong>.</div>
+      </div>
+      <button id="installPwaBtn" class="btn-gold" style="margin-top:10px;display:none;" onclick="triggerPwaInstall()">Install Coin Scope App Now</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">How to Keep It Separate on Pricebilt.info</div>
+      <ol style="font-size:13px;color:var(--text);padding-left:18px;line-height:1.6;margin:0;">
+        <li>Keep your MeshGrid tactical page saved as <code>index.html</code> in your GitHub repo.</li>
+        <li>Upload this file into the <strong>same GitHub repo</strong> named <strong><code>coin-scope.html</code></strong>.</li>
+        <li>Your main site stays at <code>https://pricebilt.info</code>, while your Coin Scope app lives independently at <strong><code>https://pricebilt.info/coin-scope.html</code></strong>.</li>
+      </ol>
+    </div>
+  </section>
+
+</div>
+
+<nav class="bottom-nav">
+  <button class="active" onclick="switchTab('cam', this)">SCOPE CAM</button>
+  <button onclick="switchTab('search', this)">ONLINE SEARCH</button>
+  <button onclick="switchTab('vault', this)">PHOTO VAULT</button>
+  <button onclick="switchTab('app', this)">APP INSTALL</button>
+</nav>
+
+<video id="hiddenVideo" playsinline autoplay muted style="display:none;"></video>
+
+<script>
+  const video = document.getElementById('hiddenVideo');
+  const canvas = document.getElementById('camCanvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  let currentStream = null;
+  let videoDevices = [];
+  let deviceIndex = 0;
+  let torchOn = false;
+  let isFrozen = false;
+  let staticImg = null;
+  let activeFilter = 'natural';
+  let ringDiameterMm = 24.26;
+  let ringLabel = 'Quarter';
+  let animId = null;
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installPwaBtn').style.display = 'block';
+  });
+
+  async function triggerPwaInstall() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installPwaBtn').style.display = 'none';
+  }
+
+  function updateOnlineBadge() {
+    const b = document.getElementById('netBadge');
+    if (navigator.onLine) {
+      b.textContent = 'ONLINE + OFFLINE READY';
+      b.style.borderColor = '#2ecc71';
+    } else {
+      b.textContent = 'OFFLINE MODE ACTIVE';
+      b.style.borderColor = '#d4af37';
+    }
+  }
+  window.addEventListener('online', updateOnlineBadge);
+  window.addEventListener('offline', updateOnlineBadge);
+  updateOnlineBadge();
+
+  const coinData = {
+    lincoln_wheat: {
+      name: "Lincoln Wheat Cent (1909–1958)",
+      silverOz: 0,
+      base: { G4: 0.08, VG8: 0.12, F12: 0.20, VF20: 0.35, XF40: 0.75, AU55: 2.00, MS63: 8.00, MS65: 28.00 },
+      keys: {
+        "1909-S VDB": [750, 2600], "1909-S": [95, 340], "1914-D": [190, 950],
+        "1922": [450, 2200], "1931-S": [85, 240], "1955": [1100, 3800]
+      },
+      notes: "95% Copper (3.11g, 19.05mm). Watch for 1909-S VDB, 1914-D, 1922 No-D, 1931-S, and 1955 Doubled Die Obverse.",
+      specs: "3.11g | 19.05mm | Non-magnetic bronze. Check mint mark shape & VDB initials on reverse."
+    },
+    lincoln_mem: {
+      name: "Lincoln Memorial Cent (1959–2008)",
+      silverOz: 0,
+      base: { G4: 0.01, VG8: 0.01, F12: 0.02, VF20: 0.03, XF40: 0.05, AU55: 0.15, MS63: 1.00, MS65: 6.00 },
+      keys: {
+        "1969-S": [15000, 45000], "1972": [250, 750], "1982": [300, 1200],
+        "1983": [180, 500], "1984": [110, 320], "1992": [1500, 5500], "1995": [35, 110]
+      },
+      notes: "1959–1982 = 3.11g Copper; Mid-1982+ = 2.5g Copper-plated Zinc. Look for 1972 DDO, 1982-D Small Date Copper, 1992 Close AM.",
+      specs: "19.05mm | Weigh 1982 cents (3.11g copper vs 2.50g zinc) and inspect AM spacing on reverse."
+    },
+    jefferson: {
+      name: "Jefferson Nickel (1938–Present)",
+      silverOz: 0,
+      base: { G4: 0.05, VG8: 0.08, F12: 0.12, VF20: 0.20, XF40: 0.45, AU55: 1.25, MS63: 4.50, MS65: 18.00 },
+      keys: { "1939-D": [6, 65], "1950-D": [12, 32], "1942-P": [2, 18], "1943": [2, 22], "1944": [2, 20], "1945": [2, 20] },
+      notes: "1942–1945 Wartime Silver Nickels have a large mint mark above Monticello (35% Silver). Key date: 1950-D.",
+      specs: "5.00g | 21.21mm | Plain edge. Check Full Steps (FS) on Monticello porch for MS premium."
+    },
+    mercury: {
+      name: "Mercury Dime (1916–1945)",
+      silverOz: 0.07234,
+      base: { G4: 2.30, VG8: 2.60, F12: 3.20, VF20: 4.50, XF40: 7.50, AU55: 14.00, MS63: 28.00, MS65: 65.00 },
+      keys: { "1916-D": [950, 6800], "1921": [45, 480], "1921-D": [65, 580], "1942/1": [380, 1900] },
+      notes: "90% Silver (2.50g, 17.91mm). Check reverse left of fasces for 'D' mint mark on 1916-D and Full Split Bands (FB).",
+      specs: "2.50g | 17.91mm | Reeded edge. Beware added 'D' mint marks on 1916 Philadelphia dimes."
+    },
+    roosevelt_ag: {
+      name: "Roosevelt Silver Dime (1946–1964)",
+      silverOz: 0.07234,
+      base: { G4: 2.25, VG8: 2.35, F12: 2.50, VF20: 2.80, XF40: 3.40, AU55: 4.50, MS63: 8.50, MS65: 20.00 },
+      keys: { "1949-S": [4, 24], "1955": [3, 16] },
+      notes: "90% Silver composition. Value tracks silver melt closely except in Gem MS-65+ Full Torch condition.",
+      specs: "2.50g | 17.91mm | Solid silver edge (no copper stripe)."
+    },
+    washington_ag: {
+      name: "Washington Silver Quarter (1932–1964)",
+      silverOz: 0.18084,
+      base: { G4: 5.75, VG8: 6.00, F12: 6.50, VF20: 7.50, XF40: 9.50, AU55: 14.00, MS63: 26.00, MS65: 55.00 },
+      keys: { "1932-D": [135, 850], "1932-S": [125, 650], "1937": [65, 320], "1950-D/S": [45, 220] },
+      notes: "90% Silver (6.25g, 24.26mm). Key dates are 1932-D and 1932-S (mint mark on reverse below wreath).",
+      specs: "6.25g | 24.26mm | Reeded silver edge. Verify mint mark authenticity on 1932-D/S."
+    },
+    walking_half: {
+      name: "Walking Liberty Half Dollar (1916–1947)",
+      silverOz: 0.36169,
+      base: { G4: 11.50, VG8: 12.25, F12: 13.50, VF20: 16.00, XF40: 22.00, AU55: 38.00, MS63: 68.00, MS65: 145.00 },
+      keys: { "1916-S": [75, 580], "1921": [140, 1250], "1921-D": [210, 1650], "1921-S": [55, 650], "1938-D": [55, 240] },
+      notes: "90% Silver (12.50g, 30.61mm). Check 1916–1917 obverse below 'IN GOD WE TRUST' vs reverse rim for mint mark.",
+      specs: "12.50g | 30.61mm | Reeded edge."
+    },
+    kennedy_40: {
+      name: "Kennedy 40% Silver Half (1965–1970)",
+      silverOz: 0.1479,
+      base: { G4: 4.50, VG8: 4.65, F12: 4.80, VF20: 5.00, XF40: 5.40, AU55: 6.25, MS63: 9.50, MS65: 18.00 },
+      keys: { "1970-D": [12, 28] },
+      notes: "40% Silver clad (11.50g, 30.61mm). 1970-D was issued only in Mint Sets.",
+      specs: "11.50g | 30.61mm | Faint silver/gray edge strip."
+    },
+    morgan: {
+      name: "Morgan Silver Dollar (1878–1921)",
+      silverOz: 0.77344,
+      base: { G4: 26.00, VG8: 28.00, F12: 31.00, VF20: 35.00, XF40: 42.00, AU55: 52.00, MS63: 78.00, MS65: 185.00 },
+      keys: { "1879-CC": [190, 1450], "1889-CC": [650, 4800], "1893-S": [2800, 16000], "1895-O": [260, 1850], "1895-S": [340, 2200] },
+      notes: "90% Silver (26.73g, 38.10mm). Mint mark appears on reverse below wreath above 'DO' in DOLLAR.",
+      specs: "26.73g | 38.10mm | Non-magnetic. Verify exact 26.73g weight & 38.1mm caliper ring."
+    },
+    peace: {
+      name: "Peace Silver Dollar (1921–1935)",
+      silverOz: 0.77344,
+      base: { G4: 25.50, VG8: 27.00, F12: 29.50, VF20: 33.00, XF40: 38.00, AU55: 46.00, MS63: 68.00, MS65: 165.00 },
+      keys: { "1921": [135, 380], "1928": [240, 520], "1934-S": [55, 650] },
+      notes: "90% Silver (26.73g, 38.10mm). 1921 High Relief and 1928 Philadelphia (no mint mark) are primary keys.",
+      specs: "26.73g | 38.10mm | Mint mark on reverse below 'ONE' near eagle tail."
+    }
+  };
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  function jumpToOnlineSearch() {
+    const seriesName = coinData[document.getElementById('coinSeries').value].name.split('(')[0].trim();
+    const ym = document.getElementById('coinYearMint').value.trim();
+    document.getElementById('onlineCoinQuery').value = (ym ? ym + ' ' : '') + seriesName;
+    const navBtns = document.querySelectorAll('nav.bottom-nav button');
+    switchTab('search', navBtns[1]);
+  }
+
+  function quickSearch(term) {
+    document.getElementById('onlineCoinQuery').value = term;
+    openCoinLookup('ebay');
+  }
+
+  function openCoinLookup(site) {
+    const q = document.getElementById('onlineCoinQuery').value.trim() || 'rare US coins';
+    const enc = encodeURIComponent(q);
+    let url = '';
+    if (site === 'ebay') {
+      // eBay Sold & Completed listings
+      url = `https://www.ebay.com/sch/i.html?_nkw=${enc}&LH_Sold=1&LH_Complete=1`;
+    } else if (site === 'pcgs') {
+      url = `https://www.pcgs.com/search?q=${enc}`;
+    } else if (site === 'ngc') {
+      url = `https://www.ngccoin.com/coin-explorer/search/?q=${enc}`;
+    } else if (site === 'variety') {
+      url = `https://www.google.com/search?q=site:varietyvista.com+OR+site:doubleddie.com+${enc}`;
+    } else if (site === 'heritage') {
+      url = `https://coins.ha.com/c/search-results.zx?Ntt=${enc}`;
+    } else if (site === 'numista') {
+      url = `https://en.numista.com/catalogue/index.php?r=${enc}`;
+    }
+    window.open(url, '_blank', 'noopener');
+  }
+
+  async function populateCameraList() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    videoDevices = devices.filter(d => d.kind === 'videoinput');
+    const sel = document.getElementById('cameraSelect');
+    sel.innerHTML = '';
+    videoDevices.forEach((dev, idx) => {
+      const opt = document.createElement('option');
+      opt.value = dev.deviceId;
+      opt.textContent = dev.label || `Camera Lens #${idx + 1}`;
+      sel.appendChild(opt);
+    });
+  }
+
+  async function startStreamWithConstraints(constraints, statusLabel) {
+    try {
+      if (currentStream) currentStream.getTracks().forEach(t => t.stop());
+      staticImg = null;
+      isFrozen = false;
+      document.getElementById('freezeBtn').textContent = 'Freeze Frame';
+
+      currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+      video.srcObject = currentStream;
+      await video.play();
+
+      const track = currentStream.getVideoTracks()[0];
+      if (track && track.getCapabilities) {
+        const caps = track.getCapabilities();
+        if (caps.focusMode && caps.focusMode.includes('continuous')) {
+          track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+        }
+      }
+
+      document.getElementById('camStatus').textContent = statusLabel;
+      await populateCameraList();
+      if (track && track.getSettings().deviceId) {
+        document.getElementById('cameraSelect').value = track.getSettings().deviceId;
+      }
+      if (!animId) renderLoop();
+    } catch (err) {
+      document.getElementById('camStatus').textContent = 'CAM BLOCKED';
+      alert('Camera access failed: ' + err.message + '\n\nTip: Open over HTTPS (pricebilt.info/coin-scope.html) and tap Allow.');
+    }
+  }
+
+  async function startRearPhoneCam() {
+    await startStreamWithConstraints({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1920 } },
+      audio: false
+    }, 'PHONE MACRO LIVE');
+  }
+
+  async function scanAndStartUsbOrNext() {
+    await populateCameraList();
+    if (videoDevices.length === 0) {
+      await startRearPhoneCam();
+      return;
+    }
+    const usbCam = videoDevices.find(d => /usb|microscope|uvc|tomlov|external/i.test(d.label));
+    if (usbCam && document.getElementById('cameraSelect').value !== usbCam.deviceId) {
+      await startStreamWithConstraints({ video: { deviceId: { exact: usbCam.deviceId } }, audio: false }, 'USB SCOPE LIVE');
+      return;
+    }
+    deviceIndex = (deviceIndex + 1) % videoDevices.length;
+    await startStreamWithConstraints({ video: { deviceId: { exact: videoDevices[deviceIndex].deviceId } }, audio: false }, 'LENS #' + (deviceIndex + 1));
+  }
+
+  async function switchSelectedCamera() {
+    const devId = document.getElementById('cameraSelect').value;
+    if (!devId) return;
+    await startStreamWithConstraints({ video: { deviceId: { exact: devId }, width: { ideal: 1920 }, height: { ideal: 1920 } }, audio: false }, 'LENS LIVE');
+  }
+
+  async function toggleFlashlight() {
+    if (!currentStream) return;
+    const track = currentStream.getVideoTracks()[0];
+    if (!track || !track.getCapabilities || !track.getCapabilities().torch) {
+      alert('Torch LED not available on this lens. Try switching rear lens or using bright desk lighting.');
+      return;
+    }
+    torchOn = !torchOn;
+    await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+    document.getElementById('torchBtn').textContent = torchOn ? 'Torch / LED: ON' : 'Torch / LED: OFF';
+    document.getElementById('torchBtn').classList.toggle('btn-active', torchOn);
+  }
+
+  function toggleFreeze() {
+    isFrozen = !isFrozen;
+    document.getElementById('freezeBtn').textContent = isFrozen ? 'Unfreeze Live' : 'Freeze Frame';
+    document.getElementById('freezeBtn').classList.toggle('btn-active', isFrozen);
+  }
+
+  function loadStaticPhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        staticImg = img;
+        isFrozen = false;
+        document.getElementById('camStatus').textContent = 'PHOTO LOADED';
+        if (!animId) renderLoop();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setFilter(mode, btn) {
+    activeFilter = mode;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('btn-active'));
+    btn.classList.add('btn-active');
+  }
+
+  function setRingPreset(mm, label) {
+    ringDiameterMm = mm;
+    ringLabel = label;
+    document.getElementById('ringSlider').value = mm;
+    updateControls();
+  }
+
+  function updateControls() {
+    const z = parseFloat(document.getElementById('zoomSlider').value).toFixed(1);
+    const r = parseInt(document.getElementById('rotSlider').value, 10);
+    ringDiameterMm = parseFloat(document.getElementById('ringSlider').value);
+
+    document.getElementById('zoomVal').textContent = z + 'x';
+    document.getElementById('rotVal').textContent = r + '°';
+    document.getElementById('ringVal').textContent = ringDiameterMm.toFixed(1) + ' mm';
+    document.getElementById('hudZoom').textContent = `ZOOM ${z}x | ROT ${r}°`;
+    document.getElementById('hudCal').textContent = `RING: ${ringDiameterMm.toFixed(1)}mm (${ringLabel})`;
+  }
+
+  function applyPixelFilter(imageData) {
+    const d = imageData.data;
+    if (activeFilter === 'ddo') {
+      for (let i = 0; i < d.length; i += 4) {
+        let gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        gray = (gray - 128) * 1.85 + 128;
+        d[i] = Math.min(255, Math.max(0, gray * 1.08));
+        d[i + 1] = Math.min(255, Math.max(0, gray * 0.98));
+        d[i + 2] = Math.min(255, Math.max(0, gray * 0.72));
+      }
+    } else if (activeFilter === 'mintmark') {
+      for (let i = 0; i < d.length; i += 4) {
+        let g = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+        g = g > 125 ? Math.min(255, g * 1.25) : Math.max(0, g * 0.65);
+        d[i] = d[i + 1] = d[i + 2] = g;
+      }
+    } else if (activeFilter === 'hairline') {
+      for (let i = 0; i < d.length; i += 4) {
+        d[i] = 255 - d[i];
+        d[i + 1] = 255 - d[i + 1];
+        d[i + 2] = 255 - d[i + 2];
+      }
+    }
+    return imageData;
+  }
+
+  function renderLoop() {
+    animId = requestAnimationFrame(renderLoop);
+    if (isFrozen) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const zoom = parseFloat(document.getElementById('zoomSlider').value);
+    const rotRad = (parseFloat(document.getElementById('rotSlider').value) * Math.PI) / 180;
+
+    ctx.fillStyle = '#050706';
+    ctx.fillRect(0, 0, w, h);
+
+    const src = staticImg || (video.readyState >= 2 ? video : null);
+    if (src) {
+      const sw = staticImg ? staticImg.width : video.videoWidth;
+      const sh = staticImg ? staticImg.height : video.videoHeight;
+      const side = Math.min(sw, sh);
+      const sx = (sw - side) / 2;
+      const sy = (sh - side) / 2;
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(rotRad);
+      ctx.scale(zoom, zoom);
+      ctx.drawImage(src, sx, sy, side, side, -w / 2, -h / 2, w, h);
+      ctx.restore();
+
+      if (activeFilter !== 'natural') {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        ctx.putImageData(applyPixelFilter(imgData), 0, 0);
+      }
+    } else {
+      ctx.fillStyle = '#93a398';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TAP "PHONE REAR MACRO CAM"', w / 2, h / 2 - 14);
+      ctx.font = '18px sans-serif';
+      ctx.fillText('or connect USB Scope / Load Photo', w / 2, h / 2 + 18);
+    }
+
+    const pxRadius = ((ringDiameterMm / 44) * (w / 2)) * 0.92;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(243, 208, 96, 0.85)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, pxRadius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(46, 204, 113, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - pxRadius - 20, h / 2);
+    ctx.lineTo(w / 2 + pxRadius + 20, h / 2);
+    ctx.moveTo(w / 2, h / 2 - pxRadius - 20);
+    ctx.lineTo(w / 2, h / 2 + pxRadius + 20);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function evaluateCoin() {
+    const seriesKey = document.getElementById('coinSeries').value;
+    const grade = document.getElementById('coinGrade').value;
+    const ymInput = document.getElementById('coinYearMint').value.trim().toUpperCase();
+    const spot = parseFloat(document.getElementById('silverSpot').value) || 31.50;
+
+    const item = coinData[seriesKey];
+    const meltVal = item.silverOz * spot;
+    let low = Math.max(item.base[grade], meltVal);
+    let high = low * 1.45;
+    let headline = `${item.name} — ${grade}`;
+
+    for (const [k, range] of Object.entries(item.keys)) {
+      if (ymInput && ymInput.includes(k)) {
+        low = range[0];
+        high = range[1];
+        headline = `KEY DATE MATCH (${k}) — ${item.name}`;
+        break;
+      }
+    }
+
+    document.getElementById('evalHeadline').textContent = headline;
+    document.getElementById('evalPrice').textContent =
+      `$${low.toFixed(2)} – $${high.toFixed(2)}` +
+      (meltVal > 0 ? ` (Silver Melt: $${meltVal.toFixed(2)})` : '');
+    document.getElementById('evalNotes').textContent = item.notes;
+    document.getElementById('evalAlert').textContent = 'AUTHENTICITY & SPECS: ' + item.specs;
+  }
+
+  function getVault() {
+    try { return JSON.parse(localStorage.getItem('pb_coin_vault') || '[]'); }
+    catch { return []; }
+  }
+
+  function captureToVault() {
+    const thumb = canvas.toDataURL('image/jpeg', 0.72);
+    const entry = {
+      id: Date.now(),
+      date: new Date().toLocaleString(),
+      title: document.getElementById('evalHeadline').textContent,
+      price: document.getElementById('evalPrice').textContent,
+      ym: document.getElementById('coinYearMint').value || 'Unspecified Date',
+      img: thumb
+    };
+    const vault = getVault();
+    vault.unshift(entry);
+    localStorage.setItem('pb_coin_vault', JSON.stringify(vault.slice(0, 40)));
+    renderVault();
+    alert('Coin photo & evaluation saved to offline Vault!');
+  }
+
+  function renderVault() {
+    const vault = getVault();
+    document.getElementById('vaultCount').textContent = `${vault.length} Saved`;
+    const list = document.getElementById('vaultList');
+    if (!vault.length) {
+      list.innerHTML = '<div style="color:var(--muted);font-size:13px;">No coins captured yet. Use the Camera tab to snap and save coin evaluations offline.</div>';
+      return;
+    }
+    list.innerHTML = vault.map(v => `
+      <div class="vault-item">
+        <img class="vault-thumb" src="${v.img}" alt="Coin">
+        <div class="vault-info">
+          <strong>${v.title}</strong>
+          <div style="color:var(--green);font-weight:700;">${v.price}</div>
+          <div style="color:var(--muted);">${v.ym} • ${v.date}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function exportVaultCSV() {
+    const vault = getVault();
+    if (!vault.length) { alert('Vault is empty.'); return; }
+    let csv = 'Date,Coin & Grade,Year/Mint,Estimated Value\n';
+    vault.forEach(v => {
+      csv += `"${v.date}","${v.title}","${v.ym}","${v.price}"\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'pricebilt-coin-vault.csv';
+    a.click();
+  }
+
+  function clearVault() {
+    if (!confirm('Clear all saved coins from local storage?')) return;
+    localStorage.removeItem('pb_coin_vault');
+    renderVault();
+  }
+
+  evaluateCoin();
+  renderVault();
+  renderLoop();
+</script>
+</body>
+</html>
