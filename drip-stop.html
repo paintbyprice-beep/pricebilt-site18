@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>Drip-Stop Subscription Auditor | Pricebilt, Inc.</title>
+<style>
+:root{--bone:#eef1ef;--paper:#f8faf9;--ink:#14222b;--muted:#4b5b63;--pine:#1f4d45;--signal:#f2c230;--line:#c9d2cf;--red:#a63a2b;--sys:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bone);color:var(--ink);font:17px/1.55 var(--sys)}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px 80px}
+header{padding:24px 0 8px}
+.back{display:inline-block;margin-bottom:10px;font-weight:700;font-size:.92rem;color:var(--pine);text-decoration:none}
+.back:hover{text-decoration:underline}
+h1{font-size:clamp(1.8rem,5vw,2.5rem);margin:0 0 6px;line-height:1.1}
+h2{font-size:1.2rem;margin:28px 0 10px}
+p{margin:0 0 12px}.muted{color:var(--muted)}
+button,.btn{font:600 .95rem var(--sys);padding:10px 16px;border-radius:6px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+button.primary,.btn.primary{background:var(--signal)}
+button:focus-visible,.drop:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.drop{border:2px dashed var(--pine);border-radius:10px;background:var(--paper);padding:30px 18px;text-align:center;margin:18px 0}
+.drop.over{background:#e3efe9}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:6px;margin:8px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.badge{display:inline-block;background:var(--ink);color:#e8efec;border-radius:6px;padding:4px 10px;font-size:.85rem;font-weight:600}
+details{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+.err{background:#fbe9e5;border:1px solid var(--red);color:var(--red);border-radius:8px;padding:12px 16px;margin:14px 0}
+#out{display:none}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
+.sum div{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px}
+.sum b{display:block;font-size:1.7rem;line-height:1.1}
+.sum .save{background:var(--pine);color:#fff;border-color:var(--pine)}
+.item{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px;margin:10px 0}
+.item.cancel{border-color:var(--red);border-width:2px}
+.item.off{opacity:.6}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.name{font-weight:700;font-size:1.08rem}
+.amt{font-weight:700;text-align:right}
+.tags{margin:6px 0}
+.tag{display:inline-block;font-size:.82rem;font-weight:600;padding:2px 8px;border-radius:5px;background:#e1e8e5;margin:0 6px 4px 0}
+.tag.warn{background:var(--signal)}
+.seg{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.seg button{padding:7px 14px;font-size:.88rem}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button.c[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.hist{font-size:.88rem;color:var(--muted);margin-top:8px}
+.how{font-size:.92rem;color:var(--muted);margin-top:8px}
+footer{margin-top:40px;font-size:.88rem;color:var(--muted)}
+@media print{body{background:#fff}.back,.drop,header p,.seg,.row,details,#bills,footer,.sum div:not(.save){display:none!important}.item:not(.cancel){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="index.html">&larr; Pricebilt, Inc.</a>
+  <h1>Drip-Stop Subscription Auditor</h1>
+  <p class="muted">Drop in a bank or card statement file and see every recurring charge, what it costs per year, and where the price crept up.</p>
+  <span class="badge">Runs offline. Your statements never leave this device.</span>
+</header>
+
+<div class="drop" id="drop">
+  <p><strong>Choose your statement files (CSV)</strong><br><span class="muted">or drag them here. Six to twelve months works best. You can pick several files at once.</span></p>
+  <div class="row">
+    <button class="primary" id="pick" type="button">Choose CSV files</button>
+    <input id="file" type="file" accept=".csv,text/csv,text/plain,.txt,application/vnd.ms-excel" multiple>
+    <button id="demo" type="button">Try sample data</button>
+  </div>
+</div>
+<details id="pastebox">
+  <summary>Upload not working? Paste your CSV text instead</summary>
+  <p class="muted">Open the CSV in any text or spreadsheet app, copy everything including the header row, and paste it below.</p>
+  <textarea id="paste" placeholder="Date,Description,Amount"></textarea>
+  <button class="primary" id="go" type="button">Find my subscriptions</button>
+</details>
+<div id="err" class="err" style="display:none" role="alert"></div>
+
+<details>
+  <summary>How do I get a CSV from my bank?</summary>
+  <p class="muted">Sign in to your bank or card website, open the account, and look for Download, Export or Statements. Choose CSV and a date range of the last 6 to 12 months. Do this for each checking account and credit card you use. If your bank only offers PDF, look for a "Download transactions" option instead of "Statements".</p>
+</details>
+
+<div id="out">
+  <div class="sum" id="sum"></div>
+  <div class="row" style="justify-content:flex-start;margin:0 0 6px">
+    <button id="csv" type="button">Download list (CSV)</button>
+    <button id="print" type="button">Print my cancel list</button>
+  </div>
+  <h2>Subscriptions and memberships</h2>
+  <div id="subs"></div>
+  <div id="bills"><h2>Other recurring charges</h2><p class="muted">Bills, loans and anything that repeats but may not be a subscription.</p><div id="bl"></div></div>
+</div>
+
+<details>
+  <summary>How cancelling usually works</summary>
+  <p class="muted"><strong>Billed through Apple:</strong> Settings, tap your name, Subscriptions.<br><strong>Billed through Google Play:</strong> Play Store, profile icon, Payments &amp; subscriptions, Subscriptions.<br><strong>PayPal:</strong> Settings, Payments, Manage automatic payments.<br><strong>Amazon:</strong> Account, Memberships &amp; Subscriptions.<br><strong>Anything else:</strong> sign in to the company's website and look for Account, Billing or Membership. Menus change, so treat these as starting points. Check that a charge stops on your next statement.</p>
+</details>
+
+<footer>Pricebilt, Inc. &middot; Detection is a best guess from your statements and can miss or misread charges. Always confirm with the merchant before cancelling. Amounts are shown in the currency your file uses.</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const CYC={52:'Weekly',26:'Every 2 weeks',12:'Monthly',4:'Quarterly',2:'Every 6 months',1:'Yearly'};
+const KNOWN=[
+[/NETFLIX/,'Netflix','Streaming'],[/SPOTIFY/,'Spotify','Music'],[/HULU/,'Hulu','Streaming'],[/DISNEY/,'Disney+','Streaming'],
+[/HBO|MAX\.COM/,'Max','Streaming'],[/PEACOCK/,'Peacock','Streaming'],[/PARAMOUNT/,'Paramount+','Streaming'],[/YOUTUBE/,'YouTube','Streaming'],
+[/APPLE\.COM\/BILL|ITUNES|APPLE\s+COM\s+BILL/,'Apple (App Store, iCloud or media)','Apple'],[/AMAZON\s*PRIME|AMZN.*PRIME|PRIME\s*VIDEO/,'Amazon Prime','Membership'],
+[/AUDIBLE/,'Audible','Audio'],[/ADOBE/,'Adobe','Software'],[/MICROSOFT|XBOX|MSFT/,'Microsoft','Software'],[/DROPBOX/,'Dropbox','Cloud storage'],
+[/OPENAI|CHATGPT/,'ChatGPT','Software'],[/ANTHROPIC|CLAUDE\.AI/,'Claude','Software'],[/PLANET\s*FITNESS|LA\s*FITNESS|ANYTIME\s*FITNESS|GOLDS?\s*GYM|YMCA|EQUINOX|ORANGETHEORY/,'Gym','Fitness'],
+[/PELOTON/,'Peloton','Fitness'],[/NYTIMES|NEW\s*YORK\s*TIMES/,'New York Times','News'],[/WASHPOST|WASHINGTON\s*POST/,'Washington Post','News'],[/WSJ|WALL\s*STREET\s*J/,'Wall Street Journal','News'],
+[/SIRIUS/,'SiriusXM','Music'],[/PATREON/,'Patreon','Membership'],[/LINKEDIN/,'LinkedIn','Software'],[/DUOLINGO/,'Duolingo','Learning'],[/CANVA/,'Canva','Software'],
+[/NOTION/,'Notion','Software'],[/ZOOM/,'Zoom','Software'],[/GITHUB/,'GitHub','Software'],[/NORDVPN|EXPRESSVPN|SURFSHARK|PROTONVPN/,'VPN','Privacy'],
+[/RING\s|RING\.COM/,'Ring','Home'],[/GOOGLE\s*\*?\s*(ONE|STORAGE)/,'Google One','Cloud storage'],[/COSTCO\s*(WHSE)?\s*MEMBER|SAMS\s*CLUB\s*MEMBER/,'Warehouse membership','Membership'],[/MEAL|HELLOFRESH|BLUE\s*APRON/,'Meal kit','Food']
+];
+const BILL=/RENT|MORTGAGE|INSUR|ELECTRIC|POWER|WATER|SEWER|UTILIT|LOAN|PAYROLL|TRANSFER|ZELLE|VENMO|CASH\s*APP|TAX|HOA|VERIZON|AT&T|T-MOBILE|COMCAST|XFINITY|SPECTRUM|GAS\s*CO|STUDENT/;
+let marks={};try{marks=JSON.parse(localStorage.getItem('dripstop-marks')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('dripstop-marks',JSON.stringify(marks))}catch(e){}};
+const money=n=>'$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const fd=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1]};
+const days=(a,b)=>Math.round((b-a)/864e5);
+function h(t,a,...k){const e=document.createElement(t);for(const x in a||{})x=='class'?e.className=a[x]:e.setAttribute(x,a[x]);k.flat().forEach(c=>e.append(c));return e}
+
+function parseCSV(t){
+  t=t.replace(/^\uFEFF/,'');const first=t.split(/\r?\n/)[0]||'';
+  const d=[',',';','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const out=[];let r=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;
+    else if(c==d){r.push(f);f=''}
+    else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);f='';if(r.some(x=>x.trim()))out.push(r);r=[]}
+    else f+=c}
+  r.push(f);if(r.some(x=>x.trim()))out.push(r);return out}
+
+function cols(rows){
+  for(let i=0;i<Math.min(rows.length,25);i++){
+    const hd=rows[i].map(x=>x.toLowerCase().trim());
+    let di=hd.findIndex(x=>/^(transaction )?date$|trans.*date|posted/.test(x));if(di<0)di=hd.findIndex(x=>/date/.test(x));
+    const ds=hd.findIndex(x=>/desc|merchant|payee|name|memo|detail|narrative|reference/.test(x));
+    const am=hd.findIndex(x=>/^amount|amount$|^value$/.test(x));
+    const db=hd.findIndex(x=>/debit|withdraw|money out|paid out/.test(x));
+    const cr=hd.findIndex(x=>/credit|deposit|money in|paid in/.test(x));
+    if(di>=0&&ds>=0&&(am>=0||db>=0))return{start:i+1,di,ds,am,db,cr}}
+  return null}
+
+function num(s){if(s==null)return NaN;s=String(s).trim();if(!s)return NaN;
+  const neg=/^\(.*\)$/.test(s)||/-/.test(s);const v=parseFloat(s.replace(/[^0-9.]/g,''));return isNaN(v)?NaN:(neg?-v:v)}
+function pd(s,dmy){s=String(s).trim();let m;
+  if(m=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/))return new Date(+m[1],m[2]-1,+m[3]);
+  if(m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/)){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;const[mo,d]=dmy?[b,a]:[a,b];return new Date(y,mo-1,d)}
+  const t=Date.parse(s);return isNaN(t)?null:new Date(t)}
+
+function readRows(rows){
+  const c=cols(rows);if(!c)throw new Error('Could not find Date, Description and Amount columns in one of the files.');
+  const body=rows.slice(c.start);
+  const dmy=body.some(r=>{const m=String(r[c.di]||'').match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-]\d{2,4}/);return m&&+m[1]>12});
+  let sign=-1;
+  if(c.am>=0&&c.db<0){let n=0,p=0;body.forEach(r=>{const v=num(r[c.am]);if(v<0)n++;else if(v>0)p++});sign=n>=p?-1:1}
+  const tx=[];
+  for(const r of body){
+    const d=pd(r[c.di],dmy);if(!d)continue;
+    let a;
+    if(c.db>=0){const v=num(r[c.db]);a=isNaN(v)?NaN:Math.abs(v)}
+    else{const v=num(r[c.am]);a=isNaN(v)?NaN:(v*sign>0?Math.abs(v):NaN)}
+    if(!a||isNaN(a))continue;
+    tx.push({d,desc:String(r[c.ds]||'').trim(),a})}
+  return tx}
+
+function norm(s){
+  s=s.toUpperCase().replace(/[#*]/g,' ').replace(/\d{1,2}\/\d{1,2}(\/\d{2,4})?/g,' ').replace(/\b[A-Z0-9]*\d[A-Z0-9]*\b/g,' ');
+  s=s.replace(/\b(WWW|HTTPS?|COM|NET|INC|LLC|CORP|CO|PAYMENT|PURCHASE|RECURRING|DEBIT|CARD|POS|ONLINE|AUTOPAY|PMT|BILL|SUBSCRIPTION|MEMBERSHIP|SQ|TST|PP|SP)\b/g,' ');
+  return s.replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,2).join(' ')}
+function keyOf(desc){const u=desc.toUpperCase();
+  for(const[r,n,c]of KNOWN)if(r.test(u))return{key:n,name:n,cat:c,known:true};
+  const n=norm(desc);if(!n)return{key:'?'+u.slice(0,12),name:desc.slice(0,28),cat:'',known:false};
+  return{key:n,name:n.toLowerCase().replace(/\b\w/g,x=>x.toUpperCase()),cat:BILL.test(u)?'bill':'',known:false}}
+function cyc(g){if(g>=5&&g<=9)return 52;if(g>=12&&g<=16)return 26;if(g>=26&&g<=35)return 12;if(g>=84&&g<=98)return 4;if(g>=170&&g<=195)return 2;if(g>=340&&g<=390)return 1;return 0}
+
+function detect(tx){
+  const seen=new Set(),g={};
+  for(const t of tx){const id=t.d.getTime()+'|'+t.desc+'|'+t.a;if(seen.has(id))continue;seen.add(id);
+    const k=keyOf(t.desc);(g[k.key]=g[k.key]||Object.assign({list:[]},k)).list.push(t)}
+  const end=Math.max(...tx.map(t=>t.d.getTime())),out=[];
+  for(const k in g){const x=g[k],L=x.list.sort((a,b)=>a.d-b.d);if(L.length<2)continue;
+    const gaps=[];for(let i=1;i<L.length;i++){const d=days(L[i-1].d,L[i].d);if(d>=3)gaps.push(d)}
+    if(!gaps.length)continue;
+    const mg=med(gaps),c=cyc(mg);if(!c)continue;
+    const reg=gaps.filter(d=>cyc(d)===c).length/gaps.length;
+    const amts=L.map(t=>t.a),ma=med(amts),cons=amts.filter(a=>Math.abs(a-ma)<=ma*.15).length/amts.length;
+    if(reg<(x.known?.5:.7)||cons<(x.known?.4:.7))continue;
+    if(!x.known&&L.length<3&&c!==1)continue;
+    const last=amts[amts.length-1],pm=amts.length>1?med(amts.slice(0,-1)):last;
+    const lastD=L[L.length-1].d,gd=Math.round(365/c);
+    out.push({key:x.key,name:x.name,cat:x.cat,c,amt:last,perMonth:last*c/12,perYear:last*c,n:L.length,lastD,
+      next:new Date(lastD.getTime()+gd*864e5),active:(end-lastD.getTime())/864e5<=gd*1.6,
+      hike:last>pm*1.04?{from:pm,to:last}:null,hist:L.slice(-6)})}
+  return out.sort((a,b)=>b.perYear-a.perYear)}
+
+let subs=[];
+function render(){
+  const subList=subs.filter(s=>s.cat!=='bill'),bills=subs.filter(s=>s.cat==='bill');
+  const act=subList.filter(s=>s.active);
+  const mo=act.reduce((t,s)=>t+s.perMonth,0),cancel=act.filter(s=>marks[s.key]==='cancel').reduce((t,s)=>t+s.perYear,0);
+  const hikes=act.filter(s=>s.hike).length;
+  const sum=$('#sum');sum.replaceChildren(
+    h('div',{},h('b',{},money(mo)),'per month across ',String(act.length),' active subscriptions'),
+    h('div',{},h('b',{},money(mo*12)),'per year'),
+    h('div',{},h('b',{},String(hikes)),hikes==1?'price increase spotted':'price increases spotted'),
+    h('div',{class:'save'},h('b',{},money(cancel)),'per year saved if you cancel the ones marked'));
+  const draw=(box,list)=>box.replaceChildren(...list.map(item));
+  draw($('#subs'),subList);draw($('#bl'),bills);
+  $('#bills').style.display=bills.length?'block':'none';
+  if(!subList.length)$('#subs').append(h('p',{class:'muted'},'No subscriptions detected. Try adding more months of statements, or another account.'));
+  $('#out').style.display='block'}
+
+function item(s){
+  const m=marks[s.key]||'';
+  const box=h('div',{class:'item'+(m==='cancel'?' cancel':'')+(s.active?'':' off')});
+  const tags=h('div',{class:'tags'},h('span',{class:'tag'},CYC[s.c]));
+  if(s.cat&&s.cat!=='bill')tags.append(h('span',{class:'tag'},s.cat));
+  if(!s.active)tags.append(h('span',{class:'tag'},'Looks stopped'));
+  if(s.hike)tags.append(h('span',{class:'tag warn'},'Price rose from '+money(s.hike.from)+' to '+money(s.hike.to)));
+  const soon=days(new Date(),s.next);
+  if(s.active&&s.c===1&&soon>=0&&soon<=60)tags.append(h('span',{class:'tag warn'},'Renews around '+fd(s.next)));
+  box.append(
+    h('div',{class:'top'},h('div',{class:'name'},s.name),h('div',{class:'amt'},money(s.amt),h('div',{class:'muted',style:'font-weight:500;font-size:.85rem'},money(s.perYear)+' a year'))),
+    tags,
+    h('div',{class:'hist'},'Last charged '+fd(s.lastD)+'. Seen '+s.n+' times: '+s.hist.map(t=>money(t.a)).join(', ')));
+  const seg=h('div',{class:'seg',role:'group','aria-label':'Decision for '+s.name});
+  [['keep','Keep',''],['unsure','Not sure',''],['cancel','Cancel','c']].forEach(([v,l,c])=>{
+    const b=h('button',{type:'button','aria-pressed':String(m===v),class:c},l);
+    b.onclick=()=>{marks[s.key]=m===v?'':v;save();render()};seg.append(b)});
+  box.append(seg);return box}
+
+function run(tx){
+  $('#err').style.display='none';
+  if(!tx.length)throw new Error('No spending rows were found. Check that the file has date, description and amount columns.');
+  subs=detect(tx);render();$('#out').scrollIntoView({behavior:'smooth'})}
+function fail(e){const b=$('#err');b.textContent=e.message||String(e);b.style.display='block'}
+
+async function load(files){
+  try{let tx=[];
+    for(const f of files)tx=tx.concat(readRows(parseCSV(await f.text())));
+    run(tx)}catch(e){fail(e)}}
+$('#file').onchange=e=>{load([...e.target.files]);e.target.value=''};
+$('#pick').onclick=()=>{try{$('#file').click()}catch(e){}$('#pastebox').open=true};
+$('#go').onclick=()=>{try{run(readRows(parseCSV($('#paste').value)))}catch(e){fail(e)}};
+const dz=$('#drop');
+['dragover','dragenter'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>load([...e.dataTransfer.files]));
+
+$('#demo').onclick=()=>{
+  const t=new Date(),tx=[],P=(n,d,a)=>tx.push({d:new Date(d.getFullYear(),d.getMonth(),d.getDate()),desc:n,a});
+  for(let i=7;i>=1;i--){
+    const b=new Date(t.getFullYear(),t.getMonth()-i,Math.min(t.getDate(),27));
+    P('NETFLIX.COM 866-579-7172',new Date(b.getFullYear(),b.getMonth(),5),i>2?15.49:17.99);
+    P('SPOTIFY USA P1A2B3',new Date(b.getFullYear(),b.getMonth(),11),11.99);
+    P('PLANET FITNESS 0412',new Date(b.getFullYear(),b.getMonth(),1),24.99);
+    P('APPLE.COM/BILL',new Date(b.getFullYear(),b.getMonth(),19),2.99);
+    P('ADOBE *CREATIVE CLOUD',new Date(b.getFullYear(),b.getMonth(),22),22.99);
+    P('KROGER #482 GRAND JCT',new Date(b.getFullYear(),b.getMonth(),8+i),40+i*7.3);
+    P('SHELL OIL 5731',new Date(b.getFullYear(),b.getMonth(),14),31+i*2.1);
+    P('MEMBERSHIP HULU',new Date(b.getFullYear(),b.getMonth(),3),i>5?7.99:0);
+    P('XCEL ENERGY ELECTRIC',new Date(b.getFullYear(),b.getMonth(),16),88+i*4)}
+  P('AMAZON PRIME*MEMBERSHIP',new Date(t.getFullYear()-1,t.getMonth(),t.getDate()+20),139);
+  P('AMAZON PRIME*MEMBERSHIP',new Date(t.getFullYear(),t.getMonth(),t.getDate()+20)>t?new Date(t.getFullYear()-1,t.getMonth(),t.getDate()+20):new Date(t.getFullYear(),t.getMonth(),t.getDate()+20),139);
+  try{run(tx.filter(x=>x.a>0&&x.d<=t))}catch(e){fail(e)}};
+
+$('#csv').onclick=()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lines=[['Name','How often','Charge','Per month','Per year','Last charged','Decision'].map(q).join(',')];
+  subs.forEach(s=>lines.push([s.name,CYC[s.c],s.amt.toFixed(2),s.perMonth.toFixed(2),s.perYear.toFixed(2),s.lastD.toISOString().slice(0,10),marks[s.key]||''].map(q).join(',')));
+  const a=h('a',{href:URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'})),download:'subscriptions.csv'});
+  document.body.append(a);a.click();a.remove()};
+$('#print').onclick=()=>window.print();
+</script>
+</body>
+</html>
