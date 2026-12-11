@@ -3,252 +3,215 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AffiliStudio Pro | Turn Amazon Finds Into Income — Pricebilt Inc.</title>
+  <title>AffiliStudio Pro | Pricebilt Inc.</title>
   <style>
-    :root{--bg:#f8fafc;--card:#ffffff;--soft:#f1f5f9;--bdr:#e2e8f0;--bdr2:#cbd5e1;--txt:#0f172a;--sub:#334155;--mut:#64748b;--pri:#2563eb;--ind:#4f46e5;--amb:#f59e0b;--ok:#059669;--ok-bg:#ecfdf5;--str:#635bff;--sh:0 10px 25px -5px rgba(15,23,42,.07),0 4px 10px -6px rgba(15,23,42,.04);--sh-lg:0 20px 40px -12px rgba(37,99,235,.16)}
     *{box-sizing:border-box;margin:0;padding:0}
-    html{scroll-behavior:smooth}
-    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;padding-bottom:70px}
-    .nav{background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:40}
-    .in{max-width:1140px;margin:0 auto;padding:0 18px}
-    .nav-in{min-height:64px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;padding-bottom:8px}
-    .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit}
-    .mark{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--pri),var(--ind));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(37,99,235,.26)}
-    .brand h1{font-size:1.12rem;font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
-    .tag-pro{font-size:.64rem;font-weight:800;letter-spacing:.06em;background:linear-gradient(135deg,var(--pri),var(--ind));color:#fff;padding:2px 8px;border-radius:99px;text-transform:uppercase}
-    .brand p{font-size:.75rem;color:var(--mut);font-weight:500}
-    .nav-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    /* Hero */
-    .hero{background:radial-gradient(circle at 90% 15%,rgba(37,99,235,.09),transparent 42%),radial-gradient(circle at 10% 85%,rgba(79,70,229,.08),transparent 45%),linear-gradient(180deg,#ffffff 0%,#f1f5f9 100%);border-bottom:1px solid var(--bdr);padding:34px 0 38px}
-    .hero-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:26px;align-items:center}
-    .kicker{display:inline-flex;align-items:center;gap:7px;background:#eff6ff;border:1px solid #bfdbfe;color:var(--pri);font-size:.74rem;font-weight:800;padding:5px 12px;border-radius:99px;letter-spacing:.03em;margin-bottom:12px}
-    .hero h2{font-size:2rem;font-weight:900;line-height:1.15;letter-spacing:-.03em;margin-bottom:12px}
-    .hero h2 span{background:linear-gradient(90deg,var(--pri),var(--ind));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-    .lead{font-size:.98rem;color:var(--sub);margin-bottom:18px;max-width:580px}
-    .hero-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
-    .trust-row{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;font-weight:700;color:var(--mut)}
-    /* Paycheck Simulator */
-    .sim{background:var(--card);border:1px solid var(--bdr);border-top:4px solid var(--pri);border-radius:18px;padding:20px;box-shadow:var(--sh)}
-    .sim-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--soft)}
-    .sim-head strong{font-size:.92rem}
-    .live{font-size:.72rem;font-weight:800;color:var(--ok);background:var(--ok-bg);padding:3px 9px;border-radius:99px}
-    .rng{margin-bottom:12px}
-    .rng-top{display:flex;justify-content:space-between;font-size:.8rem;font-weight:700;color:var(--sub);margin-bottom:4px}
-    .rng-top b{color:var(--pri)}
-    .rng input{width:100%;accent-color:var(--pri);cursor:pointer}
-    .sim-out{background:var(--soft);border:1px solid var(--bdr);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-    .sim-out small{display:block;font-size:.72rem;color:var(--mut)}
-    .sim-out strong{font-size:1.5rem;font-weight:900;color:var(--ok);letter-spacing:-.02em}
-    /* Plain-English 3 Steps */
-    .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px;margin:24px 0}
-    .step{background:var(--card);border:1px solid var(--bdr);border-radius:15px;padding:17px;box-shadow:0 2px 6px rgba(15,23,42,.03)}
-    .step-n{display:inline-block;background:#eff6ff;color:var(--pri);font-weight:900;font-size:.74rem;padding:3px 9px;border-radius:7px;margin-bottom:8px;text-transform:uppercase}
-    .step h3{font-size:.96rem;font-weight:800;margin-bottom:4px}
-    .step p{font-size:.83rem;color:var(--sub)}
-    /* Studio Box */
-    .studio{background:var(--card);border:2px solid #dbeafe;border-radius:18px;box-shadow:var(--sh);margin-bottom:28px;overflow:hidden}
-    .st-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;background:var(--soft);border-bottom:1px solid var(--bdr);padding:0 16px;gap:8px}
-    .tab{padding:13px 14px;background:none;border:none;border-bottom:3px solid transparent;font-weight:800;font-size:.88rem;color:var(--mut);cursor:pointer}
-    .tab.on{color:var(--pri);border-bottom-color:var(--pri)}
-    .tag-stat{font-size:.75rem;font-weight:800;color:var(--ok);background:var(--ok-bg);border:1px solid #a7f3d0;padding:3px 10px;border-radius:99px}
-    .pane{display:none;padding:18px}.pane.on{display:block}
-    .g2,.g4{display:grid;gap:12px;margin-bottom:12px}
-    .g2{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-    .g4{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
-    label{display:block;font-size:.78rem;font-weight:800;color:var(--sub);margin-bottom:4px}
-    input[type=text],input[type=url],input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--bdr2);border-radius:10px;font-size:.9rem;background:#fff;color:var(--txt)}
-    input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
-    /* Buttons */
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 15px;border-radius:10px;font-size:.85rem;font-weight:800;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:.15s;white-space:nowrap}
-    .btn:active{transform:scale(.98)}
-    .btn-pri{background:linear-gradient(135deg,var(--pri),var(--ind));color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.24)}
-    .btn-amb{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#0f172a;border-color:#d97706}
-    .btn-out{background:#fff;color:var(--txt);border-color:var(--bdr2)}
-    .btn-out:hover{background:var(--soft)}
-    .btn-str{background:var(--str);color:#fff;box-shadow:0 4px 12px rgba(99,91,255,.25)}
-    .btn-ok{background:var(--ok)!important;color:#fff!important}
-    /* Storefront Section */
-    .sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
-    .sec-head h3{font-size:1.25rem;font-weight:900;letter-spacing:-.02em}
-    .sec-head p{font-size:.84rem;color:var(--mut)}
-    .bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:18px}
-    .pills{display:flex;flex-wrap:wrap;gap:7px}
-    .pill{padding:6px 14px;border-radius:99px;font-size:.8rem;font-weight:800;background:#fff;border:1px solid var(--bdr);color:var(--sub);cursor:pointer}
-    .pill.on{background:var(--txt);color:#fff;border-color:var(--txt)}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:20px}
-    .card{background:var(--card);border:1px solid var(--bdr);border-top:4px solid var(--pri);border-radius:16px;box-shadow:0 3px 10px rgba(15,23,42,.04);overflow:hidden;display:flex;flex-direction:column;transition:.2s}
-    .card:hover{transform:translateY(-4px);box-shadow:var(--sh-lg)}
-    .stage{position:relative;height:175px;background:radial-gradient(circle,#fff 45%,#f1f5f9 100%);display:flex;align-items:center;justify-content:center;padding:16px;border-bottom:1px solid var(--bdr)}
-    .stage img{max-width:100%;max-height:100%;object-fit:contain}
-    .ico-box{width:76px;height:76px;border-radius:20px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;align-items:center;justify-content:center;font-size:2.3rem}
-    .rib{position:absolute;top:11px;left:11px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;font-size:.68rem;font-weight:800;padding:3px 9px;border-radius:99px;text-transform:uppercase}
-    .sav{position:absolute;top:11px;right:11px;background:var(--ok-bg);color:var(--ok);border:1px solid #a7f3d0;font-size:.71rem;font-weight:800;padding:3px 9px;border-radius:99px}
-    .cbody{padding:16px;display:flex;flex-direction:column;flex:1;gap:8px}
-    .cat{font-size:.71rem;font-weight:800;color:var(--pri);text-transform:uppercase;letter-spacing:.04em}
-    .ctitle{font-size:1.02rem;font-weight:800;line-height:1.32}
-    .cdesc{font-size:.84rem;color:var(--sub)}
-    .rate{font-size:.81rem;color:#f59e0b;display:flex;align-items:center;gap:5px}
-    .rate b{color:var(--txt)}
-    .rate span{color:var(--mut);font-size:.76rem}
-    .price{display:flex;align-items:baseline;gap:8px;margin-top:2px}
-    .price strong{font-size:1.4rem;font-weight:900}
-    .price s{font-size:.88rem;color:var(--mut)}
-    .prime{margin-left:auto;font-size:.7rem;font-weight:800;color:#0284c7;background:#e0f2fe;padding:2px 7px;border-radius:6px}
-    .cacts{margin-top:auto;padding-top:10px;border-top:1px solid var(--soft);display:flex;flex-direction:column;gap:7px}
-    .row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-    /* Layman Offer Box */
-    .pro-banner{margin-top:38px;background:linear-gradient(135deg,#eff6ff 0%,#eef2ff 100%);border:1px solid #bfdbfe;border-radius:20px;padding:26px;display:grid;grid-template-columns:1.35fr 1fr;gap:22px;align-items:center}
-    .pro-banner h3{font-size:1.35rem;font-weight:900;margin-bottom:6px}
-    .pro-banner p{font-size:.9rem;color:var(--sub);margin-bottom:12px}
-    .pro-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;font-size:.83rem;font-weight:700;color:var(--txt)}
-    .pro-card{background:#fff;border:1px solid #c7d2fe;border-radius:16px;padding:20px;text-align:center;box-shadow:var(--sh)}
-    .pro-price{font-size:2rem;font-weight:900;color:var(--txt);margin:4px 0}
-    .pro-price small{font-size:.85rem;font-weight:600;color:var(--mut)}
-    body.prev .adm{display:none!important}
-    body.prev .hero-grid,body.prev .row2{grid-template-columns:1fr}
-    .toast{position:fixed;bottom:20px;right:20px;background:#0f172a;color:#fff;padding:12px 17px;border-radius:11px;font-size:.86rem;font-weight:800;opacity:0;pointer-events:none;transition:.2s;z-index:50;box-shadow:0 12px 24px rgba(15,23,42,.25)}
-    .toast.show{opacity:1}
-    @media(max-width:800px){.hero-grid,.pro-banner{grid-template-columns:1fr}.hero h2{font-size:1.6rem}}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f8fafc;color:#0f172a;line-height:1.45;padding-bottom:60px}
+    .in{max-width:1080px;margin:0 auto;padding:0 16px}
+    .nav{background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:30}
+    .nav-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+    .logo{width:36px;height:36px;border-radius:9px;background:#2563eb;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+    .brand h1{font-size:1.05rem;font-weight:900}
+    .brand span{background:#2563eb;color:#fff;font-size:.62rem;padding:2px 6px;border-radius:99px;vertical-align:middle}
+    .brand p{font-size:.72rem;color:#64748b}
+    .acts{display:flex;flex-wrap:wrap;gap:6px}
+    .hero{background:#fff;border-bottom:1px solid #e2e8f0;padding:24px 0}
+    .hgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:center}
+    .pill-top{display:inline-block;background:#eff6ff;color:#2563eb;font-size:.72rem;font-weight:800;padding:4px 10px;border-radius:99px;margin-bottom:8px}
+    .hero h2{font-size:1.75rem;font-weight:900;line-height:1.15;margin-bottom:8px}
+    .hero h2 b{color:#2563eb}
+    .hero p{font-size:.92rem;color:#334155;margin-bottom:14px}
+    .calc{background:#f8fafc;border:1px solid #cbd5e1;border-top:4px solid #2563eb;border-radius:14px;padding:15px}
+    .calc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.92rem;font-weight:900}
+    .grp{margin-bottom:10px}
+    .lbl{font-size:.75rem;font-weight:800;color:#334155;margin-bottom:4px;display:block}
+    .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    .chip{padding:8px 11px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-size:.82rem;font-weight:800;color:#334155;cursor:pointer}
+    .chip.on{background:#2563eb;border-color:#2563eb;color:#fff}
+    .num{width:78px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:.85rem;font-weight:800;text-align:center}
+    .pay{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:11px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+    .pay small{display:block;font-size:.7rem;color:#065f46;font-weight:700}
+    .pay strong{font-size:1.5rem;font-weight:900;color:#059669}
+    .pay span{font-size:.75rem;font-weight:800;color:#0f172a}
+    .box{background:#fff;border:2px solid #dbeafe;border-radius:14px;margin:20px 0;overflow:hidden}
+    .tabs{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;background:#f1f5f9;border-bottom:1px solid #e2e8f0;padding:0 12px}
+    .tab{padding:11px;background:none;border:none;border-bottom:3px solid transparent;font-weight:800;font-size:.84rem;color:#64748b;cursor:pointer}
+    .tab.on{color:#2563eb;border-bottom-color:#2563eb}
+    .pane{display:none;padding:14px}.pane.on{display:block}
+    .g2,.g4{display:grid;gap:9px;margin-bottom:9px}
+    .g2{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+    .g4{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+    input[type=text],input[type=url],input[type=search]{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:.88rem}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 13px;border-radius:8px;font-size:.82rem;font-weight:800;border:1px solid transparent;cursor:pointer;text-decoration:none}
+    .b-pri{background:#2563eb;color:#fff}
+    .b-amb{background:#f59e0b;color:#0f172a}
+    .b-out{background:#fff;color:#0f172a;border-color:#cbd5e1}
+    .b-str{background:#635bff;color:#fff}
+    .b-ok{background:#059669!important;color:#fff!important}
+    .bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:14px 0}
+    .pills{display:flex;flex-wrap:wrap;gap:6px}
+    .pill{padding:6px 12px;border-radius:99px;font-size:.78rem;font-weight:800;background:#fff;border:1px solid #e2e8f0;cursor:pointer}
+    .pill.on{background:#0f172a;color:#fff}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:15px}
+    .card{background:#fff;border:1px solid #e2e8f0;border-top:4px solid #2563eb;border-radius:13px;padding:14px;display:flex;flex-direction:column;gap:7px}
+    .ctop{display:flex;justify-content:space-between;align-items:center;font-size:.7rem;font-weight:800;color:#2563eb;text-transform:uppercase}
+    .rib{background:#ea580c;color:#fff;padding:2px 7px;border-radius:99px;font-size:.66rem}
+    .card h3{font-size:.98rem;font-weight:800}
+    .card p{font-size:.81rem;color:#334155}
+    .pr{display:flex;align-items:baseline;gap:8px}
+    .pr strong{font-size:1.28rem;font-weight:900}
+    .pr s{font-size:.83rem;color:#64748b}
+    .sav{margin-left:auto;background:#ecfdf5;color:#059669;font-size:.69rem;font-weight:800;padding:2px 7px;border-radius:99px}
+    .cacts{margin-top:auto;padding-top:8px;border-top:1px solid #f1f5f9;display:flex;flex-direction:column;gap:6px}
+    .r2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .stripe-box{margin-top:26px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
+    body.shopper .adm{display:none!important}
+    body.shopper .hgrid,body.shopper .r2{grid-template-columns:1fr}
+    .toast{position:fixed;bottom:16px;right:16px;background:#0f172a;color:#fff;padding:10px 14px;border-radius:9px;font-size:.83rem;font-weight:800;display:none;z-index:50}
+    @media(max-width:780px){.hgrid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <nav class="nav">
+  <div class="nav">
     <div class="in nav-in">
-      <a href="#" class="brand">
-        <div class="mark">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        </div>
-        <div>
-          <h1>AffiliStudio <span class="tag-pro">Pro</span></h1>
-          <p>Pricebilt Inc. • Easy Deal-Shop Builder</p>
-        </div>
-      </a>
-      <div class="nav-acts">
-        <button id="prevBtn" class="btn btn-out" onclick="togglePrev()">See Shopper View</button>
-        <button class="btn btn-out adm" onclick="exportPage()">Download Shop Page</button>
-        <a id="navStripeBtn" href="#pro-license" class="btn btn-str">Get Your Own Copy</a>
+      <a href="#" class="brand"><div class="logo">⚡</div><div><h1>AffiliStudio <span>PRO</span></h1><p>Pricebilt Inc. • Deal-Shop Builder</p></div></a>
+      <div class="acts">
+        <button type="button" id="viewBtn" class="btn b-out" onclick="toggleView()">Shopper View</button>
+        <button type="button" class="btn b-out adm" onclick="exportHtml(this)">Download Shop</button>
+        <a id="navBuy" href="#checkout" class="btn b-str">Buy With Stripe</a>
       </div>
     </div>
-  </nav>
+  </div>
 
-  <section class="hero">
-    <div class="in hero-grid">
+  <div class="hero">
+    <div class="in hgrid">
       <div>
-        <span class="kicker">⚡ No Tech Skills or Coding Required • Ready in 1 Minute</span>
-        <h2>Recommend Your Favorite Amazon Finds &amp; <span>Get Paid When People Shop.</span></h2>
-        <p class="lead">You already tell friends and followers about great deals—now turn those recommendations into a real side hustle. <strong>AffiliStudio Pro</strong> turns any Amazon product into a clean, shoppable deal card and writes your Facebook post for you in one tap.</p>
-        <div class="hero-ctas adm">
-          <button class="btn btn-pri" onclick="document.getElementById('prodUrl').focus()">🚀 Add Your First Product</button>
-          <button class="btn btn-out" onclick="fillSample()">✨ Try a Sample Item</button>
-        </div>
-        <div class="trust-row">
-          <span>✓ No inventory to buy or ship</span>
-          <span>✓ Writes your Facebook posts for you</span>
-          <span>✓ Works right from your phone</span>
+        <span class="pill-top">⚡ No Coding • Ready in 1 Minute</span>
+        <h2>Share Your Favorite Amazon Finds &amp; <b>Get Paid When People Shop.</b></h2>
+        <p>Turn any Amazon product into a shoppable deal card and write your Facebook post in one tap.</p>
+        <div class="acts adm">
+          <button type="button" class="btn b-pri" onclick="document.getElementById('fUrl').focus()">+ Add a Product</button>
+          <button type="button" class="btn b-out" onclick="fillSample()">✨ Try Sample Item</button>
         </div>
       </div>
 
-      <div class="sim adm">
-        <div class="sim-head"><strong>💵 Side-Hustle Paycheck Estimator</strong><span class="live">● Move Sliders</span></div>
-        <div class="rng"><div class="rng-top"><span>People Clicking Your Links / Day</span><b id="cLbl">300 clicks</b></div><input type="range" id="cRng" min="50" max="2500" step="50" value="300" oninput="calcEst()"></div>
-        <div class="rng"><div class="rng-top"><span>Typical Order Total on Amazon</span><b id="pLbl">$38</b></div><input type="range" id="pRng" min="15" max="150" step="5" value="38" oninput="calcEst()"></div>
-        <div class="sim-out"><div><small>Illustrative monthly cut (~5% buy @ 4% rate)</small><b style="font-size:.8rem;color:var(--sub)"><span id="cardCnt">3</span> Products in Your Shop</b></div><strong id="mEst">$684/mo</strong></div>
+      <div class="calc adm">
+        <div class="calc-top"><span>💵 Side-Hustle Paycheck Calculator</span><span style="font-size:.72rem;color:#2563eb"><b id="cnt">3</b> Live</span></div>
+        <div class="grp">
+          <span class="lbl">1. Daily Link Clicks</span>
+          <div class="row">
+            <button type="button" class="chip c-b" onclick="setC(100,this)">100</button>
+            <button type="button" class="chip c-b on" onclick="setC(350,this)">350</button>
+            <button type="button" class="chip c-b" onclick="setC(750,this)">750</button>
+            <button type="button" class="chip c-b" onclick="setC(1500,this)">1,500</button>
+            <input type="number" id="calcC" class="num" value="350" oninput="calc()" />
+          </div>
+        </div>
+        <div class="grp">
+          <span class="lbl">2. Average Amazon Order ($)</span>
+          <div class="row">
+            <button type="button" class="chip p-b" onclick="setP(25,this)">$25</button>
+            <button type="button" class="chip p-b on" onclick="setP(40,this)">$40</button>
+            <button type="button" class="chip p-b" onclick="setP(65,this)">$65</button>
+            <button type="button" class="chip p-b" onclick="setP(100,this)">$100</button>
+            <input type="number" id="calcP" class="num" value="40" oninput="calc()" />
+          </div>
+        </div>
+        <div class="grp">
+          <span class="lbl">3. Amazon Category Cut</span>
+          <div class="row">
+            <button type="button" class="chip r-b" onclick="setR(0.03,this)">Tech/Tools 3%</button>
+            <button type="button" class="chip r-b on" onclick="setR(0.04,this)">Home/Pets 4%</button>
+            <button type="button" class="chip r-b" onclick="setR(0.08,this)">Style/Beauty 8%</button>
+          </div>
+        </div>
+        <div class="pay">
+          <div><small>Est. Payout (4% buyer rate)</small><span><b id="dEst">~$17/day</b> • <b id="yEst">~$6,048/yr</b></span></div>
+          <strong id="mEst">$504/mo</strong>
+        </div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <main class="in">
-    <div class="steps adm">
-      <div class="step"><span class="step-n">Step 1</span><h3>Add Your Amazon Paycheck Code</h3><p>Sign up free for Amazon Associates, grab your personal partner ID, and type it in once. Every button attaches your credit automatically.</p></div>
-      <div class="step"><span class="step-n">Step 2</span><h3>Paste Any Product You Love</h3><p>Copy a link from Amazon, type the price, and write one sentence about why it is great. Your shop card builds itself instantly.</p></div>
-      <div class="step"><span class="step-n">Step 3</span><h3>Share on Facebook or Text</h3><p>Tap <b>Copy Facebook Post</b> to grab a ready-made promo message, or download your own mini-shop page to share anywhere.</p></div>
-    </div>
-
-    <section class="studio adm">
-      <div class="st-bar">
+  <div class="in">
+    <div class="box adm">
+      <div class="tabs">
         <div>
-          <button class="tab on" onclick="setTab('t1',this)">+ Add a Product Card</button>
-          <button class="tab" onclick="setTab('t2',this)">⚙️ Your Paycheck Code &amp; Checkout</button>
+          <button type="button" class="tab on" onclick="showTab('t1',this)">+ Add Product Card</button>
+          <button type="button" class="tab" onclick="showTab('t2',this)">⚙️ Paycheck Code &amp; Stripe</button>
         </div>
-        <span id="tagPill" class="tag-stat">Paycheck Code: pricebilt-20</span>
+        <span id="tagBadge" style="font-size:.73rem;font-weight:800;color:#059669">ID: pricebilt-20</span>
       </div>
       <div id="t1" class="pane on">
-        <form onsubmit="addProd(event)">
+        <form onsubmit="addItem(event)">
           <div class="g2">
-            <div><label>Amazon Product Link *</label><input type="url" id="prodUrl" required placeholder="Paste the Amazon web link here..." /></div>
-            <div><label>Product Name *</label><input type="text" id="prodTitle" required placeholder="e.g., EverFoams Soft Curly House Slippers" /></div>
+            <div><span class="lbl">Amazon Link *</span><input type="url" id="fUrl" required placeholder="Paste Amazon product link..." /></div>
+            <div><span class="lbl">Product Name *</span><input type="text" id="fTitle" required placeholder="EverFoams Soft Curly Slippers" /></div>
           </div>
           <div class="g2">
-            <div><label>Why You Love It (1-Sentence Pitch)</label><input type="text" id="prodDesc" placeholder="e.g., Feels like walking on clouds with a non-slip sole for quick trips outside" /></div>
-            <div><label>Product Photo Link (Optional)</label><input type="url" id="prodImg" placeholder="Paste image link if you have one..." /></div>
+            <div><span class="lbl">Why You Love It (1 Sentence)</span><input type="text" id="fDesc" placeholder="Warm fleece lining with non-slip sole" /></div>
+            <div><span class="lbl">Shelf / Category</span><input type="text" id="fCat" placeholder="Home & Cozy" /></div>
           </div>
           <div class="g4">
-            <div><label>Sale Price</label><input type="text" id="prodPrice" placeholder="$23.99" /></div>
-            <div><label>Regular Price (Shows % Off)</label><input type="text" id="prodOld" placeholder="$35.99" /></div>
-            <div><label>Shelf / Category</label><input type="text" id="prodCat" placeholder="Home & Cozy" /></div>
-            <div><label>Eye-Catcher Tag</label><input type="text" id="prodBadge" placeholder="🔥 Hot Deal" /></div>
+            <div><span class="lbl">Sale Price</span><input type="text" id="fPrice" placeholder="$23.99" /></div>
+            <div><span class="lbl">Regular Price</span><input type="text" id="fOld" placeholder="$35.99" /></div>
+            <div><span class="lbl">Badge</span><input type="text" id="fBadge" placeholder="🔥 Hot Deal" /></div>
+            <div style="display:flex;align-items:end"><button type="submit" class="btn b-pri" style="width:100%">+ Put in Shop</button></div>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">
-            <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="submit" class="btn btn-pri">+ Put in My Shop</button><button type="button" class="btn btn-out" onclick="fillSample()">✨ Try a Sample Item</button></div>
-            <button type="button" class="btn btn-out" onclick="resetDemo()">Restore Starter Items</button>
+          <div style="display:flex;gap:8px;justify-content:space-between">
+            <button type="button" class="btn b-out" onclick="fillSample()">✨ Sample Item</button>
+            <button type="button" class="btn b-out" onclick="resetItems()">Restore Starters</button>
           </div>
         </form>
       </div>
       <div id="t2" class="pane">
         <div class="g2">
-          <div><label>Your Amazon Partner ID (Paycheck Code)</label><input type="text" id="tagIn" placeholder="pricebilt-20" oninput="saveCfg()" /></div>
-          <div><label>Your Shop Headline</label><input type="text" id="storeNameIn" placeholder="Today's Top Hand-Picked Deals" oninput="saveCfg()" /></div>
+          <div><span class="lbl">Your Amazon Partner ID</span><input type="text" id="cfgTag" value="pricebilt-20" oninput="saveCfg()" /></div>
+          <div><span class="lbl">Your Shop Headline</span><input type="text" id="cfgName" value="Today's Top Hand-Picked Deals" oninput="saveCfg()" /></div>
         </div>
         <div class="g2">
-          <div><label>Your Stripe Payment Link (If Selling This App)</label><input type="url" id="strIn" placeholder="https://buy.stripe.com/..." oninput="saveCfg()" /></div>
-          <div><label>Your Contact Email</label><input type="text" id="mailIn" placeholder="Brian@pricebilt.info" oninput="saveCfg()" /></div>
+          <div><span class="lbl">Your Stripe Payment Link</span><input type="url" id="cfgStripe" placeholder="https://buy.stripe.com/..." oninput="saveCfg()" /></div>
+          <div><span class="lbl">Your Contact Email</span><input type="text" id="cfgMail" value="Brian@pricebilt.info" oninput="saveCfg()" /></div>
         </div>
       </div>
-    </section>
-
-    <div class="sec-head">
-      <div><h3 id="shelfTitle">Today's Top Hand-Picked Deals</h3><p>Click any item below to view current pricing and Prime shipping on Amazon</p></div>
     </div>
 
-    <div class="bar">
-      <div id="pills" class="pills"></div>
-      <input type="search" id="qIn" style="max-width:290px" placeholder="🔍 Search items..." oninput="render()" />
-    </div>
+    <h3 id="shopTitle" style="font-size:1.15rem;font-weight:900;margin-top:16px">Today's Top Hand-Picked Deals</h3>
+    <div class="bar"><div id="pills" class="pills"></div><input type="search" id="qIn" style="max-width:250px" placeholder="🔍 Search items..." oninput="render()" /></div>
+    <div id="grid" class="grid"></div>
 
-    <section id="grid" class="grid"></section>
-
-    <!-- Layman-Friendly Product Pitch -->
-    <section id="pro-license" class="pro-banner">
+    <div id="checkout" class="stripe-box">
       <div>
-        <span class="kicker" style="margin-bottom:8px">🏆 Start Your Own Deal Shop • Built by Pricebilt Inc.</span>
-        <h3>Want Your Own Deal-Shop Builder Without Hiring a Designer?</h3>
-        <p>If you love sharing good finds on Facebook, TikTok, or text messages, <strong>AffiliStudio Pro</strong> gives you your own point-and-click product showcase. No coding, no monthly subscriptions, and no complicated setup.</p>
-        <ul class="pro-list">
-          <li>✓ Add unlimited Amazon finds in seconds</li>
-          <li>✓ Writes ready-to-paste Facebook posts</li>
-          <li>✓ Download a clean shop page anytime</li>
-          <li>✓ Works on any phone, tablet, or computer</li>
-        </ul>
+        <h3 style="font-size:1.15rem;font-weight:900">Want Your Own AffiliStudio Pro Deal Shop?</h3>
+        <p style="font-size:.85rem;color:#334155">One-time $29 Creator Edition by Pricebilt Inc. — no monthly fees or coding.</p>
       </div>
-      <div class="pro-card">
-        <span style="font-size:.75rem;font-weight:800;color:var(--pri);text-transform:uppercase">Own It Forever • Creator Edition</span>
-        <div class="pro-price">$29 <small>one-time</small></div>
-        <p style="font-size:.82rem;color:var(--mut);margin-bottom:14px">Instant download • No monthly bills</p>
-        <a id="proBuyBtn" href="mailto:Brian@pricebilt.info?subject=AffiliStudio%20Pro%20Order" target="_blank" class="btn btn-str" style="width:100%">Get AffiliStudio Pro Today ↗</a>
-      </div>
-    </section>
-
-    <p style="text-align:center;font-size:.78rem;color:var(--mut);margin-top:28px">
-      © 2026 Pricebilt Inc. (<a href="https://pricebilt.info" target="_blank" style="color:var(--pri);text-decoration:none">pricebilt.info</a>) • As an Amazon Associate, we earn a small commission from qualifying purchases at no extra cost to shoppers.
-    </p>
-  </main>
-
+      <a id="buyBtn" href="mailto:Brian@pricebilt.info?subject=AffiliStudio%20Pro%20Order" target="_blank" rel="noopener" class="btn b-str">Buy With Stripe — $29 ↗</a>
+    </div>
+  </div>
   <div id="toast" class="toast">Copied!</div>
 
   <script>
-    const KP='pb_layman_p1',KS='pb_layman_s1';let cat='All',si=0;
-    const SAMPLES=[
-      {u:'https://www.amazon.com/dp/B0B1234567',t:'Cordless Portable Tire Inflator with Digital Screen',d:'Plugs into nothing—set your tire PSI, press start, and it shuts off automatically when full.',p:'$39.99',o:'$59.99',c:'Car & Garage',b:'🔥 Hot Deal',e:'🚗'},
-      {u:'https://www.amazon.com/dp/B0C7654321',t:'Stick-On Motion Sensor Kitchen & Closet Lights (3-Pack)',d:'Snap
+    var STRIPE_LINK = '';
+    var rate = 0.04, cat = 'All', si = 0, mem = {};
+    var SAMPLES = [
+      {u:'https://www.amazon.com/dp/B0B1234567',t:'Cordless Portable Tire Inflator',d:'Set your tire PSI, press start, and it shuts off automatically when full.',p:'$39.99',o:'$59.99',c:'Car & Garage',b:'🔥 Hot Deal'},
+      {u:'https://www.amazon.com/dp/B0C7654321',t:'Motion Sensor Closet Lights (3-Pack)',d:'Snaps on with magnets and lights up automatically when you walk by.',p:'$24.99',o:'$36.99',c:'Home & Cozy',b:'⚡ Viral Find'},
+      {u:'https://www.amazon.com/dp/B0D9876543',t:'3-in-1 Foldable Magnetic Travel Charger',d:'Charges your phone, watch, and earbuds on one neat pad.',p:'$32.95',o:'$49.95',c:'Everyday Tech',b:'⭐ Top Pick'}
+    ];
+    var ITEMS = [
+      {id:'1',t:"EverFoams Women's Soft Curly Memory Foam Slippers",d:'Feels like walking on clouds with warm fleece lining and a non-slip sole.',p:'$23.99',o:'$35.99',c:'Home & Cozy',b:'🔥 Cozy Pick',asin:'B08H123456',u:'https://www.amazon.com/dp/B08H123456'},
+      {id:'2',t:'Magnetic Fast Wireless Car Phone Mount',d:'Holds your phone steady over bumps and charges wirelessly.',p:'$29.99',o:'$42.99',c:'Car & Garage',b:'⚡ Staff Pick',asin:'B09X789012',u:'https://www.amazon.com/dp/B09X789012'},
+      {id:'3',t:'No-Pull Padded Dog Harness with Handle',d:'Stops leash pulling comfortably with breathable padding and a top handle.',p:'$34.95',o:'$46.00',c:'Pet Favorites',b:'⭐ Best Seller',asin:'B07K456789',u:'https://www.amazon.com/dp/B07K456789'}
+    ];
+    var CFG = {tag:'pricebilt-20',name:"Today's Top Hand-Picked Deals",str:STRIPE_LINK,mail:'Brian@pricebilt.info'};
+    try{var s1=localStorage.getItem('pb_i8');if(s1)ITEMS=JSON.parse(s1)}catch(e){}
+    try{var s2=localStorage.getItem('pb_c8');if(s2)CFG=JSON.parse(s2)}catch(e){}
+    function saveAll(){try{localStorage.setItem('pb_i8',JSON.stringify(ITEMS));localStorage.setItem('pb_c8',JSON.stringify(CFG))}catch(e){}}
+    function setC(v,b){document.getElementById('calcC').value=v;document.querySelectorAll('.c-b').forEach(function(x){x.classList.remove('on')});if(b)b.classList.add('on');calc()}
+    function setP(v,b){document.getElementById('calcP').value=v;document.querySelectorAll('.p-b').forEach(function(x){x.class
+
+
+
 
         
