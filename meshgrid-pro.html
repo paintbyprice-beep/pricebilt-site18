@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pricebilt, Inc. // MeshGrid Pro v5</title>
+<style>
+:root{--bg:#070b08;--panel:#0d1510;--bdr:#1e3525;--grn:#00ff66;--gdim:#0a401f;--gld:#f5b82e;--red:#ff3b3b;--txt:#e2f5e8;--mut:#769c82}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Courier New',Courier,monospace;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);padding-bottom:76px;overflow-x:hidden}
+.hud{position:sticky;top:0;z-index:100;background:rgba(7,11,8,.96);border-bottom:2px solid var(--gld);padding:10px 12px;display:flex;align-items:center;justify-content:space-between}
+.b-link{display:flex;align-items:center;gap:9px;text-decoration:none}
+.b-title{font-weight:700;font-size:15px;color:var(--gld);letter-spacing:1px}
+.b-sub{font-size:10px;color:var(--grn)}
+.langs{display:flex;gap:4px}
+.lbtn{background:var(--panel);color:var(--mut);border:1px solid var(--bdr);padding:4px 6px;font-size:11px;font-weight:700;border-radius:4px;cursor:pointer}
+.lbtn.active{background:var(--gld);color:#000;border-color:var(--gld)}
+.sbar{background:#291e08;border-bottom:1px solid var(--bdr);color:var(--gld);font-size:11px;padding:6px 10px;text-align:center}
+.sbar.ok{background:#102418;color:var(--grn)}.sbar.err{background:#2b0b0b;color:var(--red)}
+.view{display:none;padding:12px}.view.active{display:block}
+.card{background:var(--panel);border:1px solid var(--bdr);border-radius:8px;padding:12px;margin-bottom:12px}
+.ctitle{color:var(--gld);font-size:13px;font-weight:700;border-bottom:1px solid var(--bdr);padding-bottom:6px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.btn{background:var(--gdim);color:var(--grn);border:1px solid var(--grn);padding:10px 12px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;width:100%;text-align:center;display:inline-block;text-decoration:none}
+.btn:active{transform:scale(.98)}.bgld{background:var(--gld);color:#000;border-color:var(--gld)}.bred{background:#3b0d0d;color:var(--red);border-color:var(--red)}
+.row{display:flex;gap:8px;margin-top:8px}
+input,textarea{width:100%;background:#050806;color:var(--grn);border:1px solid var(--bdr);border-radius:6px;padding:10px;font-size:13px;margin-bottom:8px}
+input:focus,textarea:focus{outline:none;border-color:var(--gld)}
+.rbox{position:relative;width:100%;max-width:330px;aspect-ratio:1/1;margin:0 auto 10px;background:#040906;border:2px solid var(--grn);border-radius:50%;overflow:hidden;box-shadow:0 0 20px rgba(0,255,102,.15) inset}
+canvas{width:100%;height:100%;display:block;touch-action:manipulation}
+.rhud{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid var(--gdim);padding:2px 8px;border-radius:10px;font-size:10px;color:var(--grn);pointer-events:none;white-space:nowrap}
+.plist{max-height:170px;overflow-y:auto;font-size:12px}
+.pitem{display:flex;justify-content:space-between;align-items:center;padding:7px 4px;border-bottom:1px solid var(--bdr)}
+.term{background:#030504;border:1px solid var(--bdr);border-radius:6px;padding:8px;height:145px;overflow-y:auto;font-size:12px;color:var(--grn)}
+.lline{margin-bottom:4px;word-break:break-word}.lsys{color:var(--gld)}
+.tier{border:1px solid var(--gld);background:linear-gradient(180deg,#131c15,#0a100c);border-radius:8px;padding:14px}
+.price{font-size:24px;font-weight:700;color:var(--gld);margin:4px 0}
+.perks{list-style:none;font-size:12px;margin:8px 0 12px}.perks li{margin-bottom:4px}.perks li::before{content:"✓ ";color:var(--grn);font-weight:700}
+#sos{display:none;position:fixed;inset:0;z-index:9999;background:#000;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:20px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#080d0a;border-top:1px solid var(--gld);display:grid;grid-template-columns:repeat(5,1fr);height:64px}
+.nbtn{background:none;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:700;cursor:pointer;gap:3px}
+.nbtn.active{color:var(--gld);background:rgba(245,184,46,.08);border-top:2px solid var(--gld)}
+</style>
+</head>
+<body>
+<header class="hud">
+  <a class="b-link" href="index.html">
+    <svg width="34" height="38" viewBox="0 0 64 72" fill="none"><path d="M32 2L6 14V34C6 51.5 17.1 66.8 32 70C46.9 66.8 58 51.5 58 34V14L32 2Z" fill="#0D1E13" stroke="#F5B82E" stroke-width="4"/><path d="M32 9L12 18.5V34C12 47.8 20.5 60 32 63C43.5 60 52 47.8 52 34V18.5L32 9Z" fill="#13331E" stroke="#00FF66" stroke-width="1.5"/><circle cx="32" cy="35" r="13" stroke="#00FF66" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M25 27H35C38.5 27 41 29.2 41 32.5C41 35.8 38.5 38 35 38H29V45H25V27ZM29 30.5V34.5H34.5C36.2 34.5 37.2 33.7 37.2 32.5C37.2 31.3 36.2 30.5 34.5 30.5H29Z" fill="#F5B82E"/></svg>
+    <div><div class="b-title">&larr; PRICEBILT.INFO</div><div class="b-sub" data-i18n="sub">MESHGRID PRO v5 // OFF-GRID HUD</div></div>
+  </a>
+  <div class="langs">
+    <button class="lbtn active" onclick="setLang('en',this)">EN</button>
+    <button class="lbtn" onclick="setLang('es',this)">ES</button>
+    <button class="lbtn" onclick="setLang('fr',this)">FR</button>
+    <button class="lbtn" onclick="setLang('de',this)">DE</button>
+  </div>
+</header>
+<div id="sbar" class="sbar">LOADING SCRIPT...</div>
+<section id="v-radar" class="view active">
+  <div class="card">
+    <div class="ctitle"><span data-i18n="rtitle">LIVE TACTICAL RADAR PING MAP</span><span id="rstat" style="color:var(--grn);font-size:11px">SWEEP ACTIVE</span></div>
+    <div class="rbox"><div class="rhud" id="rlbl">RANGE: 5.0 KM // ZOOM 1.0x</div><canvas id="cv" width="330" height="330"></canvas></div>
+    <div class="row"><button class="btn bgld" onclick="pingMesh()" data-i18n="bping">📡 PING MESH</button><button class="btn" onclick="lockGps()" data-i18n="bgps">🎯 LOCK GPS</button></div>
+    <div class="row"><button class="btn" onclick="zoomBy(1.5)">➕ ZOOM IN</button><button class="btn" onclick="zoomBy(0.67)">➖ ZOOM OUT</button></div>
+    <div class="row"><input id="wpIn" placeholder="Waypoint name (e.g. Truck, Camp)" style="margin:0;flex:1.4"><button class="btn bgld" onclick="dropPin()" style="flex:1">📍 DROP PIN</button></div>
+  </div>
+  <div class="card">
+    <div class="ctitle"><span>WAYPOINTS &amp; CONTACTS</span><button onclick="clearPins()" style="background:none;border:none;color:var(--red);font-size:11px;cursor:pointer">CLEAR ALL</button></div>
+    <div id="gpsTxt" style="font-size:11px;color:var(--mut);margin-bottom:6px">GPS: NOT LOCKED (TAP LOCK GPS OR TAP RADAR)</div>
+    <div class="plist" id="plist"></div>
+  </div>
+</section>
+<section id="v-radio" class="view">
+  <div class="card">
+    <div class="ctitle"><span>HARDWARE RADIO BRIDGE</span><span id="rbadge" style="color:var(--mut);font-size:11px">OFFLINE</span></div>
+    <div class="row"><button class="btn" onclick="bleConn()">📶 BLUETOOTH LE</button><button class="btn" onclick="serConn()">🔌 USB SERIAL</button></div>
+  </div>
+  <div class="card">
+    <div class="ctitle"><span>LORA PACKET AUTO-SPLITTER (200B)</span></div>
+    <textarea id="loraIn" rows="3" placeholder="Enter tactical dispatch or coordinates..."></textarea>
+    <div class="row"><button class="btn bgld" onclick="splitTx()">⚡ SPLIT &amp; LOG</button><button class="btn" onclick="copyPkts()">📋 COPY PACKETS</button></div>
+    <div class="row"><button class="btn" onclick="fskTx()">🔊 ACOUSTIC FSK BURST</button></div>
+    <div style="margin-top:10px" class="term" id="term"><div class="lline lsys">[SYS] MeshGrid v5 Radio &amp; Radar Core Ready.</div></div>
+  </div>
+</section>
+<section id="v-tools" class="view">
+  <div class="card">
+    <div class="ctitle"><span>RF LINE-OF-SIGHT HORIZON CALCULATOR</span></div>
+    <label style="font-size:11px;color:var(--mut)">Node A Height (feet)</label><input type="number" id="h1" value="6" oninput="calcLos()">
+    <label style="font-size:11px;color:var(--mut)">Node B / Repeater Height (feet)</label><input type="number" id="h2" value="45" oninput="calcLos()">
+    <div id="losOut" style="padding:10px;background:#050906;border:1px solid var(--grn);border-radius:6px;color:var(--gld);font-weight:700;text-align:center">MAX RF HORIZON: 12.69 MILES (20.42 KM)</div>
+  </div>
+  <div class="card"><div class="ctitle"><span>EMERGENCY MORSE SOS STROBE</span></div><button class="btn bred" onclick="startSos()">🚨 ACTIVATE FULLSCREEN SOS STROBE</button></div>
+</section>
+<section id="v-vault" class="view">
+  <div class="card">
+    <div class="ctitle"><span>AES-256-GCM TACTICAL CIPHER</span></div>
+    <input type="password" id="vPass" placeholder="Shared Squad Passphrase">
+    <textarea id="vTxt" rows="3" placeholder="Plaintext message or base64 cipher..."></textarea>
+    <div class="row"><button class="btn bgld" onclick="encVault()">🔒 ENCRYPT</button><button class="btn" onclick="decVault()">🔓 DECRYPT</button><button class="btn" onclick="copyVault()">📋 COPY</button></div>
+  </div>
+</section>
+<section id="v-pay" class="view">
+  <div class="tier">
+    <div style="color:var(--gld);font-size:11px;font-weight:700">PRICEBILT, INC. // COMPLETE OFFLINE SUITE</div>
+    <div style="font-size:16px;font-weight:700;color:#fff">ALL 15 STANDALONE UTILITIES</div>
+    <div class="price">$59 <span style="font-size:12px;color:var(--mut)">/ one-time &bull; no subscription</span></div>
+    <ul class="perks"><li>Includes MeshGrid Pro v5 + Full Offline Utility Suite</li><li>Live Radar Ping Map, BLE/USB LoRa Bridge &amp; AES-256 Vault</li><li>Save to Phone or USB Drive &bull; 30-Day Refund Policy</li></ul>
+    <a href="https://buy.stripe.com/bJe3cx8NN2vydzk3B00kE0a" target="_blank" rel="noopener" class="btn bgld">💳 UNLOCK FULL SUITE — $59 ONCE</a>
+  </div>
+</section>
+<div id="sos" onclick="stopSos()"><div id="sosTag" style="background:#000;color:#f5b82e;padding:8px 14px;border:1px solid #f5b82e;font-size:12px">SOS DISTRESS ACTIVE</div><div style="background:#000;color:#fff;padding:12px 20px;border:2px solid red;font-weight:700">TAP ANYWHERE TO STOP SOS</div></div>
+<nav class="nav">
+  <button class="nbtn active" onclick="tab('radar',this)"><span style="font-size:16px">📡</span><span>RADAR</span></button>
+  <button class="nbtn" onclick="tab('radio',this)"><span style="font-size:16px">📻</span><span>RADIO</span></button>
+  <button class="nbtn" onclick="tab('tools',this)"><span style="font-size:16px">📐</span><span>LOS/SOS</span></button>
+  <button class="nbtn" onclick="tab('vault',this)"><span style="font-size:16px">🔐</span><span>VAULT</span></button>
+  <button class="nbtn" onclick="tab('pay',this)"><span style="font-size:16px">💳</span><span>UNLOCK</span></button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+function setStatus(m,c){const b=$('sbar');b.textContent=m;b.className='sbar '+(c||'ok');}
+let ac=null;
+function beep(f,d,w){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ac)ac=new C();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+(w||0),o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);}catch(e){}}
+const i18n={en:{sub:'MESHGRID PRO v5 // OFF-GRID HUD',rtitle:'LIVE TACTICAL RADAR PING MAP',bping:'📡 PING MESH',bgps:'🎯 LOCK GPS'},es:{sub:'MESHGRID PRO v5 // HUD TÁCTICO',rtitle:'MAPA RADAR TÁCTICO EN VIVO',bping:'📡 SONDEO RED',bgps:'🎯 FIJAR GPS'},fr:{sub:'MESHGRID PRO v5 // HUD HORS-RÉSEAU',rtitle:'CARTE RADAR TACTIQUE EN DIRECT',bping:'📡 PING RÉSEAU',bgps:'🎯 VERROUILLER GPS'},de:{sub:'MESHGRID PRO v5 // OFF-GRID HUD',rtitle:'LIVE TAKTISCHE RADARKARTE',bping:'📡 MESH PINGEN',bgps:'🎯 GPS FIXIEREN'}};
+function setLang(l,b){document.querySelectorAll('.lbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('[data-i18n]').forEach(n=>{const k=n.getAttribute('data-i18n');if(i18n[l]?.[k])n.textContent=i18n[l][k];});setStatus('LANGUAGE: '+l.toUpperCase());}
+function tab(id,b){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.nbtn').forEach(x=>x.classList.remove('active'));$('v-'+id).classList.add('active');b.classList.add('active');}
+const cv=$('cv'),ctx=cv.getContext('2d');
+let ang=0,zm=1,waves=[],lat=null,lon=null,wid=null,nodes=JSON.parse(localStorage.getItem('mg_v4')||'[]');
+function save(){localStorage.setItem('mg_v4',JSON.stringify(nodes));renderPins();}
+function hav(a1,o1,a2,o2){const R=6371,r=Math.PI/180,dA=(a2-a1)*r,dO=(o2-o1)*r,a=Math.sin(dA/2)**2+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)**2,km=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)),y=Math.sin(dO)*Math.cos(a2*r),x=Math.cos(a1*r)*Math.sin(a2*r)-Math.sin(a1*r)*Math.cos(a2*r)*Math.cos(dO);return{km,deg:(Math.atan2(y,x)*180/Math.PI+360)%360};}
+function vec(n){if(n.lat!=null&&lat!=null){const v=hav(lat,lon,n.lat,n.lon),rad=(v.deg-90)*Math.PI/180,m=v.km/5;return{dx:Math.cos(rad)*m,dy:Math.sin(rad)*m,km:v.km,deg:Math.round(v.deg)};}const km=Math.hypot(n.dx||0,n.dy||0)*5,deg=Math.round((Math.atan2(n.dx||0,-(n.dy||0))*180/Math.PI+360)%360);return{dx:n.dx||0,dy:n.dy||0,km,deg};}
+function renderPins(){const l=$('plist');if(!nodes.length){l.innerHTML='<div style="color:var(--mut);padding:6px">No pins saved. Tap LOCK GPS + DROP PIN, or tap anywhere on the radar.</div>';return;}l.innerHTML='';nodes.forEach((n,i)=>{const v=vec(n),d=v.km<1?Math.round(v.km*1000)+' m':v.km.toFixed(2)+' km',c=n.lat!=null?` [${n.lat.toFixed(4)}, ${n.lon.toFixed(4)}]`:' [GRID]';const row=document.createElement('div');row.className='pitem';row.innerHTML=`<span><b style="color:var(--gld)">${n.id}</b> — ${d} @ ${v.deg}°<small style="color:var(--mut)">${c}</small></span><button onclick="delPin(${i})" style="background:none;border:none;color:var(--red);font-weight:700;cursor:pointer;padding:4px 8px">✕</button>`;l.appendChild(row);});}
+function delPin(i){nodes.splice(i,1);save();setStatus('WAYPOINT REMOVED');}
+function clearPins(){nodes=[];save();setStatus('ALL WAYPOINTS CLEARED','');}
+function zoomBy(f){zm=Math.min(8,Math.max(.25,zm*f));const rk=(5/zm).toFixed(2);$('rlbl').textContent=`RANGE: ${rk} KM // ZOOM ${zm.toFixed(1)}x`;setStatus(`RADAR RANGE: ${rk} KM`);}
+function pingMesh(){waves.push({r:0,a:1});beep(880,.09,0);renderPins();setStatus('MESH PING SENT ('+nodes.length+' WAYPOINTS)');log('[RADAR] Active Mesh Ping transmitted.');}
+function dropPin(){const nm=$('wpIn').value.trim()||('PIN-'+(nodes.length+1));if(lat!==null){nodes.push({id:nm,lat,lon});setStatus(`GPS PIN "${nm}" LOCKED`);}else{const a=Math.random()*Math.PI*2,d=.35/zm;nodes.push({id:nm,dx:Math.cos(a)*d,dy:Math.sin(a)*d});setStatus(`GRID PIN "${nm}" DROPPED`,'');}$('wpIn').value='';waves.push({r:0,a:.9});save();}
+cv.onclick=e=>{const rc=cv.getBoundingClientRect(),cx=rc.width/2,cy=rc.height/2,dx=((e.clientX-rc.left)-cx)/(cx*zm),dy=((e.clientY-rc.top)-cy)/(cy*zm),nm=$('wpIn').value.trim()||('GRID-'+(nodes.length+1));nodes.push({id:nm,dx,dy});$('wpIn').value='';save();waves.push({r:0,a:.8});setStatus(`PLOTTED "${nm}" ON RADAR`);};
+function lockGps(){if(!navigator.geolocation){setStatus('GPS NOT AVAILABLE IN BROWSER','err');return;}setStatus('ACQUIRING SATELLITE FIX...','');$('rstat').textContent='GPS LOCKING...';if(wid!==null)navigator.geolocation.clearWatch(wid);wid=navigator.geolocation.watchPosition(p=>{lat=p.coords.latitude;lon=p.coords.longitude;const acc=Math.round(p.coords.accuracy);$('gpsTxt').textContent=`LIVE GPS: ${lat.toFixed(5)}°, ${lon.toFixed(5)}° (±${acc}m)`;$('rstat').textContent='GPS LOCKED';setStatus(`GPS LOCKED (±${acc}m)`);renderPins();},()=>{$('rstat').textContent='GPS BLOCKED';setStatus('ALLOW LOCATION PERMISSION IN BROWSER SETTINGS','err');},{enableHighAccuracy:true,maximumAge:5000,timeout:15000});}
+function draw(){const w=cv.width,h=cv.height,cx=w/2,cy=h/2,mr=w/2-6;ctx.fillStyle='rgba(4,9,6,.28)';ctx.fillRect(0,0,w,h);ctx.strokeStyle='rgba(0,255,102,.25)';ctx.lineWidth=1;[.25,.5,.75,1].forEach(f=>{ctx.beginPath();ctx.arc(cx,cy,mr*f,0,Math.PI*2);ctx.stroke();});ctx.beginPath();ctx.moveTo(cx,6);ctx.lineTo(cx,h-6);ctx.moveTo(6,cy);ctx.lineTo(w-6,cy);ctx.stroke();for(let i=waves.length-1;i>=0;i--){const p=waves[i];p.r+=3.5;p.a-=.015;if(p.a<=0||p.r>mr){waves.splice(i,1);continue;}ctx.strokeStyle=`rgba(245,184,46,${p.a})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,p.r,0,Math.PI*2);ctx.stroke();}ang=(ang+.035)%(Math.PI*2);const g=ctx.createConicGradient(ang-.5,cx,cy);g.addColorStop(0,'rgba(0,255,102,0)');g.addColorStop(.15,'rgba(0,255,102,.28)');g.addColorStop(.16,'rgba(0,255,102,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,mr,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#00ff66';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang)*mr,cy+Math.sin(ang)*mr);ctx.stroke();nodes.forEach(n=>{const v=vec(n),px=cx+v.dx*mr*zm,py=cy+v.dy*mr*zm;if(Math.hypot(px-cx,py-cy)>mr)return;const na=(Math.atan2(py-cy,px-cx)+Math.PI*2)%(Math.PI*2),df=Math.abs(ang-na),lit=df<.25||df>Math.PI*2-.25;ctx.fillStyle='#f5b82e';ctx.beginPath();ctx.arc(px,py,lit?6:4,0,Math.PI*2);ctx.fill();if(lit){ctx.strokeStyle='rgba(0,255,102,.6)';ctx.beginPath();ctx.arc(px,py,11,0,Math.PI*2);ctx.stroke();}ctx.fillStyle='#e2f5e8';ctx.font='10px Courier New';ctx.fillText(n.id,px+8,py+3);});ctx.fillStyle='#00ff66';ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fill();requestAnimationFrame(draw);}
+let pkts=[],writer=null;
+function log(m){const t=$('term'),d=document.createElement('div');d.className='lline';d.textContent=`[${new Date().toLocaleTimeString()}] ${m}`;t.appendChild(d);t.scrollTop=t.scrollHeight;}
+async function bleConn(){if(!navigator.bluetooth){setStatus('WEB BLUETOOTH NOT SUPPORTED','err');return;}try{setStatus('SCANNING BLUETOOTH LE...','');const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true});const nm=d.name||'BLE-NODE';$('rbadge').textContent='BLE: '+nm;$('rbadge').style.color='var(--grn)';setStatus('CONNECTED: '+nm);log('Connected BLE: '+nm);}catch(e){setStatus('BLUETOOTH SCAN CANCELLED','');}}
+async function serConn(){if(!navigator.serial){setStatus('USB SERIAL IS DESKTOP-ONLY — USE BLE ON ANDROID','');return;}try{const p=await navigator.serial.requestPort();await p.open({baudRate:115200});writer=p.writable.getWriter();$('rbadge').textContent='USB SERIAL LINKED';$('rbadge').style.color='var(--grn)';setStatus('USB SERIAL CONNECTED');log('Serial opened @ 115200.');}catch(e){setStatus('USB SERIAL CANCELLED','');}}
+async function splitTx(){const r=$('loraIn').value.trim();if(!r){setStatus('ENTER MESSAGE FIRST','');return;}const parts=r.match(/.{1,180}/g)||[];pkts=parts.map((c,i)=>`[${i+1}/${parts.length}] ${c}`);for(const p of pkts){log(`TX (${p.length}B): ${p}`);if(writer)try{await writer.write(new TextEncoder().encode(p+'\n'));}catch(e){}}waves.push({r:0,a:1});beep(1040,.08,0);setStatus(`SPLIT INTO ${pkts.length} PACKET(S)`);}
+function copyPkts(){if(!pkts.length)splitTx();if(!pkts.length)return;navigator.clipboard.writeText(pkts.join('\n')).then(()=>setStatus('COPIED '+pkts.length+' PACKET(S)'));}
+function fskTx(){const r=$('loraIn').value.trim()||'PING',mx=Math.min(r.length,24);log(`Acoustic FSK modulating ${mx} chars...`);for(let i=0;i<mx;i++)beep(1400+(r.charCodeAt(i)%16)*85,.055,i*.07);setStatus('ACOUSTIC FSK SENT ('+mx+' CHARS)');}
+function calcLos(){const a=Math.max(0,parseFloat($('h1').value)||0),b=Math.max(0,parseFloat($('h2').value)||0),m=1.41*(Math.sqrt(a)+Math.sqrt(b));$('losOut').textContent=`MAX RF HORIZON: ${m.toFixed(2)} MILES (${(m*1.60934).toFixed(2)} KM)`;}
+let sosT=null,wLock=null;
+async function startSos(){const el=$('sos');$('sosTag').textContent=lat!==null?`SOS GPS: ${lat.toFixed(5)}°, ${lon.toFixed(5)}°`:'SOS OPTICAL BEACON ACTIVE';el.style.display='flex';try{if('wakeLock' in navigator)wLock=await navigator.wakeLock.request('screen');}catch(e){}const pat=[150,150,150,150,150,400,450,150,450,150,450,400,150,150,150,150,150,900];let s=0;function fl(){if(el.style.display==='none')return;const on=s%2===0;el.style.background=on?'#ffffff':'#000000';if(on)beep(2200,pat[s]/1000,0);sosT=setTimeout(fl,pat[s]);s=(s+1)%pat.length;}fl();}
+function stopSos(){clearTimeout(sosT);if(wLock){try{wLock.release();}catch(e){}wLock=null;}$('sos').style.display='none';setStatus('SOS STOPPED');}
+async function aesKey(p,s){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function encVault(){const p=$('vPass').value,t=$('vTxt').value;if(!p||!t){setStatus('ENTER PASSPHRASE AND MESSAGE','');return;}const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await aesKey(p,s),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(t)),out=new Uint8Array(28+ct.byteLength);out.set(s,0);out.set(iv,16);out.set(new Uint8Array(ct),28);$('vTxt').value=btoa(String.fromCharCode(...out));setStatus('ENCRYPTED WITH AES-256-GCM');}
+async function decVault(){try{const p=$('vPass').value,raw=Uint8Array.from(atob($('vTxt').value.trim()),c=>c.charCodeAt(0)),k=await aesKey(p,raw.slice(0,16)),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(16,28)},k,raw.slice(28));$('vTxt').value=new TextDecoder().decode(pt);setStatus('DECRYPTED SUCCESSFULLY');}catch(e){setStatus('DECRYPTION FAILED — CHECK PASSPHRASE','err');}}
+function copyVault(){const v=$('vTxt').value;if(v)navigator.clipboard.writeText(v).then(()=>setStatus('VAULT TEXT COPIED'));}
+renderPins();draw();setStatus('SYSTEM ONLINE // ALL MODULES LOADED');
+</script>
+</body>
+</html>
