@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickBill Offline Invoice &amp; Receipt Studio | Pricebilt Inc.</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--blue));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .brand h1 {
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .privacy-badge {
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1020px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .line-row {
+      display: grid;
+      grid-template-columns: 1fr 82px 105px 95px 36px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 680px) {
+      .line-row {
+        grid-template-columns: 1fr 1fr;
+        background: var(--surface-2);
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+      .line-row input.desc-input {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .line-total {
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-align: right;
+      padding-right: 4px;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 34px;
+      height: 36px;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .totals-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      max-width: 380px;
+      margin-left: auto;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .total-line.grand {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 6px;
+      margin-bottom: 0;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .btn-secondary:hover {
+      background: #273549;
+      color: #fff;
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .ledger-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+
+    .badge-paid {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--accent);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-unpaid {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--amber);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--accent);
+      min-height: 20px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* PRINT / SAVE AS PDF SHEET */
+    #printSheet {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        color: #111 !important;
+      }
+      header, main, footer {
+        display: none !important;
+      }
+      #printSheet {
+        display: block !important;
+        padding: 24px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #111;
+      }
+      .ps-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 2px solid #111;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+      }
+      .ps-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 16px 0;
+      }
+      .ps-table th, .ps-table td {
+        border-bottom: 1px solid #ddd;
+        padding: 9px 6px;
+        text-align: left;
+        font-size: 13px;
+      }
+      .ps-table th {
+        background: #f3f4f6;
+        font-weight: 700;
+      }
+      .ps-right {
+        text-align: right !important;
+      }
+      .ps-totals {
+        width: 260px;
+        margin-left: auto;
+        font-size: 14px;
+      }
+      .ps-totals div {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 0;
+      }
+      .ps-totals .ps-grand {
+        font-weight: 800;
+        font-size: 16px;
+        border-top: 2px solid #111;
+        margin-top: 6px;
+        padding-top: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">QB</div>
+        <div>
+          <h1>QuickBill Invoice &amp; Receipt Studio</h1>
+        </div>
+      </div>
+      <div class="privacy-badge">100% Local On-Device Ledger</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="editor">1. Create Invoice / Receipt</button>
+      <button class="tab-btn" data-tab="history">2. Saved Jobs &amp; Ledger</button>
+      <button class="tab-btn" data-tab="biz">3. My Business Info</button>
+    </div>
+
+    <!-- TAB 1: INVOICE / RECEIPT EDITOR -->
+    <section id="panel-editor" class="panel active">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 class="card-title">Invoice / Receipt Builder</h2>
+            <p class="card-desc" style="margin:0;">Fill in client details and line items, then save or export a clean PDF.</p>
+          </div>
+          <button class="btn btn-secondary" id="newBlankBtn" style="padding:8px 14px; font-size:0.85rem;">+ New Blank Invoice</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="docType">Document Type</label>
+            <select id="docType">
+              <option value="INVOICE">INVOICE</option>
+              <option value="RECEIPT">PAID RECEIPT</option>
+              <option value="ESTIMATE">ESTIMATE / QUOTE</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="invNumber">Number</label>
+            <input type="text" id="invNumber" value="INV-1001" />
+          </div>
+          <div class="field">
+            <label for="invStatus">Payment Status</label>
+            <select id="invStatus">
+              <option value="Unpaid">Unpaid</option>
+              <option value="Paid">Paid in Full</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="clientName">Client / Customer Name</label>
+            <input type="text" id="clientName" placeholder="e.g. Jordan Taylor" />
+          </div>
+          <div class="field">
+            <label for="clientContact">Client Phone or Email</label>
+            <input type="text" id="clientContact" placeholder="(555) 234-5678" />
+          </div>
+          <div class="field">
+            <label for="invDate">Date</label>
+            <input type="date" id="invDate" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="clientAddress">Client Address / Job Location (Optional)</label>
+          <input type="text" id="clientAddress" placeholder="123 Main St, City, State" />
+        </div>
+
+        <h3 style="font-size:0.95rem; margin:16px 0 8px;">Line Items</h3>
+        <div id="lineItemsWrap"></div>
+        <button type="button" class="btn btn-secondary" id="addLineBtn" style="padding:8px 14px; font-size:0.85rem; margin-top:4px;">+ Add Line Item</button>
+
+        <div class="grid-2" style="margin-top:16px; align-items:start;">
+          <div>
+            <div class="grid-3">
+              <div class="field">
+                <label for="taxRate">Tax (%)</label>
+                <input type="number" id="taxRate" min="0" max="50" step="0.01" value="0" />
+              </div>
+              <div class="field">
+                <label for="discountAmt">Discount ($)</label>
+                <input type="number" id="discountAmt" min="0" step="0.01" value="0" />
+              </div>
+              <div class="field">
+                <label for="depositPaid">Paid / Deposit ($)</label>
+                <input type="number" id="depositPaid" min="0" step="0.01" value="0" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="invNotes">Notes / Payment Terms</label>
+              <textarea id="invNotes" rows="2" placeholder="Thank you for your business!"></textarea>
+            </div>
+          </div>
+
+          <div class="totals-box">
+            <div class="total-line"><span>Subtotal</span><strong id="subDisplay">$0.00</strong></div>
+            <div class="total-line"><span>Discount</span><span id="discDisplay">-$0.00</span></div>
+            <div class="total-line"><span>Tax</span><span id="taxDisplay">$0.00</span></div>
+            <div class="total-line"><span>Paid / Deposit</span><span id="paidDisplay">-$0.00</span></div>
+            <div class="total-line grand"><span>Balance Due</span><span id="dueDisplay">$0.00</span></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" id="printPdfBtn">Print / Save PDF</button>
+          <button class="btn btn-secondary" id="saveLedgerBtn">Save to On-Device Ledger</button>
+        </div>
+        <div class="status" id="editorStatus"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SAVED JOBS & LEDGER -->
+    <section id="panel-history" class="panel">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 class="card-title">Saved Invoices &amp; Receipts</h2>
+            <p class="card-desc" style="margin:0;">Stored locally on your device. Tap any record to reload, mark Paid, or export a PDF.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" id="backupLedgerBtn" style="padding:8px 12px; font-size:0.84rem;">Backup (.JSON)</button>
+            <label class="btn btn-secondary" style="padding:8px 12px; font-size:0.84rem; cursor:pointer;">
+              Restore
+              <input type="file" id="restoreLedgerInput" accept="application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-card">
+            <div class="stat-label">Total Billed</div>
+            <div class="stat-val" id="statTotal">$0.00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Collected (Paid)</div>
+            <div class="stat-val" id="statPaid" style="color:var(--accent);">$0.00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Open Balance</div>
+            <div class="stat-val" id="statOpen" style="color:var(--amber);">$0.00</div>
+          </div>
+        </div>
+
+        <div id="ledgerList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BUSINESS PROFILE -->
+    <section id="panel-biz" class="panel">
+      <div class="card">
+        <h2 class="card-title">Your Business Profile</h2>
+        <p class="card-desc">Saved automatically on your phone or computer so every invoice header is pre-filled.</p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="bizName">Business Name</label>
+            <input type="text" id="bizName" placeholder="Your Business Name LLC" />
+          </div>
+          <div class="field">
+            <label for="bizPhone">Phone &amp; Email</label>
+            <input type="text" id="bizPhone" placeholder="(555) 987-6543 • you@business.com" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bizAddress">Business Address / Website</label>
+          <input type="text" id="bizAddress" placeholder="City, State • www.yourwebsite.com" />
+        </div>
+
+        <div class="field">
+          <label for="bizPayInfo">Accepted Payment Methods (Printed on Invoice)</label>
+          <input type="text" id="bizPayInfo" placeholder="Cash, Check, Venmo @YourHandle, Zelle, or Card" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" id="saveBizBtn">Save Business Profile</button>
+        </div>
+        <div class="status" id="bizStatus"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CLEAN WHITE PRINT / PDF TEMPLATE -->
+  <div id="printSheet"></div>
+
+  <footer>
+    QuickBill Offline Invoice &amp; Receipt Studio by <a href="https://pricebilt.info" target="_blank" rel="noopener">Pricebilt Inc.</a> — Your records stay strictly on your device.
+  </footer>
+
+  <script>
+    const BIZ_KEY = "pricebilt_quickbill_biz_v1";
+    const LEDGER_KEY = "pricebilt_quickbill_ledger_v1";
+
+    let biz = {
+      name: "Your Business Name",
+      phone: "(555) 123-4567",
+      address: "Your City, State",
+      payInfo: "Cash, Check, Venmo, or Zelle"
+    };
+
+    let ledger = [];
+    let currentId = null;
+    let lineItems = [
+      { desc: "Labor / Service", qty: 1, rate: 125.00 }
+    ];
+
+    function money(n) {
+      return "$" + (Number(n) || 0).toFixed(2);
+    }
+
+    function loadData() {
+      try {
+        const b = JSON.parse(localStorage.getItem(BIZ_KEY));
+        if (b && typeof b === "object") biz = { ...biz, ...b };
+      } catch (e) {}
+      try {
+        const l = JSON.parse(localStorage.getItem(LEDGER_KEY));
+        if (Array.isArray(l)) ledger = l;
+      } catch (e) {}
+
+      document.getElementById("bizName").value = biz.name;
+      document.getElementById("bizPhone").value = biz.phone;
+      document.getElementById("bizAddress").value = biz.address;
+      document.getElementById("bizPayInfo").value = biz.payInfo;
+    }
+
+    document.getElementById("saveBizBtn").addEventListener("click", () => {
+      biz = {
+        name: document.getElementById("bizName").value.trim() || "Your Business Name",
+        phone: document.getElementById("bizPhone").value.trim(),
+        address: document.getElementById("bizAddress").value.trim(),
+        payInfo: document.getElementById("bizPayInfo").value.trim()
+      };
+      localStorage.setItem(BIZ_KEY, JSON.stringify(biz));
+      document.getElementById("bizStatus").textContent = "Business profile saved on this device!";
+      setTimeout(() => { document.getElementById("bizStatus").textContent = ""; }, 2500);
+    });
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "history") renderLedger();
+      });
+    });
+
+    function calcTotals() {
+      const subtotal = lineItems.reduce((sum, item) => sum + (Number(item.qty) || 0) * (Number(item.rate) || 0), 0);
+      const discount = Math.max(0, Number(document.getElementById("discountAmt").value) || 0);
+      const taxable = Math.max(0, subtotal - discount);
+      const taxRate = Math.max(0, Number(document.getElementById("taxRate").value) || 0);
+      const tax = taxable * (taxRate / 100);
+      const grandTotal = taxable + tax;
+      const paid = Math.max(0, Number(document.getElementById("depositPaid").value) || 0);
+      const balanceDue = document.getElementById("invStatus").value === "Paid" ? 0 : Math.max(0, grandTotal - paid);
+
+      document.getElementById("subDisplay").textContent = money(subtotal);
+      document.getElementById("discDisplay").textContent = "-" + money(discount);
+      document.getElementById("taxDisplay").textContent = money(tax);
+      document.getElementById("paidDisplay").textContent = "-" + money(paid);
+      document.getElementById("dueDisplay").textContent = money(balanceDue);
+
+      return { subtotal, discount, taxRate, tax, grandTotal, paid, balanceDue };
+    }
+
+    function renderLines() {
+      const wrap = document.getElementById("lineItemsWrap");
+      wrap.innerHTML = "";
+      lineItems.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "line-row";
+        const lineSum = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+        row.innerHTML = `
+          <input type="text" class="desc-input" placeholder="Service or item description" value="${item.desc.replace(/"/g, "&quot;")}" />
+          <input type="number" min="0" step="0.25" placeholder="Qty" value="${item.qty}" />
+          <input type="number" min="0" step="0.01" placeholder="Rate" value="${item.rate}" />
+          <div class="line-total">${money(lineSum)}</div>
+          <button type="button" class="icon-btn" title="Remove">✕</button>
+        `;
+        const inputs = row.querySelectorAll("input");
+        inputs[0].addEventListener("input", () => { item.desc = inputs[0].value; });
+        inputs[1].addEventListener("input", () => {
+          item.qty = parseFloat(inputs[1].value) || 0;
+          row.querySelector(".line-total").textContent = money(item.qty * item.rate);
+          calcTotals();
+        });
+        inputs[2].addEventListener("input", () => {
+          item.rate = parseFloat(inputs[2].value) || 0;
+          row.querySelector(".line-total").textContent = money(item.qty * item.rate);
+          calcTotals();
+        });
+        row.querySelector("button").addEventListener("click", () => {
+          if (lineItems.length > 1) {
+            lineItems.splice(idx, 1);
+            renderLines();
+            calcTotals();
+          }
+        });
+        wrap.appendChild(row);
+      });
+      calcTotals();
+    }
+
+    document.getElementById("addLineBtn").addEventListener("click", () => {
+      lineItems.push({ desc: "", qty: 1, rate: 0 });
+      renderLines();
+    });
+
+    ["taxRate", "discountAmt", "depositPaid", "invStatus"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", calcTotals);
+      document.getElementById(id).addEventListener("change", calcTotals);
+    });
+
+    function getCurrentRecord() {
+      const totals = calcTotals();
+      return {
+        id: currentId || "inv_" + Date.now(),
+        docType: document.getElementById("docType").value,
+        invNumber: document.getElementById("invNumber").value.trim() || "INV-1001",
+        status: document.getElementById("invStatus").value,
+        clientName: document.getElementById("clientName").value.trim() || "Walk-In Client",
+        clientContact: document.getElementById("clientContact").value.trim(),
+        clientAddress: document.getElementById("clientAddress").value.trim(),
+        date: document.getElementById("invDate").value,
+        notes: document.getElementById("invNotes").value.trim(),
+        lineItems: lineItems.map((l) => ({ ...l })),
+        ...totals
+      };
+    }
+
+    function saveCurrentToLedger() {
+      const rec = getCurrentRecord();
+      currentId = rec.id;
+      const idx = ledger.findIndex((r) => r.id === rec.id);
+      if (idx !== -1) ledger[idx] = rec;
+      else ledger.unshift(rec);
+      localStorage.setItem(LEDGER_KEY, JSON.stringify(ledger));
+      const st = document.getElementById("editorStatus");
+      st.textContent = `Saved ${rec.invNumber} for ${rec.clientName} to your local ledger.`;
+      setTimeout(() => { st.textContent = ""; }, 3000);
+      return rec;
+    }
+
+    document.getElementById("saveLedgerBtn").addEventListener("click", saveCurrentToLedger);
+
+    document.getElementById("printPdfBtn").addEventListener("click", () => {
+      const rec = saveCurrentToLedger();
+      const rowsHtml = rec.lineItems
+        .map(
+          (l) => `
+          <tr>
+            <td>${l.desc || "Service"}</td>
+            <td class="ps-right">${l.qty}</td>
+            <td class="ps-right">${money(l.rate)}</td>
+            <td class="ps-right">${money((Number(l.qty) || 0) * (Number(l.rate) || 0))}</td>
+          </tr>`
+        )
+        .join("");
+
+      document.getElementById("printSheet").innerHTML = `
+        <div class="ps-header">
+          <div>
+            <h2 style="font-size:22px; margin-bottom:4px;">${biz.name}</h2>
+            <div style="font-size:13px; color:#444;">${biz.phone}</div>
+            <div style="font-size:13px; color:#444;">${biz.address}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:22px; font-weight:800;">${rec.docType}</div>
+            <div style="font-size:13px;"><strong>#${rec.invNumber}</strong></div>
+            <div style="font-size:13px;">Date: ${rec.date || new Date().toISOString().slice(0, 10)}</div>
+            <div style="font-size:13px; font-weight:700; margin-top:4px;">Status: ${rec.status.toUpperCase()}</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px; font-size:14px;">
+          <strong>Bill To:</strong><br/>
+          ${rec.clientName}<br/>
+          ${rec.clientContact ? rec.clientContact + "<br/>" : ""}
+          ${rec.clientAddress ? rec.clientAddress : ""}
+        </div>
+
+        <table class="ps-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th class="ps-right">Qty</th>
+              <th class="ps-right">Rate</th>
+              <th class="ps-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+
+        <div class="ps-totals">
+          <div><span>Subtotal:</span><span>${money(rec.subtotal)}</span></div>
+          ${rec.discount > 0 ? `<div><span>Discount:</span><span>-${money(rec.discount)}</span></div>` : ""}
+          ${rec.tax > 0 ? `<div><span>Tax (${rec.taxRate}%):</span><span>${money(rec.tax)}</span></div>` : ""}
+          ${rec.paid > 0 ? `<div><span>Paid / Deposit:</span><span>-${money(rec.paid)}</span></div>` : ""}
+          <div class="ps-grand"><span>Balance Due:</span><span>${money(rec.balanceDue)}</span></div>
+        </div>
+
+        <div style="margin-top:26px; font-size:13px; color:#333; border-top:1px solid #ddd; padding-top:12px;">
+          ${biz.payInfo ? `<div><strong>Payment Methods:</strong> ${biz.payInfo}</div>` : ""}
+          ${rec.notes ? `<div style="margin-top:6px;"><strong>Notes:</strong> ${rec.notes}</div>` : ""}
+        </div>
+      `;
+
+      window.print();
+    });
+
+    document.getElementById("newBlankBtn").addEventListener("click", () => {
+      currentId = null;
+      const nextNum = 1001 + ledger.length;
+      document.getElementById("docType").value = "INVOICE";
+      document.getElementById("invNumber").value = "INV-" + nextNum;
+      document.getElementById("invStatus").value = "Unpaid";
+      document.getElementById("clientName").value = "";
+      document.getElementById("clientContact").value = "";
+      document.getElementById("clientAddress").value = "";
+      document.getElementById("taxRate").value = "0";
+      document.getElementById("discountAmt").value = "0";
+      document.getElementById("depositPaid").value = "0";
+      document.getElementById("invNotes").value = "";
+      lineItems = [{ desc: "", qty: 1, rate: 0 }];
+      renderLines();
+    });
+
+    function renderLedger() {
+      const listEl = document.getElementById("ledgerList");
+      listEl.innerHTML = "";
+
+      let totalBilled = 0;
+      let totalPaid = 0;
+      let totalOpen = 0;
+
+      ledger.forEach((rec) => {
+        totalBilled += rec.grandTotal || 0;
+        if (rec.status === "Paid") {
+          totalPaid += rec.grandTotal || 0;
+        } else {
+          totalPaid += rec.paid || 0;
+          totalOpen += rec.balanceDue || 0;
+        }
+      });
+
+      document.getElementById("statTotal").textContent = money(totalBilled);
+      document.getElementById("statPaid").textContent = money(totalPaid);
+      document.getElementById("statOpen").textContent = money(totalOpen);
+
+      if (ledger.length === 0) {
+        listEl.innerHTML = `<div style="color:var(--muted); font-size:0.9rem;">No saved invoices yet. Create one in Tab 1 and tap Save or Print / Save PDF.</div>`;
+        return;
+      }
+
+      ledger.forEach((rec) => {
+        const row = document.createElement("div");
+        row.className = "ledger-row";
+        const badge = rec.status === "Paid"
+          ? `<span class="badge-paid">PAID</span>`
+          : `<span class="badge-unpaid">DUE ${money(rec.balanceDue)}</span>`;
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:700; font-size:0.95rem;">${rec.invNumber} — ${rec.clientName} ${badge}</div>
+            <div style="font-size:0.8rem; color:var(--muted);">${rec.date || ""} • Total ${money(rec.grandTotal)}</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" style="padding:7px 12px; font-size:0.82rem;" data-act="load">Open</button>
+            <button class="btn btn-secondary" style="padding:7px 12px; font-size:0.82rem;" data-act="toggle">${rec.status === "Paid" ? "Mark Unpaid" : "Mark Paid"}</button>
+          </div>
+        `;
+        row.querySelector('[data-act="load"]').onclick = () => {
+          currentId = rec.id;
+          document.getElementById("docType").value = rec.docType || "INVOICE";
+          document.getElementById("invNumber").value = rec.invNumber;
+          document.getElementById("invStatus").value = rec.status;
+          document.getElementById("clientName").value = rec.clientName;
+          document.getElementById("clientContact").value = rec.clientContact || "";
+          document.getElementById("clientAddress").value = rec.clientAddress || "";
+          document.getElementById("invDate").value = rec.date || "";
+          document.getElementById("taxRate").value = rec.taxRate || 0;
+          document.getElementById("discountAmt").value = rec.discount || 0;
+          document.getElementById("depositPaid").value = rec.paid || 0;
+          document.getElementById("invNotes").value = rec.notes || "";
+          lineItems = rec.lineItems.map((l) => ({ ...l }));
+          renderLines();
+          document.querySelector('[data-tab="editor"]').click();
+        };
+        row.querySelector('[data-act="toggle"]').onclick = () => {
+          rec.status = rec.status === "Paid" ? "Unpaid" : "Paid";
+          if (rec.status === "Paid") rec.balanceDue = 0;
+          else rec.balanceDue = Math.max(0, (rec.grandTotal || 0) - (rec.paid || 0));
+          localStorage.setItem(LEDGER_KEY, JSON.stringify(ledger));
+          renderLedger();
+        };
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById("backupLedgerBtn").addEventListener("click", () => {
+      const payload = { biz, ledger };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "QuickBill_Backup.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    });
+
+    document.getElementById("restoreLedgerInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (data.biz) {
+          biz = { ...biz, ...data.biz };
+          localStorage.setItem(BIZ_KEY, JSON.stringify(biz));
+        }
+        if (Array.isArray(data.ledger)) {
+          ledger = data.ledger;
+          localStorage.setItem(LEDGER_KEY, JSON.stringify(ledger));
+        }
+        loadData();
+        renderLedger();
+      } catch (err) {}
+      e.target.value = "";
+    });
+
+    document.getElementById("invDate").value = new Date().toISOString().slice(0, 10);
+    loadData();
+    renderLines();
+  </script>
+</body>
+</html>
