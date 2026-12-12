@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curated Deals &amp; Top Gear Picks | Pricebilt Inc.</title>
+  <meta name="description" content="Hand-picked gear, tools, and everyday essentials curated by Pricebilt Inc. Built with AffiliStudio Pro." />
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121620;
+      --surface-elevated: #181d2a;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(245, 158, 11, 0.35);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --gold-dark: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(245, 158, 11, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 12%, rgba(59, 130, 246, 0.08), transparent 35%);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 56px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Mandatory Top Affiliate Disclosure Banner */
+    .disclosure-bar {
+      background: rgba(18, 22, 32, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 16px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.1px;
+    }
+
+    /* Sticky Top Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(9, 11, 16, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.6px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+      color: #090b10;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.85rem;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+
+    .studio-pill {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid var(--border-gold);
+      color: var(--text);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .studio-pill:hover {
+      background: rgba(245, 158, 11, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .studio-pill span {
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 42px 0 32px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 4.5vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+      background: linear-gradient(180deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 600px;
+      margin: 0 auto 24px;
+    }
+
+    /* Trust Highlights Row */
+    .trust-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trust-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    /* Controls: Search + Category Pills */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin: 12px 0 26px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #090b10;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    .search-box {
+      flex: 1 1 220px;
+      max-width: 280px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--gold);
+    }
+
+    /* Product Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--surface) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-gold);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Decorative Compliant Visual Header */
+    .card-visual {
+      height: 112px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .visual-tools {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    }
+
+    .visual-auto {
+      background: linear-gradient(135deg, #272017 0%, #141210 100%);
+    }
+
+    .visual-pets {
+      background: linear-gradient(135deg, #172524 0%, #0f171a 100%);
+    }
+
+    .icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      color: var(--gold-light);
+    }
+
+    .pick-badge {
+      background: rgba(9, 11, 16, 0.65);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .card-body {
+      padding: 20px 20px 16px;
+      flex-grow: 1;
+    }
+
+    .category-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .card h2 {
+      font-size: 1.16rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .commentary {
+      color: #cbd5e1;
+      font-size: 0.91rem;
+      line-height: 1.6;
+    }
+
+    .card-footer {
+      padding: 0 20px 20px;
+    }
+
+    .cta-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+      color: #090b10;
+      font-weight: 800;
+      text-decoration: none;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+      transition: filter 0.2s ease, transform 0.15s ease;
+    }
+
+    .cta-btn:hover {
+      filter: brightness(1.06);
+      transform: scale(1.01);
+    }
+
+    .paid-label {
+      display: block;
+      text-align: center;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 7px;
+    }
+
+    /* AffiliStudio Pro Feature Showcase Banner */
+    .promo-box {
+      margin-top: 44px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(18, 22, 32, 0.95) 55%);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 30px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .promo-copy {
+      max-width: 620px;
+    }
+
+    .promo-tag {
+      color: var(--gold-light);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .promo-box h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .promo-box p {
+      color: #cbd5e1;
+      font-size: 0.94rem;
+    }
+
+    .promo-btn {
+      display: inline-block;
+      background: #ffffff;
+      color: #090b10;
+      font-weight: 800;
+      text-decoration: none;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .promo-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--gold-light);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mandatory Amazon Associates Disclosure (Visible Above First Link) -->
+  <div class="disclosure-bar">
+    As an Amazon Associate I earn from qualifying purchases. Product prices and availability are accurate as of the time you click through to Amazon and are subject to change.
+  </div>
+
+  <!-- Top Brand Bar -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="https://pricebilt.info" class="brand-logo">
+        <span class="brand-mark">PBI</span>
+        <span>PRICEBILT INC.</span>
+      </a>
+      <a href="https://pricebilt.info/affilistudio.html" class="studio-pill">
+        Powered by <span>AffiliStudio Pro</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="hero-eyebrow">&#9733; Hand-Picked Gear &amp; Daily Deals</div>
+      <h1>Tested &amp; Trusted Everyday Finds</h1>
+      <p>Practical shop tools, truck &amp; garage essentials, and rugged pet gear—selected with real-world notes instead of filler.</p>
+      <div class="trust-strip">
+        <span class="trust-item"><span class="trust-dot"></span> Curated for Durability</span>
+        <span class="trust-item"><span class="trust-dot"></span> Direct Amazon Checkout</span>
+        <span class="trust-item"><span class="trust-dot"></span> Updated Weekly</span>
+      </div>
+    </header>
+
+    <!-- Filter & Search Bar -->
+    <div class="controls-bar">
+      <div class="filters" role="tablist">
+        <button class="filter-btn active" onclick="filterItems('all', this)">All Picks</button>
+        <button class="filter-btn" onclick="filterItems('tools', this)">Tools &amp; Shop</button>
+        <button class="filter-btn" onclick="filterItems('auto', this)">Truck &amp; Auto</button>
+        <button class="filter-btn" onclick="filterItems('pets', this)">Pets &amp; Home</button>
+      </div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search gear..." onkeyup="searchItems()" aria-label="Search gear" />
+      </div>
+    </div>
+
+    <!-- Curated Product Grid -->
+    <main class="grid" id="productGrid">
+
+      <!-- Item 1 -->
+      <article class="card" data-category="tools">
+        <div>
+          <div class="card-visual visual-tools">
+            <div class="icon-badge" aria-hidden="true">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+            </div>
+            <span class="pick-badge">Shop Essential</span>
+          </div>
+          <div class="card-body">
+            <span class="category-label">Tools &amp; Shop</span>
+            <h2>Magnetic LED Work Light Bar (Rechargeable)</h2>
+            <p class="commentary">
+              A solid hands-free light makes working under a dash, inside a cabinet, or around dark trim far easier than holding a flashlight. Look for a swivel hook plus a strong base magnet so it stays put on steel panels and ladders.
+            </p>
+          </div>
+        </div>
+        <div class="card-footer">
+          <!-- REPLACE href WITH YOUR AMAZON SITESTRIPE LINK -->
+          <a href="https://www.amazon.com/s?k=rechargeable+magnetic+led+work+light&tag=YOURTAG-20" target="_blank" rel="nofollow sponsored noopener" class="cta-btn">
+            <span>Check Current Price on Amazon</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <span class="paid-label">Paid link</span>
+        </div>
+      </article>
+
+      <!-- Item 2 -->
+      <article class="card" data-category="auto">
+        <div>
+          <div class="card-visual visual-auto">
+            <div class="icon-badge" aria-hidden="true">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <span class="pick-badge">Glovebox Must</span>
+          </div>
+          <div class="card-body">
+            <span class="category-label">Truck &amp; Auto</span>
+            <h2>Compact Lithium Jump Starter &amp; Power Bank</h2>
+            <p class="commentary">
+              Keeping a lithium jump pack under the seat saves waiting around for a jump when a battery dies on a cold morning. It also doubles as a backup phone charger if you are out on the road or on a job site.
+            </p>
+          </div>
+        </div>
+        <div class="card-footer">
+          <!-- REPLACE href WITH YOUR AMAZON SITESTRIPE LINK -->
+          <a href="https://www.amazon.com/s?k=lithium+jump+starter+power+bank&tag=YOURTAG-20" target="_blank" rel="nofollow sponsored noopener" class="cta-btn">
+            <span>Check Current Price on Amazon</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <span class="paid-label">Paid link</span>
+        </div>
+      </article>
+
+      <!-- Item 3 -->
+      <article class="card" data-category="pets">
+        <div>
+          <div class="card-visual visual-pets">
+            <div class="icon-badge" aria-hidden="true">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <span class="pick-badge">Top Rated</span>
+          </div>
+          <div class="card-body">
+            <span class="category-label">Pets &amp; Home</span>
+            <h2>Heavy-Duty Tactical Dog Harness with Control Handle</h2>
+            <p class="commentary">
+              A padded harness with a top grab handle gives you much better control when training a young dog around distractions or loading up into a truck. Metal D-rings and breathable mesh hold up well to daily walks.
+            </p>
+          </div>
+        </div>
+        <div class="card-footer">
+          <!-- REPLACE href WITH YOUR AMAZON SITESTRIPE LINK -->
+          <a href="https://www.amazon.com/s?k=tactical+dog+harness+with+handle&tag=YOURTAG-20" target="_blank" rel="nofollow sponsored noopener" class="cta-btn">
+            <span>Check Current Price on Amazon</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <span class="paid-label">Paid link</span>
+        </div>
+      </article>
+
+      <!-- Item 4 -->
+      <article class="card" data-category="tools">
+        <div>
+          <div class="card-visual visual-tools">
+            <div class="icon-badge" aria-hidden="true">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+            <span class="pick-badge">Pro Favorite</span>
+          </div>
+          <div class="card-body">
+            <span class="category-label">Tools &amp; Shop</span>
+            <h2>5-in-1 Painter's &amp; Scraper Multi-Tool</h2>
+            <p class="commentary">
+              One stiff carbon-steel blade handles scraping loose caulk, opening cans, pulling small nails, and cleaning roller covers without swapping tools every two minutes. A hammer-end cap is worth having for quick nail sets.
+            </p>
+          </div>
+        </div>
+        <div class="card-footer">
+          <!-- REPLACE href WITH YOUR AMAZON SITESTRIPE LINK -->
+          <a href="https://www.amazon.com/s?k=5+in+1+painters+tool+hammer+end&tag=YOURTAG-20" target="_blank" rel="nofollow sponsored noopener" class="cta-btn">
+            <span>Check Current Price on Amazon</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <span class="paid-label">Paid link</span>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Cross-Sell Banner for AffiliStudio Pro -->
+    <section class="promo-box">
+      <div class="promo-copy">
+        <span class="promo-tag">Live Demo Storefront</span>
+        <h3>Want a Deals Page Like This for Your Own Links?</h3>
+        <p>
+          This page was built with <strong>AffiliStudio Pro</strong>—our 5-in-1 creator toolkit for clean Amazon links, ready-to-post Facebook content, and zero-coding deal storefronts.
+        </p>
+      </div>
+      <a href="https://pricebilt.info/affilistudio.html" class="promo-btn">Get AffiliStudio Pro ($29)</a>
+    </section>
+
+    <footer>
+      <p>&copy; 2026 Pricebilt Inc. &bull; <a href="https://pricebilt.info">pricebilt.info</a> &bull; Built with AffiliStudio Pro</p>
+    </footer>
+  </div>
+
+  <script>
+    let currentCategory = 'all';
+
+    function filterItems(category, btn) {
+      currentCategory = category;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilters();
+    }
+
+    function searchItems() {
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const term = document.getElementById('searchInput').value.toLowerCase();
+      document.querySelectorAll('.card').forEach(card => {
+        const matchesCat = currentCategory === 'all' || card.dataset.category === currentCategory;
+        
