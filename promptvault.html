@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt &amp; Snippet Vault — Offline AI &amp; Reply Clipboard Manager | Pricebilt Inc.</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --blue: #3b82f6;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--blue));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .brand h1 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .privacy-badge {
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.94rem;
+    }
+
+    .search-box:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .cat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .cat-pill {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .snippet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    .snippet-item {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .snippet-item:hover {
+      border-color: #475569;
+    }
+
+    .snippet-item.active {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .snippet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .snippet-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .snippet-tag {
+      font-size: 0.72rem;
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .snippet-preview {
+      font-size: 0.8rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .vars-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .vars-heading {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .vars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .var-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .var-field input {
+      background: var(--surface);
+    }
+
+    textarea {
+      min-height: 190px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .btn-secondary:hover {
+      background: #273549;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      font-weight: 600;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--accent);
+      min-height: 20px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      padding: 16px;
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">PV</div>
+        <div>
+          <h1>Prompt &amp; Snippet Vault</h1>
+        </div>
+      </div>
+      <div class="privacy-badge">100% Local On-Device Storage</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <input type="text" id="searchInput" class="search-box" placeholder="Search prompts, replies, or tags..." />
+      <button class="btn" id="newSnippetBtn">+ New Prompt / Snippet</button>
+      <button class="btn btn-secondary" id="exportBackupBtn">Backup (.JSON)</button>
+      <label class="btn btn-secondary" style="display:inline-flex; align-items:center; cursor:pointer;">
+        Restore
+        <input type="file" id="importBackupInput" accept="application/json" style="display:none;" />
+      </label>
+    </div>
+
+    <div class="cat-bar" id="catBar"></div>
+
+    <div class="workspace">
+      <!-- LEFT LIST -->
+      <section class="card">
+        <div id="snippetList" class="snippet-list"></div>
+      </section>
+
+      <!-- RIGHT FILL & COPY WORKSPACE -->
+      <section class="card" id="editorCard">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="activeTitle">Select a Prompt or Snippet</h2>
+            <span id="activeMeta" style="font-size:0.82rem; color:var(--muted);">Use [Brackets] in any template to auto-create fill-in-the-blank boxes.</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" id="editActiveBtn" style="padding:8px 12px; font-size:0.84rem;">Edit</button>
+            <button class="btn btn-danger" id="deleteActiveBtn" style="padding:8px 12px; font-size:0.84rem;">Delete</button>
+          </div>
+        </div>
+
+        <div class="vars-box" id="varsBox" style="display:none;">
+          <div class="vars-heading">Fill-In-The-Blank Fields</div>
+          <div class="vars-grid" id="varsGrid"></div>
+        </div>
+
+        <div class="field">
+          <label for="outputPreview">Ready-to-Copy Output</label>
+          <textarea id="outputPreview"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" id="copyBtn">Copy to Clipboard</button>
+          <button class="btn btn-secondary" id="resetVarsBtn">Reset Fields</button>
+        </div>
+        <div class="status" id="statusMsg"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ADD / EDIT MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+      <h3 style="font-size:1.1rem; margin-bottom:12px;" id="modalHeading">New Prompt / Snippet</h3>
+      <div class="field">
+        <label for="formTitle">Title</label>
+        <input type="text" id="formTitle" placeholder="e.g. Facebook Marketplace Fast Reply" />
+      </div>
+      <div class="field">
+        <label for="formCategory">Category</label>
+        <select id="formCategory">
+          <option value="AI Prompts">AI Prompts</option>
+          <option value="Marketplace & Sales">Marketplace &amp; Sales</option>
+          <option value="Customer Replies">Customer Replies</option>
+          <option value="Social & Content">Social &amp; Content</option>
+          <option value="Custom">Custom</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="formBody">Template Text (Wrap fill-in fields in [Brackets])</label>
+        <textarea id="formBody" placeholder="Hi [Buyer Name], yes the [Item Name] is still available for $[Price]. Pickup is near [Cross Streets]."></textarea>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+        <button class="btn" id="modalSaveBtn">Save to Vault</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Prompt &amp; Snippet Vault by <a href="https://pricebilt.info" target="_blank" rel="noopener">Pricebilt Inc.</a> — Stored locally on your device.
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "pricebilt_prompt_vault_v1";
+
+    const DEFAULT_SNIPPETS = [
+      {
+        id: "s1",
+        title: "Affiliate Product Review Hook",
+        category: "Social & Content",
+        body: "I tested [Product Name] so you don't waste money on cheap knockoffs.\n\nThe biggest win: [Top Benefit].\nWho it's for: [Target Buyer].\n\nGrab the current deal here: [Affiliate Link]"
+      },
+      {
+        id: "s2",
+        title: "Marketplace Fast Buyer Reply",
+        category: "Marketplace & Sales",
+        body: "Hi [Buyer Name], yes the [Item Name] is still available! Asking $[Price] cash or Venmo. I'm available for pickup today around [Time Window] near [Location]. Let me know what time works best for you."
+      },
+      {
+        id: "s3",
+        title: "AI Expert Rewrite & Polish Prompt",
+        category: "AI Prompts",
+        body: "Rewrite the following text so it sounds clear, confident, and persuasive for [Target Audience]. Keep the tone [Tone e.g. direct and friendly], cut all filler words, and end with a clear call to action:\n\n[Paste Rough Draft]"
+      },
+      {
+        id: "s4",
+        title: "Customer Follow-Up & 5-Star Review",
+        category: "Customer Replies",
+        body: "Hi [Customer Name], thanks again for choosing [Business Name] for your [Service or Item]! If everything looks great, would you mind leaving us a quick review here? [Review Link]\n\nWe appreciate your support!"
+      },
+      {
+        id: "s5",
+        title: "AI Short-Form Video / Reel Script",
+        category: "AI Prompts",
+        body: "Write a punchy 20-second vertical video script about [Topic or Product]. Start with a 3-second pattern-interrupt hook that calls out [Pain Point], show 3 fast visual proof points, and finish with a direct call to action to check [Website or Link]."
+      },
+      {
+        id: "s6",
+        title: "eBay / Etsy Listing Description Builder",
+        category: "Marketplace & Sales",
+        body: "[Item Title]\n\nCondition: [Condition e.g. Brand New / Gently Used]\nKey Features:\n- [Feature 1]\n- [Feature 2]\n- [Feature 3]\n\nShips fast with tracking within [Handling Time e.g. 24 hours]. Message with any questions!"
+      }
+    ];
+
+    let snippets = [];
+    let activeId = null;
+    let selectedCategory = "All";
+    let editingId = null;
+    let varValues = {};
+
+    function loadVault() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            snippets = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      snippets = DEFAULT_SNIPPETS.map((s) => ({ ...s }));
+      saveVault();
+    }
+
+    function saveVault() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(snippets));
+    }
+
+    function extractVariables(text) {
+      const matches = text.match(/\[([^\[\]\n]{1,45})\]/g) || [];
+      const unique = [];
+      for (const m of matches) {
+        const name = m.slice(1, -1).trim();
+        if (name && !unique.includes(name)) unique.push(name);
+      }
+      return unique;
+    }
+
+    function renderFilledOutput() {
+      const snip = snippets.find((s) => s.id === activeId);
+      if (!snip) return;
+      let filled = snip.body;
+      for (const [key, val] of Object.entries(varValues)) {
+        if (val.trim() !== "") {
+          const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          filled = filled.replace(new RegExp("\\[" + escaped + "\\]", "g"), val);
+        }
+      }
+      document.getElementById("outputPreview").value = filled;
+    }
+
+    function selectSnippet(id) {
+      activeId = id;
+      varValues = {};
+      const snip = snippets.find((s) => s.id === id);
+      if (!snip) return;
+
+      document.getElementById("activeTitle").textContent = snip.title;
+      document.getElementById("activeMeta").textContent = `Category: ${snip.category}`;
+
+      const vars = extractVariables(snip.body);
+      const varsBox = document.getElementById("varsBox");
+      const varsGrid = document.getElementById("varsGrid");
+      varsGrid.innerHTML = "";
+
+      if (vars.length > 0) {
+        varsBox.style.display = "block";
+        vars.forEach((vName) => {
+          const wrap = document.createElement("div");
+          wrap.className = "var-field";
+          const label = document.createElement("label");
+          label.textContent = vName;
+          const input = document.createElement("input");
+          input.type = "text";
+          input.placeholder = `Enter ${vName}...`;
+          input.addEventListener("input", () => {
+            varValues[vName] = input.value;
+            renderFilledOutput();
+          });
+          wrap.appendChild(label);
+          wrap.appendChild(input);
+          varsGrid.appendChild(wrap);
+        });
+      } else {
+        varsBox.style.display = "none";
+      }
+
+      renderFilledOutput();
+      renderList();
+    }
+
+    function renderCategories() {
+      const cats = ["All", "AI Prompts", "Marketplace & Sales", "Customer Replies", "Social & Content", "Custom"];
+      const bar = document.getElementById("catBar");
+      bar.innerHTML = "";
+      cats.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = "cat-pill" + (cat === selectedCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          selectedCategory = cat;
+          renderCategories();
+          renderList();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderList() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const listEl = document.getElementById("snippetList");
+      listEl.innerHTML = "";
+
+      const filtered = snippets.filter((s) => {
+        const catMatch = selectedCategory === "All" || s.category === selectedCategory;
+        const textMatch =
+          !q ||
+          s.title.toLowerCase().includes(q) ||
+          s.body.toLowerCase().includes(q) ||
+          s.category.toLowerCase().includes(q);
+        return catMatch && textMatch;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="color:var(--muted); font-size:0.88rem; padding:12px;">No matching prompts found.</div>`;
+        return;
+      }
+
+      filtered.forEach((s) => {
+        const item = document.createElement("div");
+        item.className = "snippet-item" + (s.id === activeId ? " active" : "");
+        item.innerHTML = `
+          <div class="snippet-top">
+            <div class="snippet-title">${s.title}</div>
+            <span class="snippet-tag">${s.category}</span>
+          </div>
+          <div class="snippet-preview">${s.body.replace(/\n+/g, " ")}</div>
+        `;
+        item.onclick = () => selectSnippet(s.id);
+        listEl.appendChild(item);
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderList);
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const area = document.getElementById("outputPreview");
+      const status = document.getElementById("statusMsg");
+      try {
+        await navigator.clipboard.writeText(area.value);
+      } catch (e) {
+        area.select();
+        document.execCommand("copy");
+      }
+      status.textContent = "Copied to clipboard!";
+      setTimeout(() => { status.textContent = ""; }, 2500);
+    });
+
+    document.getElementById("resetVarsBtn").addEventListener("click", () => {
+      if (activeId) selectSnippet(activeId);
+    });
+
+    // Modal handlers
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    document.getElementById("newSnippetBtn").addEventListener("click", () => {
+      editingId = null;
+      document.getElementById("modalHeading").textContent = "New Prompt / Snippet";
+      document.getElementById("formTitle").value = "";
+      document.getElementById("formCategory").value = "AI Prompts";
+      document.getElementById("formBody").value = "";
+      modalBackdrop.classList.add("open");
+    });
+
+    document.getElementById("editActiveBtn").addEventListener("click", () => {
+      const snip = snippets.find((s) => s.id === activeId);
+      if (!snip) return;
+      editingId = snip.id;
+      document.getElementById("modalHeading").textContent = "Edit Prompt / Snippet";
+      document.getElementById("formTitle").value = snip.title;
+      document.getElementById("formCategory").value = snip.category;
+      document.getElementById("formBody").value = snip.body;
+      modalBackdrop.classList.add("open");
+    });
+
+    document.getElementById("modalCancelBtn").addEventListener("click", () => {
+      modalBackdrop.classList.remove("open");
+    });
+
+    document.getElementById("modalSaveBtn").addEventListener("click", () => {
+      const title = document.getElementById("formTitle").value.trim();
+      const category = document.getElementById("formCategory").value;
+      const body = document.getElementById("formBody").value.trim();
+      if (!title || !body) return;
+
+      if (editingId) {
+        const idx = snippets.findIndex((s) => s.id === editingId);
+        if (idx !== -1) snippets[idx] = { ...snippets[idx], title, category, body };
+        saveVault();
+        modalBackdrop.classList.remove("open");
+        selectSnippet(editingId);
+      } else {
+        const newId = "s_" + Date.now();
+        snippets.unshift({ id: newId, title, category, body });
+        saveVault();
+        modalBackdrop.classList.remove("open");
+        selectSnippet(newId);
+      }
+    });
+
+    document.getElementById("deleteActiveBtn").addEventListener("click", () => {
+      if (!activeId) return;
+      snippets = snippets.filter((s) => s.id !== activeId);
+      saveVault();
+      if (snippets.length > 0) {
+        selectSnippet(snippets[0].id);
+      } else {
+        activeId = null;
+        document.getElementById("activeTitle").textContent = "Vault Empty";
+        document.getElementById("outputPreview").value = "";
+        document.getElementById("varsBox").style.display = "none";
+        renderList();
+      }
+    });
+
+    // Backup & Restore
+    document.getElementById("exportBackupBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(snippets, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "PromptVault_Backup.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    });
+
+    document.getElementById("importBackupInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (Array.isArray(data) && data.length > 0) {
+          snippets = data;
+          saveVault();
+          selectSnippet(snippets[0].id);
+          document.getElementById("statusMsg").textContent = `Restored ${snippets.length} prompts from backup.`;
+        }
+      } catch (err) {
+        document.getElementById("statusMsg").textContent = "Invalid backup JSON file.";
+      }
+      e.target.value = "";
+    });
+
+    loadVault();
+    renderCategories();
+    if (snippets.length > 0) selectSnippet(snippets[0].id);
+  </script>
+</body>
+</html>
