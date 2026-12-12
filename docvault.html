@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocVault PDF Desk — Offline PDF Toolkit | Pricebilt Inc.</title>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --blue: #3b82f6;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--blue));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .privacy-badge {
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #475569;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .panel-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(30, 41, 59, 0.45);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .dropzone strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .dropzone span {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .file-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .file-meta {
+      min-width: 0;
+    }
+
+    .file-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .icon-btn.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .controls-row {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #273549;
+      color: #fff;
+    }
+
+    select, input[type="text"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .page-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 12px;
+    }
+
+    .page-card {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .page-card.selected {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .page-card canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      background: #fff;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .page-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .redactor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      margin-bottom: 12px;
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #redactCanvas {
+      max-width: 100%;
+      height: auto;
+      background: #fff;
+      cursor: crosshair;
+      touch-action: none;
+      border-radius: 4px;
+    }
+
+    .status {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      color: var(--accent);
+      min-height: 20px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">DV</div>
+        <div>
+          <h1>DocVault PDF Desk</h1>
+        </div>
+      </div>
+      <div class="privacy-badge">100% Local Browser Processing</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="merge">1. Merge PDFs</button>
+      <button class="tab-btn" data-tab="split">2. Split / Extract</button>
+      <button class="tab-btn" data-tab="photos">3. Photos to PDF</button>
+      <button class="tab-btn" data-tab="redact">4. Redact & Flatten</button>
+    </div>
+
+    <!-- PANEL 1: MERGE PDFS -->
+    <section id="panel-merge" class="panel active">
+      <h2 class="panel-title">Merge Multiple PDFs</h2>
+      <p class="panel-desc">Combine contracts, receipts, or statements into one single PDF in your exact order.</p>
+
+      <label class="dropzone" id="mergeDrop">
+        <strong>+ Tap to Select PDF Files</strong>
+        <span>Select two or more PDFs (or add files in batches)</span>
+        <input type="file" id="mergeInput" accept="application/pdf" multiple />
+      </label>
+
+      <div id="mergeList" class="file-list"></div>
+
+      <div class="controls-row">
+        <button class="btn" id="mergeBtn" disabled>Merge & Download PDF</button>
+        <button class="btn btn-secondary" id="mergeClearBtn" style="display:none;">Clear List</button>
+      </div>
+      <div class="status" id="mergeStatus"></div>
+    </section>
+
+    <!-- PANEL 2: SPLIT / EXTRACT PAGES -->
+    <section id="panel-split" class="panel">
+      <h2 class="panel-title">Split & Extract PDF Pages</h2>
+      <p class="panel-desc">Tap the pages you want to keep, or type page numbers (e.g., 1-3, 5) to export a clean PDF.</p>
+
+      <label class="dropzone" id="splitDrop">
+        <strong>+ Tap to Load a PDF to Split</strong>
+        <span>All page previews render privately on your device</span>
+        <input type="file" id="splitInput" accept="application/pdf" />
+      </label>
+
+      <div id="splitControls" style="display:none;">
+        <div class="controls-row">
+          <input type="text" id="splitRangeInput" placeholder="Pages e.g. 1-2, 4" style="flex:1; min-width:160px;" />
+          <button class="btn btn-secondary" id="splitSelectAll">Select All</button>
+          <button class="btn btn-secondary" id="splitSelectNone">Clear</button>
+        </div>
+        <div id="splitGrid" class="page-grid"></div>
+        <div class="controls-row">
+          <button class="btn" id="splitExportBtn">Download Selected Pages</button>
+        </div>
+      </div>
+      <div class="status" id="splitStatus"></div>
+    </section>
+
+    <!-- PANEL 3: PHOTOS TO PDF -->
+    <section id="panel-photos" class="panel">
+      <h2 class="panel-title">Convert Photos to PDF</h2>
+      <p class="panel-desc">Turn phone camera photos, receipts, or screenshots into a single multi-page PDF.</p>
+
+      <label class="dropzone" id="photoDrop">
+        <strong>+ Tap to Select Photos</strong>
+        <span>Supports JPG, PNG, and WebP images</span>
+        <input type="file" id="photoInput" accept="image/*" multiple />
+      </label>
+
+      <div id="photoList" class="file-list"></div>
+
+      <div class="controls-row">
+        <select id="photoPageSize">
+          <option value="fit">Auto-Fit Each Photo Size</option>
+          <option value="letter">Standard US Letter (8.5 × 11 in)</option>
+        </select>
+        <button class="btn" id="photoExportBtn" disabled>Create PDF from Photos</button>
+        <button class="btn btn-secondary" id="photoClearBtn" style="display:none;">Clear</button>
+      </div>
+      <div class="status" id="photoStatus"></div>
+    </section>
+
+    <!-- PANEL 4: REDACT & FLATTEN -->
+    <section id="panel-redact" class="panel">
+      <h2 class="panel-title">Visual PDF Redactor (Permanent Blackout)</h2>
+      <p class="panel-desc">Drag your finger or mouse over SSNs, account numbers, or addresses to permanently flatten and black them out.</p>
+
+      <label class="dropzone" id="redactDrop">
+        <strong>+ Tap to Load a PDF to Redact</strong>
+        <span>Flattens pages so hidden text underneath cannot be copied</span>
+        <input type="file" id="redactInput" accept="application/pdf" />
+      </label>
+
+      <div id="redactWorkspace" style="display:none;">
+        <div class="redactor-toolbar">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="btn btn-secondary" id="redactPrevPage">← Prev</button>
+            <span id="redactPageIndicator" style="font-size:0.9rem; font-weight:600;">Page 1 of 1</span>
+            <button class="btn btn-secondary" id="redactNextPage">Next →</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" id="redactUndoBtn">Undo Box</button>
+            <button class="btn btn-secondary" id="redactClearPageBtn">Clear Page</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="redactCanvas"></canvas>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn" id="redactExportBtn">Apply Redactions & Download Safe PDF</button>
+        </div>
+      </div>
+      <div class="status" id="redactStatus"></div>
+    </section>
+  </main>
+
+  <footer>
+    DocVault PDF Desk by <a href="https://pricebilt.info" target="_blank" rel="noopener">Pricebilt Inc.</a> — Your documents stay strictly on your device.
+  </footer>
+
+  <script>
+    // Configure PDF.js worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const { PDFDocument } = PDFLib;
+
+    function downloadBytes(bytes, filename) {
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // ==========================================
+    // 1. MERGE PDFS
+    // ==========================================
+    const mergeFiles = [];
+    const mergeInput = document.getElementById("mergeInput");
+    const mergeList = document.getElementById("mergeList");
+    const mergeBtn = document.getElementById("mergeBtn");
+    const mergeClearBtn = document.getElementById("mergeClearBtn");
+    const mergeStatus = document.getElementById("mergeStatus");
+
+    async function addMergeFiles(fileList) {
+      mergeStatus.textContent = "Reading PDFs...";
+      for (const file of fileList) {
+        if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) continue;
+        try {
+          const bytes = await file.arrayBuffer();
+          const doc = await PDFDocument.load(bytes);
+          mergeFiles.push({ name: file.name, bytes, pageCount: doc.getPageCount() });
+        } catch (err) {
+          mergeStatus.textContent = `Could not read "${file.name}" (it may be password-protected).`;
+        }
+      }
+      renderMergeList();
+      mergeStatus.textContent = mergeFiles.length ? `${mergeFiles.length} PDF(s) ready to merge.` : "";
+    }
+
+    function renderMergeList() {
+      mergeList.innerHTML = "";
+      mergeFiles.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "file-item";
+        row.innerHTML = `
+          <div class="file-info">
+            <div class="file-meta">
+              <div class="file-name">${idx + 1}. ${item.name}</div>
+              <div class="file-sub">${item.pageCount} page${item.pageCount === 1 ? "" : "s"}</div>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="icon-btn" title="Move Up" ${idx === 0 ? "disabled" : ""} data-act="up">↑</button>
+            <button class="icon-btn" title="Move Down" ${idx === mergeFiles.length - 1 ? "disabled" : ""} data-act="down">↓</button>
+            <button class="icon-btn danger" title="Remove" data-act="del">✕</button>
+          </div>
+        `;
+        row.querySelector('[data-act="up"]').onclick = () => {
+          [mergeFiles[idx - 1], mergeFiles[idx]] = [mergeFiles[idx], mergeFiles[idx - 1]];
+          renderMergeList();
+        };
+        row.querySelector('[data-act="down"]').onclick = () => {
+          [mergeFiles[idx + 1], mergeFiles[idx]] = [mergeFiles[idx], mergeFiles[idx + 1]];
+          renderMergeList();
+        };
+        row.querySelector('[data-act="del"]').onclick = () => {
+          mergeFiles.splice(idx, 1);
+          renderMergeList();
+        };
+        mergeList.appendChild(row);
+      });
+
+      mergeBtn.disabled = mergeFiles.length < 2;
+      mergeClearBtn.style.display = mergeFiles.length ? "inline-block" : "none";
+    }
+
+    mergeInput.addEventListener("change", (e) => {
+      addMergeFiles(e.target.files);
+      mergeInput.value = "";
+    });
+
+    mergeClearBtn.addEventListener("click", () => {
+      mergeFiles.length = 0;
+      renderMergeList();
+      mergeStatus.textContent = "";
+    });
+
+    mergeBtn.addEventListener("click", async () => {
+      try {
+        mergeBtn.disabled = true;
+        mergeStatus.textContent = "Merging PDFs...";
+        const merged = await PDFDocument.create();
+        for (const item of mergeFiles) {
+          const src = await PDFDocument.load(item.bytes);
+          const copied = await merged.copyPages(src, src.getPageIndices());
+          copied.forEach((p) => merged.addPage(p));
+        }
+        const out = await merged.save();
+        downloadBytes(out, "DocVault_Merged.pdf");
+        mergeStatus.textContent = `Done! Merged ${merged.getPageCount()} pages into DocVault_Merged.pdf.`;
+      } catch (err) {
+        mergeStatus.textContent = "Error merging files: " + err.message;
+      } finally {
+        mergeBtn.disabled = mergeFiles.length < 2;
+      }
+    });
+
+    // ==========================================
+    // 2. SPLIT / EXTRACT PAGES
+    // ==========================================
+    let splitPdfBytes = null;
+    let splitTotalPages = 0;
+    const selectedPages = new Set();
+
+    const splitInput = document.getElementById("splitInput");
+    const splitControls = document.getElementById("splitControls");
+    const splitGrid = document.getElementById("splitGrid");
+    const splitRangeInput = document.getElementById("splitRangeInput");
+    const splitStatus = document.getElementById("splitStatus");
+
+    function syncRangeInputFromSet() {
+      const sorted = Array.from(selectedPages).sort((a, b) => a - b);
+      splitRangeInput.value = sorted.join(", ");
+      document.querySelectorAll(".page-card").forEach((card) => {
+        const p = Number(card.dataset.page);
+        card.classList.toggle("selected", selectedPages.has(p));
+      });
+    }
+
+    function parseRangeToSet(text) {
+      selectedPages.clear();
+      const parts = text.
