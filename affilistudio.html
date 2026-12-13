@@ -1,1109 +1,911 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AffiliStudio Pro | All-in-One Amazon Deal-Shop & Creator Suite — Pricebilt Inc.</title>
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --soft: #f1f5f9;
-      --bdr: #e2e8f0;
-      --bdr2: #cbd5e1;
-      --txt: #0f172a;
-      --sub: #334155;
-      --mut: #64748b;
-      --pri: #2563eb;
-      --ind: #4f46e5;
-      --amb: #f59e0b;
-      --ok: #059669;
-      --ok-bg: #ecfdf5;
-      --str: #635bff;
-      --sh: 0 10px 25px -5px rgba(15, 23, 42, 0.07);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--txt);
-      line-height: 1.5;
-      padding-bottom: 72px;
-    }
-    .in { max-width: 1140px; margin: 0 auto; padding: 0 16px; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AffiliStudio Pro | Friendly Amazon Deal-Shop & Creator Studio — Pricebilt Inc.</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --card-soft: #f0f4f9;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --coral: #f97316;
+    --coral-soft: #fff7ed;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --amber-soft: #fffbeb;
+    --amber-border: #fde68a;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.55; padding-bottom: 64px; }
+  a { color: inherit; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
 
-    /* Top Nav */
-    .nav {
-      background: #fff;
-      border-bottom: 1px solid var(--bdr);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-    .nav-in {
-      min-height: 62px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 0;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
-    .mark {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--pri), var(--ind));
-      color: #fff; font-weight: 900; font-size: 1.1rem;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .brand h1 { font-size: 1.08rem; font-weight: 900; display: flex; align-items: center; gap: 6px; }
-    .tag-pro {
-      font-size: 0.62rem; font-weight: 800;
-      background: linear-gradient(135deg, var(--pri), var(--ind));
-      color: #fff; padding: 2px 7px; border-radius: 99px; text-transform: uppercase;
-    }
-    .brand p { font-size: 0.73rem; color: var(--mut); }
-    .nav-acts { display: flex; flex-wrap: wrap; gap: 7px; }
+  /* Clean Light Header */
+  .topbar {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .topbar-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand { font-size: 1.22rem; font-weight: 800; color: var(--text); letter-spacing: -0.2px; }
+  .brand span { color: var(--primary); }
+  .brand small { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    /* Hero + Calculator */
-    .hero {
-      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-      border-bottom: 1px solid var(--bdr);
-      padding: 26px 0 30px;
-    }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.18fr 1.02fr;
-      gap: 22px;
-      align-items: center;
-    }
-    .kicker {
-      display: inline-block;
-      background: #eff6ff; border: 1px solid #bfdbfe; color: var(--pri);
-      font-size: 0.72rem; font-weight: 800; padding: 4px 11px; border-radius: 99px;
-      margin-bottom: 10px;
-    }
-    .hero h2 { font-size: 1.85rem; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 10px; }
-    .hero h2 span { color: var(--pri); }
-    .lead { font-size: 0.94rem; color: var(--sub); margin-bottom: 14px; }
-    .hero-ctas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 13px; }
-    .trust-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.77rem; font-weight: 700; color: var(--mut); }
+  /* Friendly Pill & Rounded Buttons */
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 15px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+    transition: transform 0.1s, box-shadow 0.15s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22); }
+  .btn-coral { background: linear-gradient(135deg, #f97316, #ea580c); color: #ffffff; box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25); }
+  .btn-green { background: var(--green); color: #ffffff; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.2); }
+  .btn-soft { background: var(--card-soft); color: var(--text); border: 1px solid var(--border); }
+  .btn-amazon { background: #ff9900; color: #111827; }
+  .btn-sm { padding: 7px 12px; font-size: 0.83rem; }
 
-    /* Paycheck Calculator */
-    .sim {
-      background: var(--card); border: 1px solid var(--bdr); border-top: 4px solid var(--pri);
-      border-radius: 16px; padding: 16px; box-shadow: var(--sh);
-    }
-    .sim-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .sim-head strong { font-size: 0.94rem; font-weight: 900; }
-    .calc-grp { margin-bottom: 11px; }
-    .calc-lbl { font-size: 0.76rem; font-weight: 800; color: var(--sub); margin-bottom: 4px; display: flex; justify-content: space-between; }
-    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .chip {
-      padding: 8px 11px; border-radius: 8px; border: 1px solid var(--bdr2);
-      background: var(--soft); font-size: 0.82rem; font-weight: 800; color: var(--sub); cursor: pointer;
-    }
-    .chip.on { background: var(--pri); border-color: var(--pri); color: #fff; }
-    .num-box {
-      width: 80px; padding: 8px; border: 1px solid var(--bdr2); border-radius: 8px;
-      font-size: 0.85rem; font-weight: 800; text-align: center;
-    }
-    .sim-out {
-      background: linear-gradient(135deg, #ecfdf5, #eff6ff);
-      border: 1px solid #a7f3d0; border-radius: 12px; padding: 12px 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .sim-out small { display: block; font-size: 0.7rem; color: var(--sub); font-weight: 700; }
-    .sim-out strong { font-size: 1.55rem; font-weight: 900; color: var(--ok); }
-    .sim-sub { font-size: 0.76rem; font-weight: 800; color: var(--txt); margin-top: 2px; }
+  /* Panels & Cards */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 18px;
+    box-shadow: var(--shadow);
+  }
+  .panel-welcome {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #cbd5e1;
+  }
+  .panel h2 { font-size: 1.18rem; margin-bottom: 6px; color: #0f172a; }
+  .panel h3 { font-size: 1rem; margin: 14px 0 8px; color: #1e293b; }
+  .sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; }
 
-    /* Goal & Streak Strip */
-    .goal-bar {
-      background: var(--card); border: 1px solid var(--bdr); border-radius: 14px;
-      padding: 13px 16px; margin: 18px 0;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .goal-info { flex: 1; min-width: 220px; }
-    .goal-top { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 800; margin-bottom: 5px; }
-    .prog-track { height: 10px; background: var(--soft); border-radius: 99px; overflow: hidden; border: 1px solid var(--bdr); }
-    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--pri), var(--ok)); width: 35%; transition: width 0.25s; }
+  /* Gentle Step Cards */
+  .step-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .step-box.s-coral { border-left-color: var(--coral); }
+  .step-box.s-green { border-left-color: var(--green); }
+  .step-box.s-indigo { border-left-color: #6366f1; }
+  .step-title { font-weight: 800; font-size: 0.98rem; color: #0f172a; margin-bottom: 4px; }
+  .step-desc { font-size: 0.9rem; color: #475569; margin-bottom: 10px; }
 
-    /* Creator Suite Studio */
-    .studio {
-      background: var(--card); border: 2px solid #dbeafe; border-radius: 16px;
-      box-shadow: var(--sh); margin: 18px 0 24px; overflow: hidden;
-    }
-    .st-bar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      background: var(--soft); border-bottom: 1px solid var(--bdr); padding: 4px 12px; gap: 6px;
-    }
-    .tab-list { display: flex; flex-wrap: wrap; gap: 2px; }
-    .tab {
-      padding: 10px 11px; background: none; border: none; border-bottom: 3px solid transparent;
-      font-weight: 800; font-size: 0.82rem; color: var(--mut); cursor: pointer;
-    }
-    .tab.on { color: var(--pri); border-bottom-color: var(--pri); }
-    .tag-stat {
-      font-size: 0.73rem; font-weight: 800; color: var(--ok);
-      background: var(--ok-bg); border: 1px solid #a7f3d0; padding: 3px 9px; border-radius: 99px;
-    }
-    .pane { display: none; padding: 16px; }
-    .pane.on { display: block; }
-    .g2, .g3, .g4 { display: grid; gap: 10px; margin-bottom: 10px; }
-    .g2 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-    .g3 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
-    .g4 { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
-    label { display: block; font-size: 0.75rem; font-weight: 800; color: var(--sub); margin-bottom: 3px; }
-    input[type=text], input[type=url], input[type=search], input[type=number], select, textarea {
-      width: 100%; padding: 9px 11px; border: 1px solid var(--bdr2); border-radius: 9px;
-      font-size: 0.89rem; background: #fff; color: var(--txt); font-family: inherit;
-    }
-    textarea { min-height: 76px; resize: vertical; }
+  /* Friendly Checklist & Tips */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .check-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0 0;
+    accent-color: var(--green);
+    flex-shrink: 0;
+  }
+  .check-text { font-size: 0.9rem; color: #334155; }
+  .check-text strong { color: #0f172a; }
+  .tip-box {
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+    border-left: 4px solid #f59e0b;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 14px;
+    font-size: 0.9rem;
+    color: #78350f;
+  }
+  .tip-box ul { margin-left: 18px; margin-top: 6px; }
+  .tip-box li { margin-bottom: 5px; }
 
-    /* Buttons */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      padding: 9px 14px; border-radius: 9px; font-size: 0.83rem; font-weight: 800;
-      border: 1px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap;
-    }
-    .btn-pri { background: linear-gradient(135deg, var(--pri), var(--ind)); color: #fff; }
-    .btn-amb { background: linear-gradient(180deg, #fbbf24, #f59e0b); color: #0f172a; border-color: #d97706; }
-    .btn-out { background: #fff; color: var(--txt); border-color: var(--bdr2); }
-    .btn-str { background: var(--str); color: #fff; }
-    .btn-ok { background: var(--ok) !important; color: #fff !important; }
+  /* Form Inputs */
+  label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; color: #334155; }
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  input[readonly], textarea[readonly] { background: #f8fafc; color: #334155; }
+  .input-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px; }
+  .input-row input { margin-bottom: 0; flex: 1; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    /* Output boxes inside tools */
-    .out-card {
-      background: var(--soft); border: 1px solid var(--bdr2); border-radius: 12px;
-      padding: 12px; margin-top: 10px;
-    }
-    .out-row {
-      background: #fff; border: 1px solid var(--bdr); border-radius: 10px;
-      padding: 11px; margin-bottom: 8px;
-    }
-    .out-row:last-child { margin-bottom: 0; }
-    .out-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
-    .out-head strong { font-size: 0.8rem; color: var(--pri); text-transform: uppercase; }
-    .out-pre { font-size: 0.83rem; color: var(--txt); white-space: pre-wrap; word-break: break-word; }
+  /* Clean Segmented Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 18px;
+    background: #e2e8f0;
+    padding: 6px;
+    border-radius: 14px;
+  }
+  .tab-btn {
+    background: transparent;
+    color: #475569;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+    flex: 1 1 auto;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: #ffffff;
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
 
-    /* Comparison Preview */
-    .cmp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
-    .cmp-col {
-      background: #fff; border: 1px solid var(--bdr2); border-top: 4px solid var(--pri);
-      border-radius: 12px; padding: 13px; display: flex; flex-direction: column; gap: 6px;
-    }
-    .cmp-col.best { border-top-color: var(--ok); background: #f0fdf4; }
-    .cmp-tier { font-size: 0.7rem; font-weight: 900; text-transform: uppercase; color: var(--pri); }
-    .cmp-col.best .cmp-tier { color: var(--ok); }
+  /* Paycheck Estimator */
+  .calc-box {
+    background: linear-gradient(135deg, #eff6ff, #f8fafc);
+    border: 1px solid #bfdbfe;
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 18px;
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+  .pill {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pill.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+  .big-num { font-size: 1.75rem; font-weight: 900; color: var(--green); }
 
-    /* Shopfront Grid */
-    .sec-head { margin-bottom: 12px; }
-    .sec-head h3 { font-size: 1.2rem; font-weight: 900; }
-    .sec-head p { font-size: 0.81rem; color: var(--mut); }
-    .bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 15px; }
-    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .pill {
-      padding: 6px 13px; border-radius: 99px; font-size: 0.78rem; font-weight: 800;
-      background: #fff; border: 1px solid var(--bdr); color: var(--sub); cursor: pointer;
-    }
-    .pill.on { background: var(--txt); color: #fff; border-color: var(--txt); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
-    .card {
-      background: var(--card); border: 1px solid var(--bdr); border-top: 4px solid var(--pri);
-      border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
-    }
-    .stage {
-      position: relative; height: 150px;
-      background: radial-gradient(circle, #fff 45%, #f1f5f9 100%);
-      display: flex; align-items: center; justify-content: center;
-      padding: 12px; border-bottom: 1px solid var(--bdr);
-    }
-    .stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
-    .ico-box {
-      width: 64px; height: 64px; border-radius: 16px;
-      background: #eff6ff; border: 1px solid #bfdbfe;
-      display: flex; align-items: center; justify-content: center; font-size: 1.95rem;
-    }
-    .rib {
-      position: absolute; top: 9px; left: 9px; background: #ea580c; color: #fff;
-      font-size: 0.66rem; font-weight: 800; padding: 3px 8px; border-radius: 99px; text-transform: uppercase;
-    }
-    .sav {
-      position: absolute; top: 9px; right: 9px; background: var(--ok-bg); color: var(--ok);
-      border: 1px solid #a7f3d0; font-size: 0.69rem; font-weight: 800; padding: 2px 8px; border-radius: 99px;
-    }
-    .cbody { padding: 14px; display: flex; flex-direction: column; flex: 1; gap: 6px; }
-    .cat { font-size: 0.69rem; font-weight: 800; color: var(--pri); text-transform: uppercase; }
-    .ctitle { font-size: 0.98rem; font-weight: 800; line-height: 1.3; }
-    .cdesc { font-size: 0.81rem; color: var(--sub); }
-    .price { display: flex; align-items: baseline; gap: 8px; }
-    .price strong { font-size: 1.3rem; font-weight: 900; }
-    .price s { font-size: 0.84rem; color: var(--mut); }
-    .prime {
-      margin-left: auto; font-size: 0.68rem; font-weight: 800;
-      color: #0284c7; background: #e0f2fe; padding: 2px 7px; border-radius: 6px;
-    }
-    .cacts { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--soft); display: flex; flex-direction: column; gap: 6px; }
-    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  /* Bright Storefront Preview */
+  .shop-header {
+    text-align: center;
+    padding: 24px 16px;
+    background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+    border-radius: 14px;
+    border: 1px solid #dbeafe;
+    margin-bottom: 16px;
+  }
+  .deals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .deal-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .deal-img { width: 100%; height: 185px; object-fit: cover; background: #f1f5f9; }
+  .deal-body { padding: 15px; flex: 1; display: flex; flex-direction: column; }
+  .deal-cat { font-size: 0.75rem; color: var(--primary); font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
+  .deal-title { font-size: 1.04rem; font-weight: 800; color: #0f172a; margin: 4px 0 6px; }
+  .deal-pitch { font-size: 0.9rem; color: #475569; margin-bottom: 12px; flex: 1; }
+  .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+  .sale-price { font-size: 0.95rem; font-weight: 800; color: var(--green); }
+  .card-actions { display: flex; gap: 8px; }
+  .card-actions .btn { flex: 1; }
 
-    /* Stripe License Banner */
-    .pro-banner {
-      margin-top: 30px; background: linear-gradient(135deg, #eff6ff, #eef2ff);
-      border: 1px solid #bfdbfe; border-radius: 16px; padding: 20px;
-      display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: center;
-    }
-    .pro-banner h3 { font-size: 1.22rem; font-weight: 900; margin-bottom: 5px; }
-    .pro-banner p { font-size: 0.86rem; color: var(--sub); }
-    .pro-card { background: #fff; border: 1px solid #c7d2fe; border-radius: 13px; padding: 16px; text-align: center; }
-    .pro-price { font-size: 1.85rem; font-weight: 900; margin: 4px 0; }
+  /* Shopper View Mode */
+  body.shopper-mode .creator-only { display: none !important; }
+  .shopper-banner {
+    display: none;
+    background: #dcfce7;
+    color: #14532d;
+    border-bottom: 1px solid #86efac;
+    padding: 10px 14px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  body.shopper-mode .shopper-banner { display: block; }
 
-    .disc-foot {
-      margin-top: 22px; text-align: center; font-size: 0.76rem; color: var(--mut);
-      padding: 12px; border-top: 1px solid var(--bdr);
-    }
-
-    body.prev .adm { display: none !important; }
-    body.prev .hero-grid, body.prev .row2 { grid-template-columns: 1fr; }
-
-    .toast {
-      position: fixed; bottom: 16px; right: 16px; background: #0f172a; color: #fff;
-      padding: 10px 15px; border-radius: 10px; font-size: 0.84rem; font-weight: 800;
-      opacity: 0; pointer-events: none; transition: 0.2s; z-index: 50;
-    }
-    .toast.show { opacity: 1; }
-
-    @media (max-width: 820px) {
-      .hero-grid, .pro-banner { grid-template-columns: 1fr; }
-      .hero h2 { font-size: 1.5rem; }
-    }
-  </style>
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 11px 20px;
+    border-radius: 999px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    display: none;
+    z-index: 999;
+  }
+  .disclosure-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-top: 18px;
+    text-align: center;
+  }
+</style>
 </head>
 <body>
-  <nav class="nav">
-    <div class="in nav-in">
-      <a href="#" class="brand">
-        <div class="mark">⚡</div>
-        <div>
-          <h1>AffiliStudio <span class="tag-pro">Pro</span></h1>
-          <p>Pricebilt Inc. • All-in-One Amazon Creator Suite</p>
-        </div>
-      </a>
-      <div class="nav-acts">
-        <button type="button" id="prevBtn" class="btn btn-out" onclick="togglePrev()">Shopper View</button>
-        <button type="button" class="btn btn-out adm" onclick="exportShop(this)">Download Shop Page</button>
-        <a id="navStripeBtn" href="https://buy.stripe.com/eVqdRb5BBeegfHsdbA0kE0l" target="_blank" rel="noopener" class="btn btn-str">Buy With Stripe — $29 ↗</a>
-      </div>
+
+<div class="shopper-banner">
+  👀 Previewing Your Live Storefront (This is what shoppers see) —
+  <button class="btn btn-soft btn-sm" onclick="toggleShopperMode()" style="margin-left:8px;">Back to Studio</button>
+</div>
+
+<header class="topbar creator-only">
+  <div class="topbar-inner">
+    <div class="brand">
+      ✨ <span>AffiliStudio</span> Pro
+      <small>Pricebilt Inc. • Beginner-Friendly Amazon Deal-Shop & Creator Studio</small>
     </div>
-  </nav>
+    <div class="top-actions">
+      <button class="btn btn-soft btn-sm" onclick="toggleShopperMode()">👀 Preview Shop</button>
+      <button class="btn btn-green btn-sm" onclick="downloadStorefront()">💾 Save My Storefront</button>
+      <a id="topStripeBtn" href="https://pricebilt.info/affilistudio.html" target="_blank" class="btn btn-coral btn-sm">Get Full Access — $29 ↗</a>
+    </div>
+  </div>
+</header>
 
-  <section class="hero">
-    <div class="in hero-grid">
-      <div>
-        <span class="kicker">⚡ Complete 5-in-1 Creator Toolkit • No Coding</span>
-        <h2>Share Your Favorite Amazon Finds &amp; <span>Get Paid When People Shop.</span></h2>
-        <p class="lead">Build your own deal storefront, clean messy links so they open in the Amazon app, and write ready-to-post Facebook promos in one tap.</p>
-        <div class="hero-ctas adm">
-          <button type="button" class="btn btn-pri" onclick="goAdd()">+ Add a Product</button>
-          <button type="button" class="btn btn-out" onclick="fillSample()">✨ Try Sample Item</button>
-        </div>
-        <div class="trust-row">
-          <span>✓ Storefront Builder</span>
-          <span>✓ Smart Link Cleaner</span>
-          <span>✓ Viral Post Writer</span>
-          <span>✓ FTC Safe</span>
+<div class="wrap">
+  <section class="panel panel-welcome creator-only" id="tutorialPanel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+      <h2>👋 Welcome! Your Easy 5-Step Quick-Start Guide</h2>
+      <button class="btn btn-soft btn-sm" onclick="toggleTutorial()">Hide / Show Guide</button>
+    </div>
+    <p class="sub">Brand new to affiliate marketing? Take it one simple step at a time—no coding or tech background needed.</p>
+
+    <div id="tutorialBody">
+      <div class="step-box">
+        <div class="step-title">Step 1: Get Your Free Amazon Associates Account (If You Need One)</div>
+        <div class="step-desc">Add 6–10 helpful product picks below first so your shop looks great, then sign up free at Amazon Associates (takes about 15 minutes) and download your matching Privacy Policy page.</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <a href="https://affiliate-program.amazon.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">✨ Join Amazon Associates Free ↗</a>
+          <button class="btn btn-soft" onclick="jumpToTab('tabAmazon')">📋 Open Approval Checklist & Privacy Builder</button>
         </div>
       </div>
 
-      <div class="sim adm">
-        <div class="sim-head">
-          <strong>💵 Side-Hustle Paycheck Calculator</strong>
-          <span style="font-size: 0.73rem; font-weight: 800; color: var(--pri)"><span id="cardCnt">3</span> Items Live</span>
+      <div class="step-box s-coral">
+        <div class="step-title">Step 2: Save Your Amazon Tracking ID Once</div>
+        <div class="step-desc">Type your Amazon Associates Tracking ID below (it usually ends in <strong>-20</strong>, like <code>yourname-20</code>) and tap Save. Every product button updates automatically.</div>
+        <div class="input-row">
+          <input type="text" id="quickTagInput" placeholder="Example: pricebilt-20">
+          <button class="btn btn-green" onclick="savePartnerId('quickTagInput')">✓ Save My ID</button>
         </div>
+        <div style="font-size:0.84rem; color:#15803d;">Active Tracking ID: <strong id="activeTagDisplay">pricebilt-20</strong></div>
+      </div>
 
-        <div class="calc-grp">
-          <div class="calc-lbl"><span>1. Daily Link Clicks</span><span>Tap or type</span></div>
-          <div class="chip-row">
-            <button type="button" class="chip c-opt" onclick="setC(100, this)">100</button>
-            <button type="button" class="chip c-opt on" onclick="setC(350, this)">350</button>
-            <button type="button" class="chip c-opt" onclick="setC(750, this)">750</button>
-            <button type="button" class="chip c-opt" onclick="setC(1500, this)">1,500</button>
-            <input type="number" id="cIn" class="num-box" value="350" min="1" oninput="calc()" />
-          </div>
+      <div class="step-box">
+        <div class="step-title">Step 3: Pick Any Product on Amazon & Copy Its Link</div>
+        <div class="step-desc">Tap a button below to browse Amazon in a new tab, copy the link of an item you recommend, and come right back here.</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <a href="https://www.amazon.com/gp/bestsellers" target="_blank" rel="noopener noreferrer" class="btn btn-amazon">🛍️ Browse Amazon Best Sellers ↗</a>
+          <a href="https://www.amazon.com/gp/goldbox" target="_blank" rel="noopener noreferrer" class="btn btn-soft">🏷️ Browse Today's Deals ↗</a>
         </div>
+      </div>
 
-        <div class="calc-grp">
-          <div class="calc-lbl"><span>2. Average Amazon Order ($)</span><span>Tap or type</span></div>
-          <div class="chip-row">
-            <button type="button" class="chip p-opt" onclick="setP(25, this)">$25</button>
-            <button type="button" class="chip p-opt on" onclick="setP(40, this)">$40</button>
-            <button type="button" class="chip p-opt" onclick="setP(65, this)">$65</button>
-            <button type="button" class="chip p-opt" onclick="setP(100, this)">$100</button>
-            <input type="number" id="pIn" class="num-box" value="40" min="1" oninput="calc()" />
-          </div>
-        </div>
+      <div class="step-box s-green">
+        <div class="step-title">Step 4: Paste Your Link & Add It to Your Shop</div>
+        <div class="step-desc">Jump to the product form below, tap <strong>📋 Paste Link</strong>, write a quick note on why you like it, and tap <strong>+ Add to My Shop</strong>.</div>
+        <button class="btn btn-primary" onclick="jumpToTab('tabDeal')">👇 Add a Product Now</button>
+      </div>
 
-        <div class="calc-grp">
-          <div class="calc-lbl"><span>3. Product Category Cut</span><span>Typical Amazon rate</span></div>
-          <div class="chip-row">
-            <button type="button" class="chip r-opt" onclick="setR(0.03, this)">Tech/Tools 3%</button>
-            <button type="button" class="chip r-opt on" onclick="setR(0.04, this)">Home/Pets 4%</button>
-            <button type="button" class="chip r-opt" onclick="setR(0.08, this)">Style/Beauty 8%</button>
-          </div>
-        </div>
-
-        <div class="sim-out">
-          <div>
-            <small>Est. Payout (4% of clickers buy)</small>
-            <div class="sim-sub"><span id="dEst">~$17/day</span> • <span id="yEst">~$6,048/yr</span></div>
-          </div>
-          <strong id="mEst">$504/mo</strong>
+      <div class="step-box s-indigo" style="margin-bottom:0;">
+        <div class="step-title">Step 5: Download Your Finished Storefront & Privacy Page</div>
+        <div class="step-desc">Save both clean webpage files to your device with one tap—ready to share online with required disclosures already included.</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-green" onclick="downloadStorefront()">💾 Save My Storefront (.html)</button>
+          <button class="btn btn-soft" onclick="jumpToTab('tabAmazon')">📄 Create Privacy Policy (.html)</button>
         </div>
       </div>
     </div>
   </section>
 
-  <main class="in">
-    <!-- Daily Goal & Streak Tracker -->
-    <div class="goal-bar adm">
-      <div class="goal-info">
-        <div class="goal-top">
-          <span>🎯 Side-Hustle Goal: <span id="goalLabel">$500/mo Extra Income</span></span>
-          <span>🔥 <strong id="streakCnt">1</strong>-Day Share Streak</span>
-        </div>
-        <div class="prog-track"><div id="progFill" class="prog-fill"></div></div>
-      </div>
-      <div style="display: flex; gap: 7px; flex-wrap: wrap;">
-        <button type="button" class="btn btn-pri" onclick="bumpStreak()">✓ Shared a Deal Today (+1)</button>
-        <button type="button" class="btn btn-out" onclick="setTab('t5', document.getElementById('tabBtn5'))">Edit Goal</button>
-      </div>
+  <div class="tabs creator-only" id="builderTabs">
+    <button class="tab-btn active" data-tab="tabDeal" onclick="openTab('tabDeal', this)">1. + Add Product</button>
+    <button class="tab-btn" data-tab="tabAmazon" onclick="openTab('tabAmazon', this)">2. 🚀 Amazon Setup</button>
+    <button class="tab-btn" data-tab="tabCleaner" onclick="openTab('tabCleaner', this)">3. 🔗 Link Cleaner</button>
+    <button class="tab-btn" data-tab="tabWriter" onclick="openTab('tabWriter', this)">4. ✍️ Post Writer</button>
+    <button class="tab-btn" data-tab="tabCompare" onclick="openTab('tabCompare', this)">5. ⚖️ 3-Pick Compare</button>
+    <button class="tab-btn" data-tab="tabSettings" onclick="openTab('tabSettings', this)">6. ⚙️ Shop Settings</button>
+  </div>
+
+  <section class="panel tab-content active creator-only" id="tabDeal">
+    <h2>➕ Add a Product to Your Storefront</h2>
+    <p class="sub">Paste any Amazon link below—we automatically clean it and attach your tracking ID (<strong class="tagMirror">pricebilt-20</strong>).</p>
+
+    <label for="prodUrl">1. Amazon Product Link *</label>
+    <div class="input-row">
+      <input type="url" id="prodUrl" placeholder="Paste Amazon link here (https://www.amazon.com/...)">
+      <button type="button" class="btn btn-soft" onclick="pasteFromClipboard('prodUrl')">📋 Paste Link</button>
+      <a href="https://www.amazon.com" target="_blank" rel="noopener noreferrer" class="btn btn-amazon">Find ↗</a>
     </div>
 
-    <!-- 5-Tool Creator Studio -->
-    <section class="studio adm">
-      <div class="st-bar">
-        <div class="tab-list">
-          <button type="button" id="tabBtn1" class="tab on" onclick="setTab('t1', this)">+ Deal Card</button>
-          <button type="button" id="tabBtn2" class="tab" onclick="setTab('t2', this)">🔗 Link Cleaner</button>
-          <button type="button" id="tabBtn3" class="tab" onclick="setTab('t3', this)">✍️ Post &amp; Hook Writer</button>
-          <button type="button" id="tabBtn4" class="tab" onclick="setTab('t4', this)">⚖️ Good/Better/Best</button>
-          <button type="button" id="tabBtn5" class="tab" onclick="setTab('t5', this)">🛡️ Rules, Calendar &amp; Stripe</button>
-        </div>
-        <span id="tagPill" class="tag-stat">Paycheck Code: pricebilt-20</span>
-      </div>
-
-      <!-- TAB 1: ADD PRODUCT CARD -->
-      <div id="t1" class="pane on">
-        <form onsubmit="addProd(event)">
-          <div class="g2">
-            <div><label>Amazon Product Link *</label><input type="url" id="prodUrl" required placeholder="Paste Amazon product link..." /></div>
-            <div><label>Product Name *</label><input type="text" id="prodTitle" required placeholder="EverFoams Soft Curly House Slippers" /></div>
-          </div>
-          <div class="g2">
-            <div><label>Why You Love It (1-Sentence Pitch)</label><input type="text" id="prodDesc" placeholder="Feels like walking on clouds with a non-slip sole" /></div>
-            <div><label>Product Photo Link (Optional)</label><input type="url" id="prodImg" placeholder="Paste image link if you have one..." /></div>
-          </div>
-          <div class="g4">
-            <div><label>Sale Price</label><input type="text" id="prodPrice" placeholder="$23.99" /></div>
-            <div><label>Regular Price (% Off)</label><input type="text" id="prodOld" placeholder="$35.99" /></div>
-            <div><label>Shelf / Category</label><input type="text" id="prodCat" placeholder="Home & Cozy" /></div>
-            <div><label>Eye-Catcher Tag</label><input type="text" id="prodBadge" placeholder="🔥 Hot Deal" /></div>
-          </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;">
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button type="submit" class="btn btn-pri">+ Put in My Shop</button>
-              <button type="button" class="btn btn-out" onclick="fillSample()">✨ Sample Item</button>
-            </div>
-            <button type="button" class="btn btn-out" onclick="resetDemo()">Restore Starters</button>
-          </div>
-        </form>
-      </div>
-
-      <!-- TAB 2: SMART LINK CLEANER -->
-      <div id="t2" class="pane">
-        <p style="font-size: 0.83rem; color: var(--sub); margin-bottom: 10px;">
-          Paste any long, messy Amazon link below. It strips out tracking clutter, locks in your Associates ID, and creates a clean short link that opens smoothly on phones.
-        </p>
-        <div class="g2">
-          <div>
-            <label>Paste Long Amazon URL</label>
-            <input type="url" id="rawLinkIn" placeholder="https://www.amazon.com/dp/B08H123456/ref=..." oninput="cleanAmazonLink()" />
-          </div>
-          <div style="display: flex; align-items: end; gap: 8px;">
-            <button type="button" class="btn btn-pri" onclick="cleanAmazonLink()">Clean &amp; Tag Link</button>
-            <button type="button" class="btn btn-out" onclick="demoCleanLink()">Try Sample URL</button>
-          </div>
-        </div>
-        <div id="cleanOutBox" class="out-card" style="display: none;">
-          <div class="out-row">
-            <div class="out-head">
-              <strong>✅ Clean Tracked Amazon Link (Ready for Facebook / Bio)</strong>
-              <button type="button" class="btn btn-pri" onclick="copyById('cleanUrlTxt', this, '✅ Clean link copied!')">Copy Link</button>
-            </div>
-            <div id="cleanUrlTxt" class="out-pre"></div>
-          </div>
-          <div class="out-row">
-            <div class="out-head">
-              <strong>📱 Mobile App Deep-Link Format</strong>
-              <button type="button" class="btn btn-out" onclick="copyById('deepUrlTxt', this, '📱 Deep link copied!')">Copy App Link</button>
-            </div>
-            <div id="deepUrlTxt" class="out-pre"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 3: POST & VIDEO HOOK WRITER -->
-      <div id="t3" class="pane">
-        <div class="g3">
-          <div>
-            <label>Load From Your Shop (Optional)</label>
-            <select id="hookProdSel" onchange="pickHookProd()">
-              <option value="">-- Or type any item below --</option>
-            </select>
-          </div>
-          <div>
-            <label>Post Style</label>
-            <select id="hookStyle" onchange="buildHooks()">
-              <option value="problem">🔥 Problem Solver ("Why didn't I buy this sooner?")</option>
-              <option value="gift">🎁 Under-$30 Gift / Must-Have</option>
-              <option value="drop">🚨 Price Drop / Deal Alert</option>
-              <option value="honest">⭐ Short Honest Review</option>
-            </select>
-          </div>
-          <div>
-            <label>Product Name</label>
-            <input type="text" id="hookName" placeholder="Cordless Portable Tire Inflator" oninput="buildHooks()" />
-          </div>
-        </div>
-        <div class="g2">
-          <div>
-            <label>Best Feature / Why It's Great</label>
-            <input type="text" id="hookPerk" placeholder="Sets your PSI and shuts off automatically in 2 minutes" oninput="buildHooks()" />
-          </div>
-          <div>
-            <label>Tracked Amazon Link</label>
-            <input type="url" id="hookLink" placeholder="https://www.amazon.com/dp/B0B1234567?tag=pricebilt-20" oninput="buildHooks()" />
-          </div>
-        </div>
-        <div id="hooksOut" class="out-card"></div>
-      </div>
-
-      <!-- TAB 4: GOOD / BETTER / BEST COMPARISON MAKER -->
-      <div id="t4" class="pane">
-        <p style="font-size: 0.82rem; color: var(--sub); margin-bottom: 10px;">
-          Shoppers love comparing 3 choices before they buy. Fill in a Budget, Most Popular, and Upgrade pick to generate a clean comparison post.
-        </p>
-        <div class="g3">
-          <div class="out-row">
-            <strong style="font-size: 0.76rem; color: var(--pri);">1. GOOD (Budget Pick)</strong>
-            <label style="margin-top: 6px;">Item &amp; Price</label>
-            <input type="text" id="cmp1Name" value="Basic Digital Tire Gauge — $12.99" oninput="renderCmp()" />
-            <label style="margin-top: 6px;">Main Perk</label>
-            <input type="text" id="cmp1Perk" value="Fits in glovebox, quick PSI check" oninput="renderCmp()" />
-          </div>
-          <div class="out-row" style="border-color: #6ee7b7; background: #f0fdf4;">
-            <strong style="font-size: 0.76rem; color: var(--ok);">2. BETTER (Most Popular ⭐)</strong>
-            <label style="margin-top: 6px;">Item &amp; Price</label>
-            <input type="text" id="cmp2Name" value="Cordless Auto-Stop Inflator — $39.99" oninput="renderCmp()" />
-            <label style="margin-top: 6px;">Main Perk</label>
-            <input type="text" id="cmp2Perk" value="Rechargeable, digital screen, shuts off at target PSI" oninput="renderCmp()" />
-          </div>
-          <div class="out-row">
-            <strong style="font-size: 0.76rem; color: var(--ind);">3. BEST (Heavy-Duty Pro)</strong>
-            <label style="margin-top: 6px;">Item &amp; Price</label>
-            <input type="text" id="cmp3Name" value="Dual-Cylinder Truck Inflator + Jump Pack — $79.99" oninput="renderCmp()" />
-            <label style="margin-top: 6px;">Main Perk</label>
-            <input type="text" id="cmp3Perk" value="Handles truck/RV tires plus dead-battery jump start" oninput="renderCmp()" />
-          </div>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-          <strong style="font-size: 0.82rem;">Live Comparison Preview:</strong>
-          <button type="button" class="btn btn-pri" onclick="copyComparison(this)">⚡ Copy Comparison Post</button>
-        </div>
-        <div id="cmpPreview" class="cmp-grid"></div>
-      </div>
-
-      <!-- TAB 5: RULES, CALENDAR & STRIPE SETUP -->
-      <div id="t5" class="pane">
-        <div class="g2">
-          <div><label>Your Amazon Partner ID (Paycheck Code)</label><input type="text" id="tagIn" placeholder="pricebilt-20" oninput="saveCfg()" /></div>
-          <div><label>Your Shop Headline</label><input type="text" id="storeNameIn" placeholder="Today's Top Hand-Picked Deals" oninput="saveCfg()" /></div>
-        </div>
-        <div class="g2">
-          <div><label>Your Stripe Payment Link (https://buy.stripe.com/...)</label><input type="url" id="strIn" value="https://buy.stripe.com/eVqdRb5BBeegfHsdbA0kE0l" placeholder="https://buy.stripe.com/..." oninput="saveCfg()" /></div>
-          <div><label>Your Contact Email</label><input type="text" id="mailIn" placeholder="Brian@pricebilt.info" oninput="saveCfg()" /></div>
-        </div>
-        <div class="g2">
-          <div><label>Monthly Side-Hustle Goal Label</label><input type="text" id="goalIn" placeholder="$500/mo Extra Income" oninput="saveCfg()" /></div>
-          <div><label>Target Posts Per Month</label><input type="number" id="goalTargetIn" value="20" min="1" oninput="saveCfg()" /></div>
-        </div>
-
-        <div class="out-card">
-          <strong style="font-size: 0.85rem; display: block; margin-bottom: 8px;">🛡️ Account-Safe Amazon Disclosure Kit (1-Tap Copy)</strong>
-          <div class="out-row">
-            <div class="out-head">
-              <strong>Required Website / Bio Statement (Amazon Section 5)</strong>
-              <button type="button" class="btn btn-out" onclick="copyById('discBio', this, '✅ Disclosure copied!')">Copy</button>
-            </div>
-            <div id="discBio" class="out-pre">As an Amazon Associate I earn from qualifying purchases.</div>
-          </div>
-          <div class="out-row">
-            <div class="out-head">
-              <strong>Social Media Post Tag (Place near every link)</strong>
-              <button type="button" class="btn btn-out" onclick="copyById('discSoc', this, '✅ Social disclosure copied!')">Copy</button>
-            </div>
-            <div id="discSoc" class="out-pre">#ad | Paid Amazon link — I may earn a small commission at no extra cost to you.</div>
-          </div>
-        </div>
-
-        <div class="out-card">
-          <strong style="font-size: 0.85rem; display: block; margin-bottom: 8px;">📅 What to Promote Calendar (Seasonal Best-Sellers)</strong>
-          <div class="g3" style="margin-bottom: 0;">
-            <div class="out-row"><strong>❄️ Jan–Mar (Winter &amp; Tax Refund)</strong><p style="font-size: 0.79rem; color: var(--sub); margin-top: 3px;">Home organization bins, heated blankets, auto emergency kits, garage storage racks.</p></div>
-            <div class="out-row"><strong>🌱 Apr–Jun (Spring &amp; Father's Day)</strong><p style="font-size: 0.79rem; color: var(--sub); margin-top: 3px;">Cordless yard tools, pressure washer nozzles, patio lights, grilling gear, truck accessories.</p></div>
-            <div class="out-row"><strong>🎄 Jul–Dec (Prime Day &amp; Holidays)</strong><p style="font-size: 0.79rem; color: var(--sub); margin-top: 3px;">Prime Day tech deals, back-to-school organizers, cozy slippers, under-$25 stocking stuffers.</p></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Live Shopfront -->
-    <div class="sec-head">
-      <h3 id="shelfTitle">Today's Top Hand-Picked Deals</h3>
-      <p>Click any item below to view current pricing and Prime shipping on Amazon</p>
-    </div>
-    <div class="bar">
-      <div id="pills" class="pills"></div>
-      <input type="search" id="qIn" style="max-width: 260px;" placeholder="🔍 Search items..." oninput="render()" />
-    </div>
-    <section id="grid" class="grid"></section>
-
-    <!-- Stripe Checkout Banner -->
-    <section id="pro-license" class="pro-banner">
+    <div class="grid-2">
       <div>
-        <span class="kicker">🏆 Launch Your Own Deal Shop • Pricebilt Inc.</span>
-        <h3>Want Your Own AffiliStudio Pro Creator Suite?</h3>
-        <p><strong>AffiliStudio Pro</strong> gives you the complete 5-in-1 storefront builder, link cleaner, viral post writer, and comparison maker. One-time payment — no monthly subscriptions or coding.</p>
+        <label for="prodName">2. Product Name *</label>
+        <input type="text" id="prodName" placeholder="Example: Cordless Handheld Car Vacuum">
       </div>
-      <div class="pro-card">
-        <span style="font-size: 0.72rem; font-weight: 800; color: var(--pri); text-transform: uppercase;">Creator Edition • Own Forever</span>
-        <div class="pro-price">$29 <small style="font-size: 0.8rem; color: var(--mut);">one-time</small></div>
-        <a id="proBuyBtn" href="https://buy.stripe.com/eVqdRb5BBeegfHsdbA0kE0l" target="_blank" rel="noopener" class="btn btn-str" style="width: 100%;">Buy Now With Stripe ↗</a>
+      <div>
+        <label for="prodCategory">3. Category / Shelf</label>
+        <input type="text" id="prodCategory" placeholder="Example: Auto & Garage" value="Top Picks">
       </div>
-    </section>
+    </div>
 
-    <footer class="disc-foot">
-      As an Amazon Associate I earn from qualifying purchases. • Built by <strong>Pricebilt Inc.</strong> (<a href="https://pricebilt.info" style="color: var(--pri); text-decoration: none;">pricebilt.info</a>)
-    </footer>
-  </main>
+    <label for="prodPitch">4. Why People Love It (1 Short Helpful Sentence)</label>
+    <input type="text" id="prodPitch" placeholder="Example: Strong suction for pet hair and crumbs, charges fast via USB-C.">
 
-  <div id="toast" class="toast">Copied!</div>
+    <div class="grid-2">
+      <div>
+        <label for="prodSale">5. Button Price Note (Amazon-Safe Default)</label>
+        <input type="text" id="prodSale" value="Check Live Price on Amazon" placeholder="Check Live Price on Amazon">
+      </div>
+      <div>
+        <label for="prodBadge">6. Highlight Tag</label>
+        <select id="prodBadge">
+          <option value="⭐ Top Pick">⭐ Top Pick</option>
+          <option value="🔥 Popular Deal">🔥 Popular Deal</option>
+          <option value="💰 Budget Find">💰 Budget Find</option>
+          <option value="⚡ Prime Favorite">⚡ Prime Favorite</option>
+          <option value="🎁 Great Gift">🎁 Great Gift</option>
+        </select>
+      </div>
+    </div>
 
-  <script>
-    var DEFAULT_STRIPE_LINK = 'https://buy.stripe.com/eVqdRb5BBeegfHsdbA0kE0l';
-    var DEFAULT_AMAZON_TAG = 'pricebilt-20';
+    <label for="prodImg">7. Product Photo Link (Optional — leave blank for clean default)</label>
+    <div class="input-row">
+      <input type="url" id="prodImg" placeholder="Paste image URL (https://...)">
+      <button type="button" class="btn btn-soft btn-sm" onclick="pasteFromClipboard('prodImg')">📋 Paste</button>
+    </div>
 
-    var KP = 'pb_aff_pro_v1';
-    var KS = 'pb_cfg_pro_v1';
-    var mem = {};
-    var cat = 'All';
-    var si = 0;
-    var rate = 0.04;
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
+      <button class="btn btn-primary" onclick="addDealCard()">+ Add to My Shop</button>
+      <button class="btn btn-soft" onclick="restoreRealStarters()">🔄 Load 6 Sample Bestsellers</button>
+      <button class="btn btn-soft" onclick="clearAllDeals()">Clear Shop</button>
+    </div>
+  </section>
 
-    var SAMPLES = [
-      { u: 'https://www.amazon.com/dp/B0B1234567', t: 'Cordless Portable Tire Inflator with Digital Screen', d: 'Set your tire PSI, press start, and it shuts off automatically when full.', p: '$39.99', o: '$59.99', c: 'Car & Garage', b: '🔥 Hot Deal', e: '🚗' },
-      { u: 'https://www.amazon.com/dp/B0C7654321', t: 'Stick-On Motion Sensor Closet & Kitchen Lights (3-Pack)', d: 'Snaps on with magnets and lights up automatically when you walk by.', p: '$24.99', o: '$36.99', c: 'Home & Cozy', b: '⚡ Viral Find', e: '💡' },
-      { u: 'https://www.amazon.com/dp/B0D9876543', t: '3-in-1 Foldable Magnetic Travel Charger', d: 'Charges your phone, watch, and earbuds on one neat pad with a single cord.', p: '$32.95', o: '$49.95', c: 'Everyday Tech', b: '⭐ Top Pick', e: '🔋' }
-    ];
+  <section class="panel tab-content creator-only" id="tabAmazon">
+    <h2>🚀 Easy Amazon Associates Approval Checklist</h2>
+    <p class="sub">Check off these 4 simple items before applying so your site is ready for Amazon's review.</p>
 
-    var DEFAULTS = [
-      { id: 'd1', t: "EverFoams Women's Soft Curly Memory Foam Slippers", d: 'Feels like walking on clouds with warm fleece lining and a sturdy non-slip sole.', p: '$23.99', o: '$35.99', c: 'Home & Cozy', b: '🔥 Cozy Pick', e: '🥿', asin: 'B08H123456', u: 'https://www.amazon.com/dp/B08H123456', img: '' },
-      { id: 'd2', t: 'Snap-On Magnetic Fast Wireless Car Phone Mount', d: 'Holds your phone steady over bumps and charges wirelessly without cords.', p: '$29.99', o: '$42.99', c: 'Car & Garage', b: '⚡ Staff Pick', e: '📱', asin: 'B09X789012', u: 'https://www.amazon.com/dp/B09X789012', img: '' },
-      { id: 'd3', t: 'No-Pull Padded Dog Harness with Top Control Handle', d: 'Stops leash pulling comfortably with breathable padding and an instant-control handle.', p: '$34.95', o: '$46.00', c: 'Pet Favorites', b: '⭐ Best Seller', e: '🐕', asin: 'B07K456789', u: 'https://www.amazon.com/dp/B07K456789', img: '' }
-    ];
+    <label class="check-item">
+      <input type="checkbox" id="chk1" onchange="saveChecklist()">
+      <span class="check-text"><strong>Feature 6 to 10 Real Products With Your Own Notes:</strong> Add at least 6 real Amazon items with a short sentence explaining why each is helpful.</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" id="chk2" onchange="saveChecklist()">
+      <span class="check-text"><strong>Keep "Check Live Price on Amazon" as Your Price Label:</strong> Amazon prefers shoppers check live prices directly on Amazon rather than seeing typed prices that might go out of date.</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" id="chk3" onchange="saveChecklist()">
+      <span class="check-text"><strong>Include a Simple Privacy Policy Page (<code>privacy.html</code>):</strong> Amazon asks for a Privacy Policy link in your footer—generate yours in one tap right below.</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" id="chk4" onchange="saveChecklist()">
+      <span class="check-text"><strong>Share Your Public Website or Facebook Page:</strong> List your live webpage URL and public social page when filling out the 15-minute application.</span>
+    </label>
 
-    function getS(k, fb) {
-      try {
-        var r = localStorage.getItem(k);
-        return r ? JSON.parse(r) : fb;
-      } catch (e) {
-        return mem[k] || fb;
-      }
+    <div class="step-box" style="margin-top:12px;">
+      <div class="step-title">Ready to Apply? Open Amazon Associates Central</div>
+      <div class="step-desc">Sign up free, enter your website and Facebook page links, pick your <code>-20</code> Store ID, and share your storefront to get your first 3 qualifying sales within 180 days.</div>
+      <a href="https://affiliate-program.amazon.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">✨ Open Amazon Associates Sign-Up ↗</a>
+    </div>
+
+    <div class="tip-box">
+      <strong>💡 4 Helpful Best Practices to Keep Your Account in Good Standing:</strong>
+      <ul>
+        <li><strong>Share with real shoppers:</strong> Avoid ordering through your own affiliate links or asking household members to buy just for credit.</li>
+        <li><strong>Post on public pages & social feeds:</strong> Keep affiliate links on public webpages and organic Facebook posts rather than inside PDFs, emails, or private groups.</li>
+        <li><strong>Use clean Amazon links:</strong> Stick to clean <code>amazon.com/dp/ASIN?tag=yo
+    <hr style="border:0; border-top:1px solid var(--border); margin:20px 0;">
+
+    <h2>📄 1-Click Privacy Policy Page Builder</h2>
+    <p class="sub">Enter your site name, web address, and contact email below, then tap <strong>Download privacy.html</strong> to upload alongside your storefront.</p>
+
+    <div class="grid-2">
+      <div>
+        <label for="privSiteName">Your Website or Business Name</label>
+        <input type="text" id="privSiteName" value="Pricebilt Inc." placeholder="Example: Pricebilt Inc.">
+      </div>
+      <div>
+        <label for="privSiteUrl">Your Website Address</label>
+        <input type="text" id="privSiteUrl" value="https://pricebilt.info" placeholder="https://yoursite.com">
+      </div>
+    </div>
+
+    <label for="privEmail">Your Contact Email</label>
+    <input type="email" id="privEmail" placeholder="you@yourdomain.com">
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <button class="btn btn-green" onclick="downloadPrivacyPolicy()">💾 Download privacy.html</button>
+      <button class="btn btn-soft" onclick="copyPrivacyText()">📋 Copy Text</button>
+    </div>
+  </section>
+
+  <section class="panel tab-content creator-only" id="tabCleaner">
+    <h2>🔗 One-Tap Amazon Link Cleaner & Tag Locker</h2>
+    <p class="sub">Paste any long Amazon link. We tidy it up and lock in your tracking ID (<strong class="tagMirror">pricebilt-20</strong>) automatically.</p>
+
+    <label for="rawLinkInput">Paste Long Amazon Link Here</label>
+    <div class="input-row">
+      <input type="url" id="rawLinkInput" placeholder="https://www.amazon.com/dp/B09B8V1LZ3/ref=...">
+      <button class="btn btn-soft" onclick="pasteFromClipboard('rawLinkInput')">📋 Paste</button>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+      <button class="btn btn-primary" onclick="runLinkCleaner()">✨ Clean & Tag Link</button>
+      <button class="btn btn-soft" onclick="fillSampleRawLink()">Try Sample Link</button>
+    </div>
+
+    <label>✅ Clean Tracked Link (Ready for Facebook, Bio, or Messages)</label>
+    <div class="input-row">
+      <input type="text" id="cleanLinkOut" readonly placeholder="Your clean link will appear here...">
+      <button class="btn btn-green" onclick="copyField('cleanLinkOut')">Copy Link</button>
+    </div>
+
+    <label>📱 Mobile App Link (Opens Straight in the Amazon Shopping App)</label>
+    <div class="input-row">
+      <input type="text" id="deepLinkOut" readonly placeholder="Your mobile app link will appear here...">
+      <button class="btn btn-soft" onclick="copyField('deepLinkOut')">Copy App Link</button>
+    </div>
+  </section>
+
+  <section class="panel tab-content creator-only" id="tabWriter">
+    <h2>✍️ Ready-to-Post Facebook Caption Writer</h2>
+    <p class="sub">Select an item from your shop (or type one below) to create a friendly Facebook post with the required <code>#ad</code> disclosure already included.</p>
+
+    <label for="writerItemSelect">Pick an Item From Your Shop</label>
+    <select id="writerItemSelect" onchange="loadItemIntoWriter()">
+      <option value="">-- Choose a product from your shop --</option>
+    </select>
+
+    <div class="grid-2">
+      <div>
+        <label for="writerStyle">Choose Post Style</label>
+        <select id="writerStyle" onchange="generateFbPost()">
+          <option value="problem">💡 Helpful Everyday Problem-Solver</option>
+          <option value="drop">🏷️ Deal Spotlight</option>
+          <option value="under30">🎁 Practical Must-Have Find</option>
+          <option value="honest">⭐ Short Honest Recommendation</option>
+        </select>
+      </div>
+      <div>
+        <label for="writerName">Product Name</label>
+        <input type="text" id="writerName" placeholder="Product name..." oninput="generateFbPost()">
+      </div>
+    </div>
+
+    <label for="writerBenefit">Best Feature / Why It's Worth It</label>
+    <input type="text" id="writerBenefit" placeholder="Saves time, works great, solid value..." oninput="generateFbPost()">
+
+    <label for="writerUrl">Tracked Amazon Link</label>
+    <input type="text" id="writerUrl" placeholder="https://www.amazon.com/dp/..." oninput="generateFbPost()">
+
+    <label for="fbPostOutput">Your Ready-to-Copy Facebook Post</label>
+    <textarea id="fbPostOutput" rows="6" readonly></textarea>
+    <button class="btn btn-green" onclick="copyField('fbPostOutput')">📋 Copy Facebook Post</button>
+  </section>
+
+  <section class="panel tab-content creator-only" id="tabCompare">
+    <h2>⚖️ Good / Better / Best Comparison Post Maker</h2>
+    <p class="sub">Shoppers love comparing 3 choices before clicking. Fill in 3 picks below to create a clean comparison post.</p>
+
+    <div class="grid-2">
+      <div>
+        <label>1. GOOD (Budget Pick — Item Name)</label>
+        <input type="text" id="cmpGood" placeholder="Compact Single-Lens Dash Cam" oninput="buildComparison()">
+      </div>
+      <div>
+        <label>Good Main Perk</label>
+        <input type="text" id="cmpGoodPerk" placeholder="Clear 1080p video, easy 5-minute setup" oninput="buildComparison()">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>2. BETTER (Most Popular ⭐ — Item Name)</label>
+        <input type="text" id="cmpBetter" placeholder="Dual Front & Rear Dash Cam" oninput="buildComparison()">
+      </div>
+      <div>
+        <label>Better Main Perk</label>
+        <input type="text" id="cmpBetterPerk" placeholder="Covers front & back + crisp night vision" oninput="buildComparison()">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>3. BEST (Pro Upgrade — Item Name)</label>
+        <input type="text" id="cmpBest" placeholder="4K GPS Wi-Fi Dash Cam" oninput="buildComparison()">
+      </div>
+      <div>
+        <label>Best Main Perk</label>
+        <input type="text" id="cmpBestPerk" placeholder="4K plate clarity + instant phone app download" oninput="buildComparison()">
+      </div>
+    </div>
+
+    <label>Live Comparison Post Preview</label>
+    <textarea id="cmpOutput" rows="7" readonly></textarea>
+    <button class="btn btn-green" onclick="copyField('cmpOutput')">📋 Copy Comparison Post</button>
+  </section>
+
+  <section class="panel tab-content creator-only" id="tabSettings">
+    <h2>⚙️ Storefront Settings & Disclosures</h2>
+    <p class="sub">Customize your headline, Amazon ID, Privacy Policy link, and Stripe link. Everything saves automatically on your device.</p>
+
+    <div class="grid-2">
+      <div>
+        <label for="settingsTag">Your Amazon Tracking ID (Ends in -20)</label>
+        <input type="text" id="settingsTag" placeholder="pricebilt-20">
+      </div>
+      <div>
+        <label for="settingsHeadline">Your Storefront Headline</label>
+        <input type="text" id="settingsHeadline" placeholder="Today's Top Hand-Picked Amazon Deals">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label for="settingsSubhead">Your Storefront Subheadline</label>
+        <input type="text" id="settingsSubhead" placeholder="Tap any item below to check current Amazon pricing & Prime delivery.">
+      </div>
+      <div>
+        <label for="settingsPrivacyUrl">Your Privacy Policy URL (Included in Footer)</label>
+        <input type="text" id="settingsPrivacyUrl" value="privacy.html" placeholder="privacy.html">
+      </div>
+    </div>
+
+    <label for="settingsStripe">Your Stripe Payment Link (Optional)</label>
+    <input type="url" id="settingsStripe" placeholder="https://buy.stripe.com/...">
+
+    <button class="btn btn-primary" onclick="saveAllSettings()">💾 Save Settings</button>
+
+    <hr style="border:0; border-top:1px solid var(--border); margin:20px 0;">
+
+    <h3>1-Tap Copy Amazon Disclosures</h3>
+    <label>Website / Storefront Disclosure (Amazon Section 5)</label>
+    <div class="input-row">
+      <input type="text" id="discSite" readonly value="As an Amazon Associate I earn from qualifying purchases.">
+      <button class="btn btn-soft" onclick="copyField('discSite')">Copy</button>
+    </div>
+
+    <label>Social Media Post Disclosure (Place near links you post on Facebook)</label>
+    <div class="input-row">
+      <input type="text" id="discSocial" readonly value="#ad | Paid Amazon link — I may earn a small commission at no extra cost to you.">
+      <button class="btn btn-soft" onclick="copyField('discSocial')">Copy</button>
+    </div>
+  </section>
+
+  <section class="calc-box creator-only">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <strong>💵 Side-Hustle Earnings Estimator</strong>
+      <span style="font-size:0.82rem; color:var(--muted);">Illustrative estimate (assumes ~4% of clickers buy)</span>
+    </div>
+    <div style="margin-top:10px; font-size:0.85rem; color:#334155; font-weight:600;">Daily Link Clicks:</div>
+    <div class="pill-row" id="clickPills">
+      <button class="pill" onclick="setCalc('clicks', 100, this)">100/day</button>
+      <button class="pill active" onclick="setCalc('clicks', 350, this)">350/day</button>
+      <button class="pill" onclick="setCalc('clicks', 750, this)">750/day</button>
+      <button class="pill" onclick="setCalc('clicks', 1500, this)">1,500/day</button>
+    </div>
+    <div style="font-size:0.85rem; color:#334155; font-weight:600;">Average Amazon Order Size:</div>
+    <div class="pill-row" id="orderPills">
+      <button class="pill" onclick="setCalc('order', 25, this)">$25</button>
+      <button class="pill active" onclick="setCalc('order', 45, this)">$45</button>
+      <button class="pill" onclick="setCalc('order', 75, this)">$75</button>
+      <button class="pill" onclick="setCalc('order', 100, this)">$100</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:6px;">
+      <div>
+        <div class="big-num" id="estMonthly">$756/mo</div>
+        <div style="font-size:0.83rem; color:var(--muted);" id="estBreakdown">~$25/day • ~$9,072/yr at ~4% typical Amazon rate</div>
+      </div>
+      <div style="font-size:0.88rem; color:#1e293b; background:#ffffff; padding:6px 12px; border-radius:999px; border:1px solid #cbd5e1;">
+        🛍️ <strong id="itemCountBadge">6</strong> Live Products in Shop
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="liveStorefrontSection">
+    <div class="shop-header">
+      <h1 id="displayHeadline" style="font-size:1.55rem; color:#0f172a; margin-bottom:4px;">Today's Top Hand-Picked Amazon Deals</h1>
+      <p id="displaySubhead" style="color:var(--muted); font-size:0.94rem;">Tap any item below to check current Amazon pricing & Prime delivery.</p>
+    </div>
+
+    <div class="deals-grid" id="dealsGrid"></div>
+
+    <div class="disclosure-box">
+      <strong>Affiliate Disclosure:</strong> As an Amazon Associate I earn from qualifying purchases. Product prices and availability are subject to change on Amazon.<br>
+      <a id="footerPrivacyLink" href="privacy.html" style="color:#2563eb; font-weight:600;">Privacy Policy</a> • Built with <strong>AffiliStudio Pro</strong> (<a href="https://pricebilt.info" target="_blank" style="color:#ea580c; font-weight:600;">Pricebilt Inc.</a>)
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toastMsg">Copied!</div>
+
+<script>
+  const REAL_STARTERS = [
+    {
+      id: 'st1',
+      name: 'Echo Dot (5th Gen) Smart Speaker with Alexa',
+      category: 'Smart Home',
+      pitch: 'Rich room-filling sound, hands-free timers, and smart home control in a compact bedside speaker.',
+      sale: 'Check Live Price on Amazon',
+      badge: '⭐ Top Pick',
+      img: 'https://images.unsplash.com/photo-1543512214-318c7553f230?auto=format&fit=crop&w=600&q=80',
+      rawUrl: 'https://www.amazon.com/dp/B09B8V1LZ3'
+    },
+    {
+      id: 'st2',
+      name: 'Anker Nano Fast USB-C Wall Charger Block',
+      category: 'Phone Tech',
+      pitch: 'Charges phones up to 3x faster than old square blocks without blocking adjacent wall outlets.',
+      sale: 'Check Live Price on Amazon',
+      badge: '💰 Budget Find',
+      img: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80',
+      rawUrl: 'https://www.amazon.com/dp/B07WRKXQ8W'
+    },
+    {
+      id: 'st3',
+      name: 'YETI Rambler 20 oz Stainless Steel Travel Tumbler',
+      category: 'Everyday Gear',
+      pitch: 'Double-wall vacuum insulation keeps coffee piping hot or ice water cold through long workdays.',
+      sale: 'Check Live Price on Amazon',
+      badge: '🔥 Popular Deal',
+      img: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80',
+      rawUrl: 'https://www.amazon.com/dp/B073WJL99W'
+    },
+    {
+      id: 'st4',
+      name: 'NOCO Boost Plus GB40 1000A Lithium Car Jump Starter',
+      category: 'Auto & Garage',
+      pitch: 'Compact glovebox jump pack that starts dead car and truck batteries safely without another vehicle.',
+      sale: 'Check Live Price on Amazon',
+      badge: '⚡ Prime Favorite',
+      img: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=600&q=80',
+      rawUrl: 'https://www.amazon.com/dp/B015TKUPIC'
+    },
+    {
+      id: 'st5',
+      name: 'Lodge 10.25 Inch Pre-Seasoned Cast Iron Skillet',
+      category: 'Kitchen & Home',
+      pitch: 'Even heat retention for stovetop searing, baking, or campfire cooking that lasts for decades.',
+      sale: 'Check Live Price on Amazon',
+      badge: '⭐ Top Pick',
+      img: 'https://images.unsplash.com/photo-1584990347449-a2d4c2c044c9?auto=format&fit=crop&w=600&q=80',
+      rawUrl: 'https://www.amazon.com/dp/B00006JSUA'
+    },
+    {
+      id: 'st6',
+      name: 'Anker Soundcore 2 Portable Bluetooth Speaker',
+      category: 'Audio & Outdoor',
+      pitch: '24-hour battery life and IPX7 waterproof casing make it ideal for the garage, patio, or jobsite.',
+      sale: 'Check Live Price on Amazon',
+      badge: '🎁 Great Gift',
+      img: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=600&q=80',
+      rawUrl: 'https://www.amazon.com/dp/B01MTB55WH'
+    }
+  ];
+
+  let state = {
+    tag: localStorage.getItem('asp_tag') || 'pricebilt-20',
+    headline: localStorage.getItem('asp_headline') || "Today's Top Hand-Picked Amazon Deals",
+    subhead: localStorage.getItem('asp_subhead') || 'Tap any item below to check current Amazon pricing & Prime delivery.',
+    privacyUrl: localStorage.getItem('asp_privacyUrl') || 'privacy.html',
+    stripe: localStorage.getItem('asp_stripe') || 'https://pricebilt.info/affilistudio.html',
+    deals: JSON.parse(localStorage.getItem('asp_deals') || 'null') || REAL_STARTERS,
+    clicks: 350,
+    order: 45
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById('toastMsg');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2300);
+  }
+
+  function saveState() {
+    localStorage.setItem('asp_tag', state.tag);
+    localStorage.setItem('asp_headline', state.headline);
+    localStorage.setItem('asp_subhead', state.subhead);
+    localStorage.setItem('asp_privacyUrl', state.privacyUrl);
+    localStorage.setItem('asp_stripe', state.stripe);
+    localStorage.setItem('asp_deals', JSON.stringify(state.deals));
+  }
+
+  function buildCleanAmazonUrl(inputUrl, tag) {
+    let url = (inputUrl || '').trim();
+    const cleanTag = (tag || 'pricebilt-20').trim();
+    if (!url) return '';
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+
+    const asinMatch = url.match(/(?:\/dp\/|\/gp\/product\/|\/product\/|\/ASIN\/)([A-Z0-9]{10})/i);
+    if (asinMatch && asinMatch[1]) {
+      return `https://www.amazon.com/dp/${asinMatch[1].toUpperCase()}?tag=${encodeURIComponent(cleanTag)}`;
     }
 
-    function setS(k, v) {
-      mem[k] = v;
-      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
-    }
-
-    function cfg() {
-      var urlStripe = '';
-      try {
-        var sp = new URLSearchParams(window.location.search).get('stripe');
-        if (sp) urlStripe = sp;
-      } catch (e) {}
-      var base = getS(KS, {
-        tag: DEFAULT_AMAZON_TAG,
-        name: "Today's Top Hand-Picked Deals",
-        str: DEFAULT_STRIPE_LINK,
-        mail: 'Brian@pricebilt.info',
-        goal: '$500/mo Extra Income',
-        target: 20,
-        streak: 1
-      });
-      if (urlStripe) base.str = urlStripe;
-      if (!base.str) base.str = DEFAULT_STRIPE_LINK;
-      return base;
-    }
-
-    function prods() { return getS(KP, DEFAULTS); }
-    function saveProds(l) { setS(KP, l); render(); refreshHookDropdown(); }
-
-    function esc(s) {
-      return String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function toast(m) {
-      var el = document.getElementById('toast');
-      el.textContent = m;
-      el.classList.add('show');
-      clearTimeout(window._tt);
-      window._tt = setTimeout(function() { el.classList.remove('show'); }, 2200);
-    }
-
-    function clip(txt, btn, msg) {
-      var a = document.createElement('textarea');
-      a.value = txt;
-      a.style.position = 'fixed';
-      a.style.opacity = '0';
-      document.body.appendChild(a);
-      a.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(a);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).catch(function() {});
-      }
-      toast(msg);
-      if (btn) {
-        var o = btn.textContent;
-        btn.textContent = '✓ Copied';
-        btn.classList.add('btn-ok');
-        setTimeout(function() {
-          btn.textContent = o;
-          btn.classList.remove('btn-ok');
-        }, 1500);
-      }
-    }
-
-    function copyById(id, btn, msg) {
-      var el = document.getElementById(id);
-      if (el) clip(el.textContent, btn, msg);
-    }
-
-    /* Paycheck Calculator */
-    function setC(v, el) {
-      document.getElementById('cIn').value = v;
-      document.querySelectorAll('.c-opt').forEach(function(b) { b.classList.remove('on'); });
-      if (el) el.classList.add('on');
-      calc();
-    }
-    function setP(v, el) {
-      document.getElementById('pIn').value = v;
-      document.querySelectorAll('.p-opt').forEach(function(b) { b.classList.remove('on'); });
-      if (el) el.classList.add('on');
-      calc();
-    }
-    function setR(v, el) {
-      rate = v;
-      document.querySelectorAll('.r-opt').forEach(function(b) { b.classList.remove('on'); });
-      if (el) el.classList.add('on');
-      calc();
-    }
-    function calc() {
-      var c = Math.max(0, parseFloat(document.getElementById('cIn').value) || 0);
-      var p = Math.max(0, parseFloat(document.getElementById('pIn').value) || 0);
-      var daily = c * 0.04 * p * rate;
-      var monthly = Math.round(daily * 30);
-      document.getElementById('dEst').textContent = '~$' + Math.round(daily).toLocaleString() + '/day';
-      document.getElementById('mEst').textContent = '$' + monthly.toLocaleString() + '/mo';
-      document.getElementById('yEst').textContent = '~$' + (monthly * 12).toLocaleString() + '/yr';
-    }
-
-    /* Goal & Streak */
-    function updateGoalUI() {
-      var c = cfg();
-      var target = Math.max(1, parseInt(c.target, 10) || 20);
-      var streak = Math.max(1, parseInt(c.streak, 10) || 1);
-      var pct = Math.min(100, Math.round((streak / target) * 100));
-      document.getElementById('goalLabel').textContent = c.goal || '$500/mo Extra Income';
-      document.getElementById('streakCnt').textContent = streak;
-      document.getElementById('progFill').style.width = pct + '%';
-    }
-    function bumpStreak() {
-      var c = cfg();
-      c.streak = (parseInt(c.streak, 10) || 1) + 1;
-      setS(KS, c);
-      updateGoalUI();
-      toast('🔥 Streak updated! Keep sharing deals!');
-    }
-
-    /* Tabs & Navigation */
-    function setTab(id, b) {
-      document.querySelectorAll('.tab').forEach(function(x) { x.classList.remove('on'); });
-      document.querySelectorAll('.pane').forEach(function(x) { x.classList.remove('on'); });
-      if (b) b.classList.add('on');
-      document.getElementById(id).classList.add('on');
-    }
-    function goAdd() {
-      setTab('t1', document.getElementById('tabBtn1'));
-      var el = document.getElementById('prodUrl');
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.focus();
-    }
-    function togglePrev() {
-      var on = document.body.classList.toggle('prev');
-      document.getElementById('prevBtn').textContent = on ? 'Back to Editor' : 'Shopper View';
-    }
-
-    /* Settings & Stripe */
-    function saveCfg() {
-      var prev = cfg();
-      var tag = document.getElementById('tagIn').value.trim() || DEFAULT_AMAZON_TAG;
-      var name = document.getElementById('storeNameIn').value.trim() || "Today's Top Hand-Picked Deals";
-      var str = document.getElementById('strIn').value.trim() || DEFAULT_STRIPE_LINK;
-      var mail = document.getElementById('mailIn').value.trim() || 'Brian@pricebilt.info';
-      var goal = document.getElementById('goalIn').value.trim() || '$500/mo Extra Income';
-      var target = parseInt(document.getElementById('goalTargetIn').value, 10) || 20;
-
-      setS(KS, { tag: tag, name: name, str: str, mail: mail, goal: goal, target: target, streak: prev.streak || 1 });
-
-      document.getElementById('tagPill').textContent = 'Paycheck Code: ' + tag;
-      document.getElementById('shelfTitle').textContent = name;
-      updateGoalUI();
-
-      var buy = document.getElementById('proBuyBtn');
-      var nav = document.getElementById('navStripeBtn');
-      if (str) {
-        buy.href = str;
-        nav.href = str;
-        nav.target = '_blank';
-      } else {
-        buy.href = 'mailto:' + mail + '?subject=AffiliStudio%20Pro%20Order';
-        nav.href = '#pro-license';
-        nav.removeAttribute('target');
-      }
-      render();
-      cleanAmazonLink();
-    }
-
-    function extractAsin(url) {
-      var m = String(url || '').match(/(?:\/dp\/|\/gp\/product\/|\/ASIN\/)([A-Z0-9]{10})/i);
-      return m ? m[1].toUpperCase() : '';
-    }
-
-    function affUrl(p) {
-      var t = cfg().tag || DEFAULT_AMAZON_TAG;
-      if (p.asin) return 'https://www.amazon.com/dp/' + p.asin + '?tag=' + encodeURIComponent(t);
-      try {
-        var u = new URL(p.u);
-        u.searchParams.set('tag', t);
+    try {
+      const u = new URL(url);
+      if (u.hostname.includes('amazon.')) {
+        u.searchParams.set('tag', cleanTag);
         return u.toString();
-      } catch (e) {
-        return p.u;
       }
+      return url;
+    } catch (e) {
+      return url;
     }
+  }
 
-    /* Tool 2: Smart Link Cleaner */
-    function demoCleanLink() {
-      document.getElementById('rawLinkIn').value = 'https://www.amazon.com/EverFoams-Womens-Slippers-Memory-Indoor/dp/B08H123456/ref=sr_1_5?crid=ABC123XYZ&keywords=slippers&qid=1733900000&sprefix=slippers%2Caps%2C120&sr=8-5';
-      cleanAmazonLink();
+  function syncAllDisplays() {
+    document.getElementById('quickTagInput').value = state.tag;
+    document.getElementById('settingsTag').value = state.tag;
+    document.getElementById('activeTagDisplay').textContent = state.tag;
+    document.querySelectorAll('.tagMirror').forEach(el => el.textContent = state.tag);
+
+    document.getElementById('settingsHeadline').value = state.headline;
+    document.getElementById('settingsSubhead').value = state.subhead;
+    document.getElementById('settingsPrivacyUrl').value = state.privacyUrl;
+    document.getElementById('settingsStripe').value = state.stripe;
+
+    document.getElementById('displayHeadline').textContent = state.headline;
+    document.getElementById('displaySubhead').textContent = state.subhead;
+    document.getElementById('footerPrivacyLink').href = state.privacyUrl;
+    document.getElementById('itemCountBadge').textContent = state.deals.length;
+
+    renderDeals();
+    refreshWriterDropdown();
+    updateCalc();
+  }
+
+  function savePartnerId(inputId) {
+    const val = document.getElementById(inputId).value.trim();
+    if (!val) { showToast('Type your Amazon ID first!'); return; }
+    state.tag = val;
+    saveState();
+    syncAllDisplays();
+    showToast('Saved Amazon ID: ' + val);
+  }
+
+  function saveAllSettings() {
+    state.tag = document.getElementById('settingsTag').value.trim() || 'pricebilt-20';
+    state.headline = document.getElementById('settingsHeadline').value.trim() || "Today's Top Hand-Picked Amazon Deals";
+    state.subhead = document.getElementById('settingsSubhead').value.trim() || 'Tap any item below to check current Amazon pricing & Prime delivery.';
+    state.privacyUrl = document.getElementById('settingsPrivacyUrl').value.trim() || 'privacy.html';
+    state.stripe = document.getElementById('settingsStripe').value.trim() || 'https://pricebilt.info/affilistudio.html';
+    saveState();
+    syncAllDisplays();
+    showToast('Storefront Settings Saved!');
+  }
+
+  function toggleTutorial() {
+    const b = document.getElementById('tutorialBody');
+    b.style.display = (b.style.display === 'none') ? 'block' : 'none';
+  }
+
+  function jumpToTab(tabId) {
+    const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+    openTab(tabId, btn);
+    document.getElementById(tabId).scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function openTab(tabId, btnEl) {
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    if (btnEl) btnEl.classList.add('active');
+  }
+
+  async function pasteFromClipboard(fieldId) {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text) { showToast('Clipboard is empty — copy a link first'); return; }
+      document.getElementById(fieldId).value = text.trim();
+      showToast('Pasted!');
+    } catch (err) {
+      document.getElementById(fieldId).focus();
+      showToast('Tap inside the box and select Paste');
     }
-    function cleanAmazonLink() {
-      var raw = document.getElementById('rawLinkIn').value.trim();
-      var box = document.getElementById('cleanOutBox');
-      if (!raw) { box.style.display = 'none'; return; }
-      var t = cfg().tag || DEFAULT_AMAZON_TAG;
-      var asin = extractAsin(raw);
-      var clean = '';
-      var deep = '';
-      if (asin) {
-        clean = 'https://www.amazon.com/dp/' + asin + '?tag=' + encodeURIComponent(t);
-        deep = 'https://www.amazon.com/dp/' + asin + '?tag=' + encodeURIComponent(t) + '&linkCode=ll1&ref_=as_li_ss_tl';
-      } else {
-        try {
-          var u = new URL(raw);
-          clean = u.origin + u.pathname + '?tag=' + encodeURIComponent(t);
-          deep = clean;
-        } catch (e) {
-          clean = raw;
-          deep = raw;
-        }
-      }
-      document.getElementById('cleanUrlTxt').textContent = clean;
-      document.getElementById('deepUrlTxt').textContent = deep;
-      box.style.display = 'block';
+  }
+
+  function copyField(fieldId) {
+    const el = document.getElementById(fieldId);
+    if (!el || !el.value) { showToast('Nothing to copy yet'); return; }
+    el.select();
+    el.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(el.value).then(() => showToast('Copied to Clipboard!'));
+  }
+
+  function addDealCard() {
+    const rawUrl = document.getElementById('prodUrl').value.trim();
+    const name = document.getElementById('prodName').value.trim();
+    if (!rawUrl || !name) {
+      showToast('Please enter both the Amazon Link and Product Name');
+      return;
     }
+    const deal = {
+      id: 'd_' + Date.now(),
+      rawUrl: rawUrl,
+      name: name,
+      category: document.getElementById('prodCategory').value.trim() || 'Featured Deal',
+      pitch: document.getElementById('prodPitch').value.trim() || 'Hand-picked Amazon find with fast Prime delivery.',
+      sa
 
-    /* Tool 3: Viral Post & Video Hook Writer */
-    function refreshHookDropdown() {
-      var sel = document.getElementById('hookProdSel');
-      if (!sel) return;
-      var list = prods();
-      sel.innerHTML = '<option value="">-- Or type any item below --</option>' +
-        list.map(function(p) {
-          return '<option value="' + esc(p.id) + '">' + esc(p.t) + ' (' + esc(p.p) + ')</option>';
-        }).join('');
-    }
-    function pickHookProd() {
-      var id = document.getElementById('hookProdSel').value;
-      var p = prods().find(function(x) { return x.id === id; });
-      if (!p) return;
-      document.getElementById('hookName').value = p.t;
-      document.getElementById('hookPerk').value = p.d;
-      document.getElementById('hookLink').value = affUrl(p);
-      buildHooks();
-    }
-    function buildHooks() {
-      var name = document.getElementById('hookName').value.trim() || 'Cordless Portable Tire Inflator';
-      var perk = document.getElementById('hookPerk').value.trim() || 'Sets your tire PSI and shuts off automatically in 2 minutes';
-      var lnk = document.getElementById('hookLink').value.trim() || ('https://www.amazon.com/dp/B0B1234567?tag=' + encodeURIComponent(cfg().tag || DEFAULT_AMAZON_TAG));
-      var style = document.getElementById('hookStyle').value;
 
-      var openers = {
-        problem: [
-          'Why did nobody tell me about this sooner?! 🤯',
-          'Stop wasting time doing this the hard way 👇',
-          'One of those simple Amazon finds you end up using every week:'
-        ],
-        gift: [
-          'Hands down one of the best practical gifts on Amazon right now 🎁',
-          'If you need an easy gift idea people actually use, look at this:',
-          'Under-the-radar Amazon find that punches way above its price tag:'
-        ],
-        drop: [
-          '🚨 Heads up — just spotted a solid price drop on this!',
-          'Quick deal alert before the price jumps back up 👀',
-          'Grabbed this while it is marked down on Amazon:'
-        ],
-        honest: [
-          'Honest 10-second review after trying this out ⭐',
-          'Here is what I actually like about this Amazon find:',
-          'No hype — just a solid everyday item that does its job right:'
-        ]
-      };
-      var o = openers[style] || openers.problem;
 
-      var posts = [
-        {
-          label: '1. Facebook Feed Post (High Engagement)',
-          body: o[0] + '\n\n' + name + ' — ' + perk + '.\n\nCheck current price on Amazon here 👉 ' + lnk + '\n#ad'
-        },
-        {
-          label: '2. Short & Punchy Story / Text Post',
-          body: o[1] + '\n' + name + ' (' + perk + ')\n👉 ' + lnk + ' #ad'
-        },
-        {
-          label: '3. 15-Second TikTok / Reels / Shorts Spoken Hook',
-          body: 'HOOK (0-3 sec): "' + o[2] + '"\nBODY (3-12 sec): Show the ' + name + ' in action — ' + perk + '.\nCTA (12-15 sec): "I put the direct link right in my bio/comments so you do not have to hunt for it." (Include #ad in caption)'
-        }
-      ];
-
-      document.getElementById('hooksOut').innerHTML = posts.map(function(item, idx) {
-        return '<div class="out-row">' +
-          '<div class="out-head"><strong>' + item.label + '</strong>' +
-          '<button type="button" class="btn btn-pri" onclick="copyById(\'hkTxt' + idx + '\', this, \'⚡ Post copied!\')">Copy</button></div>' +
-          '<div id="hkTxt' + idx + '" class="out-pre">' + esc(item.body) + '</div>' +
-        '</div>';
-      }).join('');
-    }
-
-    /* Tool 4: Good / Better / Best Comparison */
-    function renderCmp() {
-      var tiers = [
-        { tag: 'Good • Budget Pick', n: document.getElementById('cmp1Name').value, p: document.getElementById('cmp1Perk').value, best: false },
-        { tag: 'Better • Most Popular ⭐', n: document.getElementById('cmp2Name').value, p: document.getElementById('cmp2Perk').value, best: true },
-        { tag: 'Best • Heavy-Duty Upgrade', n: document.getElementById('cmp3Name').value, p: document.getElementById('cmp3Perk').value, best: false }
-      ];
-      document.getElementById('cmpPreview').innerHTML = tiers.map(function(x) {
-        return '<div class="cmp-col' + (x.best ? ' best' : '') + '">' +
-          '<span class="cmp-tier">' + esc(x.tag) + '</span>' +
-          '<strong style="font-size: 0.95rem;">' + esc(x.n) + '</strong>' +
-          '<p style="font-size: 0.81rem; color: var(--sub);">✓ ' + esc(x.p) + '</p>' +
-        '</div>';
-      }).join('');
-    }
-    function copyComparison(btn) {
-      var txt = '⚖️ GOOD vs. BETTER vs. BEST — Which One Fits Your Budget?\n\n' +
-        '1️⃣ GOOD (Budget): ' + document.getElementById('cmp1Name').value + '\n   • ' + document.getElementById('cmp1Perk').value + '\n\n' +
-        '2️⃣ BETTER (Most Popular ⭐): ' + document.getElementById('cmp2Name').value + '\n   • ' + document.getElementById('cmp2Perk').value + '\n\n' +
-        '3️⃣ BEST (Heavy-Duty): ' + document.getElementById('cmp3Name').value + '\n   • ' + document.getElementById('cmp3Perk').value + '\n\n' +
-        'Comment 1, 2, or 3 and I will drop the direct Amazon link! #ad';
-      clip(txt, btn, '⚖️ Comparison post copied!');
-    }
-
-    /* Shopfront Helpers */
-    function savPct(p, o) {
-      var a = parseFloat(String(p).replace(/[^0-9.]/g, ''));
-      var b = parseFloat(String(o).replace(/[^0-9.]/g, ''));
-      return (a && b && b > a) ? 'Save ' + Math.round(((b - a) / b) * 100) + '%' : '';
-    }
-
-    function fillSample() {
-      setTab('t1', document.getElementById('tabBtn1'));
-      var s = SAMPLES[si++ % SAMPLES.length];
-      document.getElementById('prodUrl').value = s.u;
-      document.getElementById('prodTitle').value = s.t;
-      document.getElementById('prodDesc').value = s.d;
-      document.getElementById('prodPrice').value = s.p;
-      document.getElementById('prodOld').value = s.o;
-      document.getElementById('prodCat').value = s.c;
-      document.getElementById('prodBadge').value = s.b;
-      toast('✨ Sample filled! Tap "+ Put in My Shop"');
-    }
-
-    function addProd(e) {
-      e.preventDefault();
-      var u = document.getElementById('prodUrl').value.trim();
-      var t = document.getElementById('prodTitle').value.trim();
-      var asin = extractAsin(u);
-      var l = prods().slice();
-      l.unshift({
-        id: 'p' + Date.now(),
-        u: u,
-        t: t,
-        d: document.getElementById('prodDesc').value.trim() || 'Great everyday find on Amazon.',
-        img: document.getElementById('prodImg').value.trim(),
-        p: document.getElementById('prodPrice').value.trim() || 'Check Price',
-        o: document.getElementById('prodOld').value.trim(),
-        c: document.getElementById('prodCat').value.trim() || 'Top Finds',
-        b: document.getElementById('prodBadge').value.trim(),
-        e: '📦',
-        asin: asin
-      });
-      cat = 'All';
-      saveProds(l);
-      e.target.reset();
-      toast('🎉 Added to your shop!');
-    }
-
-    function delProd(id) {
-      saveProds(prods().filter(function(x) { return x.id !== id; }));
-      toast('Removed');
-    }
-
-    function resetDemo() {
-      cat = 'All';
-      saveProds(DEFAULTS.slice());
-      toast('Starters restored');
-    }
-
-    function setCat(c) { cat = c; render(); }
-
-    function copyLink(id, btn) {
-      var p = prods().find(function(x) { return x.id === id; });
-      if (p) clip(affUrl(p), btn, '✅ Tracked link copied!');
-    }
-
-    function copyPost(id, btn) {
-      var p = prods().find(function(x) { return x.id === id; });
-      if (!p) return;
-      var sv = savPct(p.p, p.o);
-      clip('🔥 ' + (p.b || 'Great Find') + ': ' + p.t + '\n\n' + p.d + '\n💰 Currently ' + p.p + (sv ? ' (' + sv + '!)' : '') + '\n\nSee it on Amazon here 👉 ' + affUrl(p) + '\n#ad', btn, '⚡ Facebook post copied!');
-    }
-
-    function exportShop(btn) {
-      var c = cfg();
-      var rows = prods().map(function(p) {
-        return '<div style="background:#fff;border:1px solid #e2e8f0;border-top:4px solid #2563eb;border-radius:14px;padding:15px">' +
-          '<div style="font-size:11px;font-weight:800;color:#2563eb;text-transform:uppercase">' + esc(p.c) + '</div>' +
-          '<h3 style="margin:6px 0;font-size:16px">' + esc(p.t) + '</h3>' +
-          '<p style="font-size:13px;color:#334155;margin-bottom:10px">' + esc(p.d) + '</p>' +
-          '<div style="font-size:20px;font-weight:900;margin-bottom:12px">' + esc(p.p) + '</div>' +
-          '<a href="' + affUrl(p) + '" target="_blank" rel="nofollow sponsored noopener" style="display:block;text-align:center;background:#f59e0b;color:#0f172a;padding:10px;border-radius:9px;font-weight:800;text-decoration:none">See Deal on Amazon ↗</a>' +
-        '</div>';
-      }).join('');
-
-      var page = '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(c.name) + '</title></head>' +
-        '<body style="margin:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,sans-serif">' +
-        '<header style="background:#fff;border-bottom:1px solid #e2e8f0;padding:20px 16px"><div style="max-width:1080px;margin:0 auto"><h2 style="margin:0">' + esc(c.name) + '</h2></div></header>' +
-        '<main style="max-width:1080px;margin:20px auto;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px">' + rows + '</main>' +
-        '<footer style="text-align:center;font-size:12px;color:#64748b;padding:20px">As an Amazon Associate I earn from qualifying purchases.</footer></body></html>';
-
-      try {
-        var blob = new Blob([page], { type: 'text/html' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'my-amazon-deal-shop.html';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      } catch (e) {}
-      clip(page, btn, '🚀 Shop page downloaded & copied!');
-    }
-
-    function render() {
-      var all = prods();
-      document.getElementById('cardCnt').textContent = all.length;
-      var cats = ['All'].concat(Array.from(new Set(all.map(function(x) { return x.c || 'Top Finds'; }))));
-      if (cats.indexOf(cat) === -1) cat = 'All';
-
-      document.getElementById('pills').innerHTML = cats.map(function(x) {
-        return '<button type="button" class="pill ' + (x === cat ? 'on' : '') + '" onclick="setCat(\'' + esc(x) + '\')">' + esc(x) + '</button>';
-      }).join('');
-
-      var q = document.getElementById('qIn').value.trim().toLowerCase();
-      var list = all.filter(function(x) {
-        return (cat === 'All' || x.c === cat) && (!q || x.t.toLowerCase().indexOf(q) !== -1 || x.d.toLowerCase().indexOf(q) !== -1);
-      });
-
-      document.getElementById('grid').innerHTML = list.map(function(p) {
-        var u = affUrl(p);
-        var sv = savPct(p.p, p.o);
-        return '<article class="card">' +
-          '<div class="stage">' +
-            (p.b ? '<span class="rib">' + esc(p.b) + '</span>' : '') +
-            (sv ? '<span class="sav">' + sv + '</span>' : '') +
-            (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.t) + '">' : '<div class="ico-box">' + (p.e || '📦') + '</div>') +
-          '</div>' +
-          '<div class="cbody">' +
-            '<div style="display:flex;justify-content:space-between">' +
-              '<span class="cat">' + esc(p.c) + '</span>' +
-              '<button type="button" class="adm" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-weight:700" onclick="delProd(\'' + p.id + '\')">✕</button>' +
-            '</div>' +
-            '<h3 class="ctitle">' + esc(p.t) + '</h3>' +
-            '<p class="cdesc">' + esc(p.d) + '</p>' +
-            '<div class="price"><strong>' + esc(p.p) + '</strong>' + (p.o ? '<s>' + esc(p.o) + '</s>' : '') + '<span class="prime">✓ Prime</span></div>' +
-            '<div class="cacts">' +
-              '<a href="' + u + '" target="_blank" rel="nofollow sponsored noopener" class="btn btn-amb">See Deal on Amazon ↗</a>' +
-              '<div class="row2 adm">' +
-                '<button type="button" class="btn btn-pri" onclick="copyLink(\'' + p.id + '\', this)">Copy Link</button>' +
-                '<button type="button" class="btn btn-out" onclick="copyPost(\'' + p.id + '\', this)">⚡ Copy Post</button>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-        '</article>';
-      }).join('');
-    }
-
-    (function init() {
-      var c = cfg();
-      document.getElementById('tagIn').value = c.tag;
-      document.getElementById('storeNameIn').value = c.name;
-      document.getElementById('strIn').value = c.str;
-      document.getElementById('mailIn').value = c.mail;
-      document.getElementById('goalIn').value = c.goal;
-      document.getElementById('goalTargetIn').value = c.target;
-      calc();
-      saveCfg();
-      refreshHookDropdown();
-      buildHooks();
-      renderCmp();
-    })();
-  </script>
-</body>
-</html>
+        
