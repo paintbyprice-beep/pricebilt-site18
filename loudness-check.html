@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Spec-Check — Offline Loudness Pass/Fail for Podcast &amp; Audiobook Files</title>
+<style>
+:root{--bg:#05080d;--card:#121822;--bdr:#263042;--txt:#f0f6fc;--mut:#8b949e;--gold:#d4af37;--grn:#238636;--em:#3fb950;--red:#da3633;--redbg:rgba(218,54,51,.12);--grnbg:rgba(63,185,80,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:18px;max-width:620px;margin:0 auto;line-height:1.45}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--bdr);padding-bottom:12px;margin-bottom:16px}
+.brand{font-weight:800;color:var(--gold);letter-spacing:.06em;font-size:1rem}.brand span{color:var(--txt)}
+.badge{font-family:monospace;font-size:.7rem;color:var(--em);border:1px solid rgba(63,185,80,.4);padding:3px 8px;border-radius:99px;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tab{background:var(--card);border:1px solid var(--bdr);color:var(--mut);padding:11px 6px;border-radius:8px;font-weight:700;cursor:pointer;font-size:.88rem;font-family:inherit}
+.tab.act{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.1)}
+.drop{border:2px dashed var(--bdr);border-radius:12px;background:var(--card);padding:26px 16px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--gold);background:rgba(212,175,55,.07)}
+.di{font-size:1.7rem;line-height:1;margin-bottom:8px}
+.dt{font-weight:800;font-size:1rem}
+.ds{font-size:.8rem;color:var(--mut);margin-top:4px}
+.pick{display:inline-block;margin-top:14px;background:var(--gold);color:#05080d;font-weight:800;padding:11px 20px;border-radius:8px;font-size:.9rem;cursor:pointer}
+#file{display:none}
+.status{font-size:.85rem;color:var(--mut);margin-top:12px;text-align:center}
+.verdict{margin-top:16px;border-radius:10px;padding:14px 16px;border:1px solid;font-weight:800;font-size:1rem;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.verdict.pass{border-color:rgba(63,185,80,.5);background:var(--grnbg);color:var(--em)}
+.verdict.fail{border-color:rgba(218,54,51,.5);background:var(--redbg);color:#ff7b72}
+.verdict .vs{font-size:.78rem;font-weight:600;color:var(--mut);text-align:right}
+.box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:14px;margin-top:12px}
+.finfo{font-family:monospace;font-size:.72rem;color:var(--mut);word-break:break-all}
+.chk{padding:11px 0;border-bottom:1px solid var(--bdr)}
+.chk:last-child{border-bottom:none;padding-bottom:0}
+.chk:first-child{padding-top:0}
+.chkh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nm{font-weight:700;font-size:.92rem}
+.pill{font-family:monospace;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.pill.p{color:var(--em);background:var(--grnbg);border:1px solid rgba(63,185,80,.45)}
+.pill.f{color:#ff7b72;background:var(--redbg);border:1px solid rgba(218,54,51,.45)}
+.nums{font-family:monospace;font-size:.95rem;margin-top:5px}
+.nums b{font-size:1.15rem}
+.nums .tg{color:var(--mut);font-size:.75rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.adv{font-size:.83rem;color:var(--mut);margin-top:5px}
+.adv.bad{color:#ffb3ae}
+.fixh{font-weight:800;color:var(--gold);font-size:.95rem;margin-bottom:8px}
+.fixb{font-size:.88rem;margin-bottom:12px}
+.btn{width:100%;background:var(--gold);color:#05080d;border:none;padding:13px;border-radius:8px;font-weight:800;font-size:.95rem;cursor:pointer;font-family:inherit;margin-top:6px}
+.btn-g{background:var(--grn);color:#fff}
+.btn-o{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.warn{border:1px solid rgba(218,54,51,.5);background:var(--redbg);color:#ffb3ae;border-radius:8px;padding:11px;font-size:.85rem;margin-bottom:10px}
+.note{border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.07);color:#e8d48b;border-radius:8px;padding:11px;font-size:.85rem;margin-bottom:10px}
+.ok{color:var(--em)}
+.foot{text-align:center;font-size:.72rem;color:var(--mut);margin-top:20px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">PRICE BUILT, <span>INC. // SPEC-CHECK</span></div><div class="badge">100% OFFLINE</div></div>
+
+<div class="tabs">
+  <button class="tab act" id="tab-podcast" onclick="setPreset('podcast')">Podcast</button>
+  <button class="tab" id="tab-acx" onclick="setPreset('acx')">Audiobook / ACX</button>
+</div>
+
+<div class="drop" id="drop">
+  <div class="di">&#127925;</div>
+  <div class="dt">Drop your audio file here</div>
+  <div class="ds">WAV or MP3 &bull; nothing is uploaded, nothing leaves this device</div>
+  <label class="pick" for="file">Choose a file</label>
+  <input id="file" type="file" accept=".wav,.mp3,.m4a,.aac,.flac,.ogg,audio/*">
+</div>
+
+<div class="status" id="status" style="display:none"></div>
+
+<div id="result" style="display:none">
+  <div class="verdict" id="verdict"></div>
+  <div class="box" id="rows"></div>
+  <div class="box" id="fix"></div>
+  <div class="finfo" id="finfo" style="margin-top:10px"></div>
+</div>
+
+<div class="foot">
+  Measures against published Podcast and ACX targets only &mdash; it is not a broadcast certification.<br>
+  Loudness: ITU-R BS.1770-4 / EBU R128, K-weighted, 400&nbsp;ms blocks, gated. True peak: 4&times; oversampled. Noise floor: quietest 5% of 400&nbsp;ms windows.
+</div>
+
+<script>
+/* ============================================================
+   Spec-Check — offline loudness pass/fail. No network, no upload.
+   ============================================================ */
+
+var PRESETS = {
+  podcast: {
+    key: 'podcast', label: 'Podcast',
+    lufsTarget: -16, lufsTol: 1,          // -17 .. -15 LUFS
+    tpCeiling: -1,                         // dBTP
+    gainTarget: -16
+  },
+  acx: {
+    key: 'acx', label: 'Audiobook / ACX',
+    rmsMin: -23, rmsMax: -18,              // dBFS
+    rmsTarget: -20.5,
+    tpCeiling: -3,
+    nfCeiling: -60,
+    gainTarget: -20.5
+  }
+};
+
+/* ---------- WAV decoding (exact, native sample rate) ---------- */
+function decodeWav(ab) {
+  try {
+    if (!ab || ab.byteLength < 44) return null;
+    var dv = new DataView(ab);
+    var tag4 = function (o) {
+      return String.fromCharCode(dv.getUint8(o), dv.getUint8(o + 1), dv.getUint8(o + 2), dv.getUint8(o + 3));
+    };
+    if (tag4(0) !== 'RIFF' || tag4(8) !== 'WAVE') return null;
+    var off = 12, fmt = null, dataOff = -1, dataLen = 0;
+    while (off + 8 <= dv.byteLength) {
+      var id = tag4(off);
+      var size = dv.getUint32(off + 4, true);
+      var body = off + 8;
+      if (id === 'fmt ' && body + 16 <= dv.byteLength) {
+        var ftag = dv.getUint16(body, true);
+        var ch = dv.getUint16(body + 2, true);
+        var sr = dv.getUint32(body + 4, true);
+        var bits = dv.getUint16(body + 14, true);
+        if (ftag === 0xFFFE && size >= 26 && body + 26 <= dv.byteLength) ftag = dv.getUint16(body + 24, true);
+        fmt = { tag: ftag, ch: ch, sr: sr, bits: bits };
+      } else if (id === 'data') {
+        dataOff = body;
+        dataLen = Math.min(size, dv.byteLength - body);
+        if (!fmt) { /* keep scanning for fmt, data may come first */ }
+        else break;
+      }
+      if (size < 0 || size > dv.byteLength) break;
+      off = body + size + (size & 1);
+    }
+    if (!fmt || dataOff < 0 || !fmt.ch || !fmt.sr) return null;
+    var bytes = fmt.bits / 8;
+    if (!(bytes === 1 || bytes === 2 || bytes === 3 || bytes === 4 || bytes === 8)) return null;
+    var nCh = fmt.ch, N = Math.floor(dataLen / (bytes * nCh));
+    if (N <= 0) return null;
+    var chans = [], c, i, p, v;
+    for (c = 0; c < nCh; c++) chans.push(new Float32Array(N));
+    var tag = fmt.tag;
+    for (i = 0; i < N; i++) {
+      for (c = 0; c < nCh; c++) {
+        p = dataOff + (i * nCh + c) * bytes;
+        if (tag === 3) {
+          v = bytes === 4 ? dv.getFloat32(p, true) : dv.getFloat64(p, true);
+        } else if (tag === 1 || tag === 0) {
+          if (bytes === 1) v = (dv.getUint8(p) - 128) / 128;
+          else if (bytes === 2) v = dv.getInt16(p, true) / 32768;
+          else if (bytes === 3) {
+            v = dv.getUint8(p) | (dv.getUint8(p + 1) << 8) | (dv.getUint8(p + 2) << 16);
+            if (v & 0x800000) v -= 0x1000000;
+            v = v / 8388608;
+          } else v = dv.getInt32(p, true) / 2147483648;
+        } else return null;
+        chans[c][i] = v;
+      }
+    }
+    return { channels: chans, sampleRate: fmt.sr, bits: fmt.bits, source: 'wav' };
+  } catch (e) { return null; }
+}
+
+/* ---------- MP3 / anything else: the browser's own decoder ---------- */
+function decodeWithBrowser(ab) {
+  var AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
+  if (!AC) return Promise.reject(new Error('This browser has no audio decoder.'));
+  var ctx;
+  try { ctx = new AC(); } catch (e) { return Promise.reject(e); }
+  return new Promise(function (res, rej) {
+    var settled = false;
+    var done = function (b) { if (settled) return; settled = true; res(b); };
+    var fail = function (e) { if (settled) return; settled = true; rej(e); };
+    var r;
+    try { r = ctx.decodeAudioData(ab, done, fail); } catch (e) { fail(e); return; }
+    if (r && typeof r.then === 'function') r.then(done, fail);
+  }).then(function (buf) {
+    var chans = [];
+    for (var c = 0; c < buf.numberOfChannels; c++) chans.push(new Float32Array(buf.getChannelData(c)));
+    var sr = buf.sampleRate;
+    try { ctx.close(); } catch (e) {}
+    return { channels: chans, sampleRate: sr, bits: 32, source: 'browser' };
+  });
+}
+
+/* ---------- K-weighting (BS.1770-4), coefficients for any sample rate ---------- */
+function kWeightCoefs(fs) {
+  var G = 3.999843853973347, Q1 = 0.7071752369554196, f01 = 1681.974450955533;
+  var K1 = Math.tan(Math.PI * f01 / fs), Vh = Math.pow(10, G / 20), Vb = Math.pow(Vh, 0.4996667741545416);
+  var a01 = 1 + K1 / Q1 + K1 * K1;
+  var shelf = {
+    b0: (Vh + Vb * K1 / Q1 + K1 * K1) / a01,
+    b1: 2 * (K1 * K1 - Vh) / a01,
+    b2: (Vh - Vb * K1 / Q1 + K1 * K1) / a01,
+    a1: 2 * (K1 * K1 - 1) / a01,
+    a2: (1 - K1 / Q1 + K1 * K1) / a01
+  };
+  var Q2 = 0.5003270373238773, f02 = 38.13547087602444;
+  var K2 = Math.tan(Math.PI * f02 / fs), d2 = 1 + K2 / Q2 + K2 * K2;
+  var hp = {
+    b0: 1, b1: -2, b2: 1,
+    a1: 2 * (K2 * K2 - 1) / d2,
+    a2: (1 - K2 / Q2 + K2 * K2) / d2
+  };
+  return [shelf, hp];
+}
+
+function db(x) { return x > 0 ? 20 * Math.log10(x) : -Infinity; }
+function loudnessOf(z) { return z > 0 ? -0.691 + 10 * Math.log10(z) : -Infinity; }
+
+/* ---------- one pass: integrated loudness, RMS, noise floor, sample peak ---------- */
+function analyse(channels, fs) {
+  var nCh = channels.length, N = channels[0].length;
+  var cf = kWeightCoefs(fs);
+  var s1 = cf[0], s2 = cf[1];
+  var hop = Math.max(1, Math.round(fs * 0.1));
+  var blockLen = hop * 4;                       // 400 ms window, 100 ms hop
+  var nBlocks = N >= blockLen ? Math.floor((N - blockLen) / hop) + 1 : 0;
+  var zW = new Float64Array(nBlocks), zU = new Float64Array(nBlocks);
+  var ringW = new Float64Array(blockLen), ringU = new Float64Array(blockLen);
+  var sumSqAll = 0, samplePeak = 0;
+  var c, i, bi, posW, sumW, posU, sumU, x1, x2, y1, y2, u1, u2, v1, v2, xin, y, u, ax;
+
+  for (c = 0; c < nCh; c++) {
+    var x = channels[c];
+    x1 = x2 = y1 = y2 = u1 = u2 = v1 = v2 = 0;
+    posW = 0; sumW = 0; ringW.fill(0); posU = 0; sumU = 0; ringU.fill(0); bi = 0;
+    for (i = 0; i < N; i++) {
+      xin = x[i];
+      ax = xin < 0 ? -xin : xin; if (ax > samplePeak) samplePeak = ax;
+      sumSqAll += xin * xin;
+      y = s1.b0 * xin + s1.b1 * x1 + s1.b2 * x2 - s1.a1 * y1 - s1.a2 * y2;
+      x2 = x1; x1 = xin; y2 = y1; y1 = y;
+      u = s2.b0 * y + s2.b1 * u1 + s2.b2 * u2 - s2.a1 * v1 - s2.a2 * v2;
+      u2 = u1; u1 = y; v2 = v1; v1 = u;
+      sumW += u * u - ringW[posW]; ringW[posW] = u * u; posW++; if (posW >= blockLen) posW = 0;
+      sumU += xin * xin - ringU[posU]; ringU[posU] = xin * xin; posU++; if (posU >= blockLen) posU = 0;
+      if ((i + 1) % hop === 0 && (i + 1) >= blockLen && bi < nBlocks) { zW[bi] += sumW; zU[bi] += sumU; bi++; }
+    }
+  }
+
+  /* integrated loudness with absolute + relative gating */
+  var integrated = null;
+  if (nBlocks > 0) {
+    var z = new Float64Array(nBlocks), b, sumAbs = 0, cntAbs = 0, sum = 0, cnt = 0, l, rel;
+    for (b = 0; b < nBlocks; b++) z[b] = zW[b] / blockLen;
+    for (b = 0; b < nBlocks; b++) { l = loudnessOf(z[b]); if (l > -70) { sumAbs += z[b]; cntAbs++; } }
+    if (cntAbs > 0) {
+      rel = loudnessOf(sumAbs / cntAbs) - 10;
+      for (b = 0; b < nBlocks; b++) { l = loudnessOf(z[b]); if (l > -70 && l > rel) { sum += z[b]; cnt++; } }
+      if (cnt > 0) integrated = loudnessOf(sum / cnt);
+    }
+  }
+
+  /* whole-file average RMS, unweighted */
+  var rms = null;
+  if (N > 0 && sumSqAll > 0) rms = 10 * Math.log10(sumSqAll / (N * nCh));
+  else if (N > 0) rms = -Infinity;
+
+  /* noise floor: quietest 5% of 400 ms windows */
+  var noiseFloor = null;
+  if (nBlocks > 0) {
+    var arr = [], b2;
+    for (b2 = 0; b2 < nBlocks; b2++) {
+      var ms = zU[b2] / (blockLen * nCh);
+      arr.push(ms > 0 ? 10 * Math.log10(ms) : -Infinity);
+    }
+    arr.sort(function (p, q) { return p - q; });
+    noiseFloor = arr[Math.floor(0.05 * (arr.length - 1))];
+  }
+
+  return {
+    nCh: nCh, N: N, sampleRate: fs, duration: N / fs,
+    integrated: integrated, rms: rms, noiseFloor: noiseFloor,
+    samplePeakDb: db(samplePeak), samplePeak: samplePeak
+  };
+}
+
+/* ---------- true peak: 4x oversampled, windowed-sinc interpolation ---------- */
+function truePeakOf(channels) {
+  var nCh = channels.length, N = channels[0].length, L = 4, half = 12;
+  var c, i, P = 0, ax;
+  for (c = 0; c < nCh; c++) {
+    var x0 = channels[c];
+    for (i = 0; i < N; i++) { ax = x0[i] < 0 ? -x0[i] : x0[i]; if (ax > P) P = ax; }
+  }
+  if (!(P > 0)) return { samplePeakDb: -Infinity, truePeakDb: -Infinity, truePeak: 0 };
+
+  var kernels = [], k, j, d, m, t, s, w, sum, taps;
+  for (k = -3; k <= 3; k++) {
+    if (k === 0) continue;
+    d = k / L;
+    taps = new Float64Array(2 * half);
+    sum = 0;
+    for (j = 0; j < 2 * half; j++) {
+      m = j - half + 1;
+      t = m - d;
+      s = (t === 0) ? 1 : Math.sin(Math.PI * t) / (Math.PI * t);
+      w = 0.5 * (1 + Math.cos(Math.PI * t / half));
+      taps[j] = Math.abs(t) < half ? s * w : 0;
+      sum += taps[j];
+    }
+    for (j = 0; j < taps.length; j++) taps[j] /= sum;
+    kernels.push(taps);
+  }
+
+  var thr = P * 0.5, tp = P, acc, idx, a2;
+  for (c = 0; c < nCh; c++) {
+    var x = channels[c];
+    for (i = 0; i < N; i++) {
+      ax = x[i] < 0 ? -x[i] : x[i];
+      if (ax < thr) continue;
+      for (k = 0; k < kernels.length; k++) {
+        taps = kernels[k];
+        acc = 0;
+        for (j = 0; j < taps.length; j++) {
+          idx = i + j - half + 1;
+          if (idx < 0) idx = 0; else if (idx >= N) idx = N - 1;
+          acc += x[idx] * taps[j];
+        }
+        a2 = acc < 0 ? -acc : acc;
+        if (a2 > tp) tp = a2;
+      }
+    }
+  }
+  return { samplePeakDb: db(P), truePeakDb: db(tp), truePeak: tp };
+}
+
+function measureAll(channels, sampleRate) {
+  var a = analyse(channels, sampleRate);
+  var tp = truePeakOf(channels);
+  a.truePeakDb = tp.truePeakDb;
+  a.truePeak = tp.truePeak;
+  return a;
+}
+
+/* ---------- WAV writer ---------- */
+function encodeWav16(channels, sampleRate, gainDb) {
+  var nCh = channels.length, N = channels[0].length;
+  var dataBytes = N * nCh * 2;
+  var buf = new ArrayBuffer(44 + dataBytes), dv = new DataView(buf);
+  var str = function (o, s) { for (var k = 0; k < s.length; k++) dv.setUint8(o + k, s.charCodeAt(k)); };
+  str(0, 'RIFF'); dv.setUint32(4, 36 + dataBytes, true); str(8, 'WAVE');
+  str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, nCh, true);
+  dv.setUint32(24, sampleRate, true); dv.setUint32(28, sampleRate * nCh * 2, true);
+  dv.setUint16(32, nCh * 2, true); dv.setUint16(34, 16, true);
+  str(36, 'data'); dv.setUint32(40, dataBytes, true);
+  var g = Math.pow(10, gainDb / 20), p = 44, i, c, v, clipped = 0;
+  for (i = 0; i < N; i++) {
+    for (c = 0; c < nCh; c++) {
+      v = channels[c][i] * g;
+      if (v > 1) { v = 1; clipped++; } else if (v < -1) { v = -1; clipped++; }
+      v = Math.round(v * 32767);
+      if (v > 32767) v = 32767; else if (v < -32768) v = -32768;
+      dv.setInt16(p, v, true); p += 2;
+    }
+  }
+  return { buffer: buf, clipped: clipped };
+}
+
+/* ============================================================
+   UI
+   ============================================================ */
+var state = { preset: 'podcast', res: null, fileName: '', source: '' };
+
+function fmt(x, unit) {
+  if (x === null || x === undefined) return 'could not measure';
+  if (x === -Infinity) return '&lt; -120';
+  return x.toFixed(1);
+}
+
+function setPreset(p) {
+  state.preset = p;
+  var a = document.getElementById('tab-podcast'), b = document.getElementById('tab-acx');
+  if (a && b) {
+    a.className = p === 'podcast' ? 'tab act' : 'tab';
+    b.className = p === 'acx' ? 'tab act' : 'tab';
+  }
+  if (state.res) render();
+}
+
+function setStatus(t) {
+  var el = document.getElementById('status');
+  if (!el) return;
+  if (!t) { el.style.display = 'none'; el.textContent = ''; return; }
+  el.style.display = 'block';
+  el.textContent = t;
+}
+
+/* ---- per-number checks ---- */
+function buildChecks(p, r) {
+  var out = [];
+  if (p === 'podcast') {
+    var lo = -17, hi = -15, l = r.integrated;
+    var advL;
+    if (l === null) advL = 'Could not measure — the file is shorter than one 400 ms block.';
+    else if (l > hi) advL = (l - (-16)).toFixed(1) + ' dB above the -16 LUFS target — pull the whole file down by ' + (l - (-16)).toFixed(1) + ' dB.';
+    else if (l < lo) advL = ((-16) - l).toFixed(1) + ' dB below the -16 LUFS target — bring the whole file up by ' + ((-16) - l).toFixed(1) + ' dB.';
+    else advL = 'Inside the -17 to -15 LUFS window. Nothing to change.';
+    out.push({
+      name: 'Integrated loudness', val: fmt(l) + ' LUFS', target: 'target -16 LUFS (±1)',
+      pass: l !== null && l >= lo && l <= hi, advice: advL
+    });
+  } else {
+    var mn = -23, mx = -18, rr = r.rms;
+    var advR;
+    if (rr === null) advR = 'Could not measure.';
+    else if (rr === -Infinity) advR = 'The file is silent — nothing to measure.';
+    else if (rr > mx) advR = (rr - (-20.5)).toFixed(1) + ' dB too loud — ACX wants the average between -23 and -18 dBFS. The fix brings it down to -20.5 dBFS, the middle of that range.';
+    else if (rr < mn) advR = ((-20.5) - rr).toFixed(1) + ' dB too quiet — ACX wants the average between -23 and -18 dBFS. The fix brings it up to -20.5 dBFS, the middle of that range.';
+    else advR = 'Inside the -23 to -18 dBFS window. Nothing to change.';
+    out.push({
+      name: 'Average RMS', val: fmt(rr) + ' dBFS', target: 'target -23 to -18 dBFS',
+      pass: rr !== null && rr >= mn && rr <= mx, advice: advR
+    });
+  }
+
+  var tp = r.truePeakDb, ceil = PRESETS[p].tpCeiling;
+  var advT;
+  if (tp === null) advT = 'Could not measure.';
+  else if (tp > ceil) advT = 'Peaks reach ' + fmt(tp) + ' dBTP, ' + (tp - ceil).toFixed(1) + ' dB over the ' + ceil + ' dBTP ceiling — they will distort on playback. Lower the level or limit the peaks.';
+  else advT = 'Peaks sit under the ' + ceil + ' dBTP ceiling.';
+  out.push({
+    name: 'True peak', val: fmt(tp) + ' dBTP', target: 'ceiling ' + ceil + ' dBTP',
+    pass: tp !== null && tp <= ceil, advice: advT
+  });
+
+  if (p === 'acx') {
+    var nf = r.noiseFloor, nceil = PRESETS.acx.nfCeiling;
+    var advN;
+    if (nf === null) advN = 'Could not measure — the file is shorter than one 400 ms window.';
+    else if (nf > nceil) advN = 'Noise floor is ' + fmt(nf) + ' dBFS, ' + (nf - nceil).toFixed(1) + ' dB too high (ceiling -60 dBFS) — hiss or room hum is audible in the gaps. Re-record in a quieter room or apply noise reduction; gain alone will not fix it.';
+    else if (nf === -Infinity) advN = 'The quiet passages are digital silence. Nothing audible there.';
+    else advN = 'Quiet passages sit under the -60 dBFS ceiling.';
+    out.push({
+      name: 'Noise floor', val: fmt(nf) + ' dBFS', target: 'ceiling -60 dBFS',
+      pass: nf !== null && nf <= nceil, advice: advN
+    });
+  }
+  return out;
+}
+
+function render() {
+  var r = state.res, p = state.preset, P = PRESETS[p];
+  var checks = buildChecks(p, r);
+  var fails = checks.filter(function (c) { return !c.pass; }).length;
+
+  var v = document.getElementById('verdict');
+  v.className = 'verdict ' + (fails ? 'fail' : 'pass');
+  v.innerHTML = '<div>' + (fails ? '&#10007; FAIL' : '&#10003; PASS') + '</div>' +
+    '<div class="vs">' + (fails ? fails + ' of ' + checks.length + ' numbers out of spec' : 'meets the ' + P.label + ' targets') + '</div>';
+
+  var html = '';
+  checks.forEach(function (c) {
+    html += '<div class="chk"><div class="chkh"><span class="nm">' + c.name + '</span>' +
+      '<span class="pill ' + (c.pass ? 'p">PASS' : 'f">FAIL') + '</span></div>' +
+      '<div class="nums"><b>' + c.val + '</b> <span class="tg">' + c.target + '</span></div>' +
+      '<div class="adv' + (c.pass ? '' : ' bad') + '">' + c.advice + '</div></div>';
+  });
+  document.getElementById('rows').innerHTML = html;
+
+  document.getElementById('finfo').innerHTML =
+    state.fileName + ' &bull; ' + r.duration.toFixed(1) + ' s &bull; ' + (r.sampleRate / 1000).toFixed(1) + ' kHz &bull; ' +
+    (r.nCh === 1 ? 'mono' : r.nCh + ' ch') + ' &bull; sample peak ' + fmt(r.samplePeakDb) + ' dBFS &bull; ' +
+    (r.source === 'wav' ? 'decoded as WAV' : 'decoded by this browser');
+
+  renderFix(p, r, checks);
+  document.getElementById('result').style.display = 'block';
+}
+
+function renderFix(p, r, checks) {
+  var P = PRESETS[p], el = document.getElementById('fix');
+  var measured = p === 'podcast' ? r.integrated : r.rms;
+  var label = p === 'podcast' ? 'loudness' : 'average level';
+  var unit = p === 'podcast' ? 'LUFS' : 'dBFS';
+
+  if (measured === null || measured === -Infinity) {
+    el.innerHTML = '<div class="fixh">One-click fix</div><div class="fixb">No fix possible: the ' + label +
+      ' could not be measured, so there is no gain to apply. Nothing is guessed.</div>';
+    return;
+  }
+
+  var gain = P.gainTarget - measured;
+  var newTp = r.truePeakDb + gain;
+  var ceil = P.tpCeiling;
+  var html = '<div class="fixh">One-click fix</div>';
+  var allPass = checks.every(function (c) { return c.pass; });
+
+  if (Math.abs(gain) < 0.05) {
+    html += '<div class="fixb ok">This file already hits the ' + P.gainTarget + ' ' + unit + ' target. Nothing to change — no corrected file needed.</div>';
+    el.innerHTML = html;
+    return;
+  }
+
+  var dir = gain < 0 ? 'down' : 'up';
+  html += '<div class="fixb">Apply <b>' + gain.toFixed(1) + ' dB</b> of gain (' + dir + ') to land on ' +
+    P.gainTarget + ' ' + unit + '.<br>That would put true peaks at <b>' + newTp.toFixed(1) + ' dBTP</b> (ceiling ' + ceil + ').</div>';
+
+  if (newTp > ceil) {
+    var safe = ceil - r.truePeakDb;
+    html += '<div class="warn"><b>Export blocked.</b> That gain would push the peaks to ' + newTp.toFixed(1) +
+      ' dBTP — over the ' + ceil + ' dBTP ceiling — so the export would clip. Spec-Check will not hand you a clipped file.' +
+      (safe > 0.1
+        ? '<br><br>The largest gain that stays under the ceiling is <b>' + safe.toFixed(1) + ' dB</b>, which leaves ' + label +
+          ' at <b>' + (measured + safe).toFixed(1) + ' ' + unit + '</b> — still short of the target. To reach it without clipping, compress or limit the loud parts first.'
+        : '<br><br>The peaks are already over the ceiling, so no amount of gain can fix this. You need a limiter on the peaks.') +
+      '</div>';
+    if (safe > 0.1) {
+      html += '<button class="btn btn-o" onclick="doExport(' + safe.toFixed(3) + ')">&#11015; Export at the safe gain (' + safe.toFixed(1) + ' dB, no clipping)</button>';
+    }
+  } else {
+    if (p === 'acx' && gain > 0 && r.noiseFloor !== null && r.noiseFloor !== -Infinity && r.noiseFloor + gain > P.nfCeiling) {
+      html += '<div class="note">Heads up: this gain also lifts the noise floor to ' + (r.noiseFloor + gain).toFixed(1) +
+        ' dBFS, which is over the -60 dBFS ceiling. The export is still clean, but the quiet passages will hiss more.</div>';
+    }
+    html += '<button class="btn btn-g" onclick="doExport(' + gain.toFixed(3) + ')">&#11015; Apply ' + gain.toFixed(1) + ' dB &amp; download corrected WAV</button>';
+  }
+  if (allPass) html += '<div class="fixb" style="margin-top:10px;color:var(--mut);font-size:.8rem">This file already passes. The gain above only nudges it to the exact target.</div>';
+  el.innerHTML = html;
+}
+
+function doExport(gainDb) {
+  var r = state.res, ch = state.channels;
+  if (!r || !ch) return;
+  var out = encodeWav16(ch, r.sampleRate, gainDb);
+  var base = (state.fileName || 'audio').replace(/\.[^.]+$/, '');
+  var blob = new Blob([out.buffer], { type: 'audio/wav' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = base + '-fixed.wav';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  var unit = state.preset === 'podcast' ? 'LUFS' : 'dBFS';
+  var measured = state.preset === 'podcast' ? r.integrated : r.rms;
+  var note = 'Saved ' + base + '-fixed.wav (' + gainDb.toFixed(1) + ' dB applied, predicted ' +
+    (measured + gainDb).toFixed(1) + ' ' + unit + ', peaks ' + (r.truePeakDb + gainDb).toFixed(1) + ' dBTP).';
+  if (out.clipped > 0) note += ' ' + out.clipped + ' samples hit full scale.';
+  setStatus(note);
+}
+
+/* ---- file intake ---- */
+function handleFile(file) {
+  if (!file) return;
+  state.fileName = file.name;
+  setStatus('Reading ' + file.name + ' …');
+  document.getElementById('result').style.display = 'none';
+  file.arrayBuffer().then(function (ab) {
+    var dec = decodeWav(ab);
+    if (dec) return dec;
+    setStatus('Decoding ' + file.name + ' in this browser …');
+    return decodeWithBrowser(ab);
+  }).then(function (dec) {
+    setStatus('Measuring ' + dec.channels[0].length.toLocaleString() + ' samples …');
+    setTimeout(function () {
+      try {
+        state.res = measureAll(dec.channels, dec.sampleRate);
+        state.res.source = dec.source;
+        state.channels = dec.channels;
+        setStatus('');
+        render();
+      } catch (e) {
+        setStatus('Could not measure this file: ' + (e && e.message ? e.message : 'unknown error'));
+      }
+    }, 40);
+  }).catch(function (e) {
+    setStatus('Could not measure this file. It may be a format this browser cannot decode (' +
+      (e && e.message ? e.message : 'decode failed') + ').');
+  });
+}
+
+if (typeof document !== 'undefined' && document.getElementById) {
+  (function () {
+    var drop = document.getElementById('drop'), input = document.getElementById('file');
+    input.addEventListener('change', function () { if (input.files && input.files[0]) handleFile(input.files[0]); input.value = ''; });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); drop.classList.add('over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); drop.classList.remove('over'); });
+    });
+    drop.addEventListener('drop', function (e) {
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleFile(f);
+    });
+    document.addEventListener('dragover', function (e) { e.preventDefault(); });
+    document.addEventListener('drop', function (e) { e.preventDefault(); });
+  })();
+}
+
+if (typeof window !== 'undefined') {
+  window.SPEC = { decodeWav: decodeWav, analyse: analyse, truePeakOf: truePeakOf, measureAll: measureAll, encodeWav16: encodeWav16, kWeightCoefs: kWeightCoefs };
+}
+</script>
+</body>
+</html>
