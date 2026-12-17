@@ -55,6 +55,11 @@ nav{max-width:1080px;margin:auto;padding:12px 16px;display:flex;flex-wrap:wrap;j
 .hero h1 span{color:#f5c542}
 .hero p{max-width:680px;margin:0 auto 22px;color:#a8b8ce;font-size:.98rem}
 .hero-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:18px}
+.free-tool{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:10px;max-width:680px;margin:0 auto 18px;padding:11px 18px;background:#0d2018;border:1px dashed #3ea36f;border-radius:10px;text-decoration:none;transition:background .12s,border-color .12s}
+.free-tool:hover{background:#12291f;border-color:#58d68d}
+.free-tag{background:#58d68d;color:#06200f;font-size:.68rem;font-weight:900;letter-spacing:.6px;text-transform:uppercase;padding:3px 9px;border-radius:99px;flex:none}
+.free-tool .free-text{color:#e6eef8;font-size:.92rem;font-weight:700}
+.free-tool .free-go{color:#58d68d;font-size:.82rem;font-weight:800;white-space:nowrap}
 .device-strip{font-size:.78rem;color:#7f92ad;display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
 .device-strip span{background:#0e1624;border:1px solid #1d293d;padding:4px 10px;border-radius:6px}
 
@@ -144,6 +149,11 @@ footer a{color:#f5c542}
  <a class="btn" href="https://buy.stripe.com/bJe3cx8NN2vydzk3B00kE0a" target="_blank" rel="noopener">Unlock All 15 Tools &mdash; $59 Once</a>
  <a class="btn btn-out" href="#tools" onclick="filterTools('demo',document.querySelector('[data-f=demo]'))">Try 5 Free Live Demos</a>
  </div>
+ <a class="free-tool" href="loudness-check.html">
+ <span class="free-tag">Free tool</span>
+ <span class="free-text">Free: check your audio passes ACX or podcast loudness</span>
+ <span class="free-go">Open Spec-Check &rarr;</span>
+ </a>
  <div class="device-strip">
  <span>&#10003; Android &amp; iPhone</span>
  <span>&#10003; Windows, Mac &amp; Linux</span>
