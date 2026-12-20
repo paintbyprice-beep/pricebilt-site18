@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Easy Scam Checker — Free Private Text &amp; Email Check | Pricebilt</title>
+  <style>
+    :root {
+      --bg: #eef3f8;
+      --surface: #ffffff;
+      --soft-blue: #f0f6ff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --navy: #10243e;
+      --navy-light: #1b365d;
+      --blue: #1d4ed8;
+      --blue-hover: #1e40af;
+      --teal: #0f766e;
+      --gold: #f5b700;
+      --gold-dark: #d99b00;
+      --border: #cbd5e1;
+      --red-bg: #fef2f2;
+      --red-border: #dc2626;
+      --yellow-bg: #fffbeb;
+      --yellow-border: #d97706;
+      --green-bg: #f0fdf4;
+      --green-border: #16a34a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #e4ecf5 0%, #f4f7fb 45%, #eef3f8 100%);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 14px;
+    }
+
+    .wrap {
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    /* Top Trust Strip */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--navy);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+
+    .brand-tag {
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--gold);
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+
+    /* Main White Card */
+    .card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 28px rgba(16, 36, 62, 0.09);
+      border: 1px solid #dbe4ee;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .shield-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: var(--soft-blue);
+      border: 2px solid #bfdbfe;
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      line-height: 1.18;
+      color: var(--navy);
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      max-width: 520px;
+      font-size: 1.18rem;
+      color: var(--muted);
+    }
+
+    /* Step & Action Buttons */
+    .step-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      padding: 15px 14px;
+      cursor: pointer;
+      transition: transform 0.06s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.99); }
+
+    .btn-paste {
+      flex: 2;
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn-paste:hover { background: var(--navy-light); }
+
+    .btn-clear {
+      flex: 1;
+      background: #e2e8f0;
+      color: var(--ink);
+    }
+
+    .btn-clear:hover { background: #cbd5e1; }
+
+    textarea {
+      width: 100%;
+      min-height: 165px;
+      border: 3px solid #94a3b8;
+      border-radius: 16px;
+      padding: 15px;
+      font-size: 1.3rem;
+      line-height: 1.45;
+      color: var(--ink);
+      background: #fbfdff;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.14);
+    }
+
+    .status-note {
+      font-size: 1.05rem;
+      color: #b45309;
+      text-align: center;
+      margin: 6px 0;
+      min-height: 1.3em;
+      font-weight: 700;
+    }
+
+    /* Sample Pills */
+    .samples-wrap {
+      margin: 10px 0 14px;
+      text-align: center;
+    }
+
+    .samples-label {
+      display: block;
+      font-size: 0.96rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 7px;
+    }
+
+    .sample-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--soft-blue);
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn:hover { background: #dbeafe; }
+
+    .btn-check {
+      display: block;
+      width: 100%;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 1.38rem;
+      padding: 17px 16px;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.25);
+    }
+
+    .btn-check:hover { background: var(--blue-hover); }
+
+    .privacy-reassure {
+      text-align: center;
+      font-size: 1.02rem;
+      color: var(--teal);
+      font-weight: 700;
+      margin: 12px 0 4px;
+    }
+
+    /* Result Card */
+    .result-box {
+      display: none;
+      margin-top: 22px;
+      border-radius: 16px;
+      padding: 20px 18px;
+      border: 4px solid;
+    }
+
+    .result-box.red {
+      display: block;
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .result-box.yellow {
+      display: block;
+      background: var(--yellow-bg);
+      border-color: var(--yellow-border);
+    }
+
+    .result-box.green {
+      display: block;
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .verdict-badge {
+      display: inline-block;
+      color: #ffffff;
+      font-size: 1.35rem;
+      font-weight: 900;
+      padding: 10px 18px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .red .verdict-badge { background: #dc2626; }
+    .yellow .verdict-badge { background: #b45309; }
+    .green .verdict-badge { background: #15803d; }
+
+    .result-title {
+      margin: 0 0 12px;
+      font-size: 1.68rem;
+      line-height: 1.2;
+      font-weight: 900;
+    }
+
+    .reasons {
+      margin: 0 0 16px;
+      padding-left: 24px;
+      font-size: 1.22rem;
+      line-height: 1.45;
+    }
+
+    .reasons li { margin-bottom: 8px; }
+
+    .action-box {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* FTC Stats Card */
+    .stats-section {
+      margin-top: 22px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 22px 20px;
+      border: 1px solid #dbe4ee;
+      box-shadow: 0 6px 20px rgba(16, 36, 62, 0.05);
+    }
+
+    .stats-section h2 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      color: var(--navy);
+      text-align: center;
+    }
+
+    .stats-intro {
+      margin: 0 0 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .step-row { flex-direction: column; }
+    }
+
+    .stat-card {
+      background: var(--soft-blue);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .stat-num {
+      display: block;
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.15;
+      margin-bottom: 5px;
+    }
+
+    .stat-desc {
+      font-size: 0.96rem;
+      color: #334155;
+      line-height: 1.35;
+    }
+
+    .stats-source {
+      margin: 12px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Golden Rule Callout */
+    .golden-rule {
+      margin-top: 18px;
+      padding: 16px 18px;
+      background: #fffbeb;
+      border-radius: 16px;
+      border: 1px solid #fde68a;
+      border-left: 6px solid var(--gold);
+      font-size: 1.12rem;
+    }
+
+    /* All-Access Bundle Card */
+    .bundle-card {
+      margin-top: 18px;
+      background: linear-gradient(135deg, #10243e 0%, #1b365d 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 22px 20px;
+      border: 2px solid var(--gold);
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(16, 36, 62, 0.14);
+    }
+
+    .bundle-kicker {
+      display: inline-block;
+      background: rgba(245, 183, 0, 0.18);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    .bundle-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+    }
+
+    .bundle-card p {
+      margin: 0 auto 16px;
+      max-width: 500px;
+      font-size: 1.05rem;
+      color: #e2e8f0;
+    }
+
+    .bundle-btn {
+      display: inline-block;
+      background: var(--gold);
+      color: #111827;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1.15rem;
+      padding: 14px 24px;
+      border-radius: 12px;
+    }
+
+    .bundle-btn:hover { background: var(--gold-dark); }
+
+    .bundle-sub {
+      display: block;
+      margin-top: 10px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--muted);
+      padding: 6px 6px 26px;
+    }
+
+    footer a {
+      color: #1e40af;
+      text-decoration: underline;
+      margin: 0 6px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top Navy Trust Bar -->
+    <div class="top-bar">
+      <span class="brand-tag">PRICEBILT, INC.</span>
+      <span class="privacy-pill"><span class="dot"></span> 100% Offline &amp; Private — Free Tool</span>
+    </div>
+
+    <!-- Main Interactive Card -->
+    <main class="card">
+      <div class="hero">
+        <div class="shield-badge" aria-hidden="true">🛡️</div>
+        <h1>Is That Text or Email Safe?</h1>
+        <p class="subtitle">
+          Paste any suspicious message below for a plain-English safety check. No account, no uploads, and completely free.
+        </p>
+      </div>
+
+      <div class="step-row">
+        <button type="button" class="btn btn-paste" id="pasteBtn">📋 Paste Copied Message</button>
+        <button type="button" class="btn btn-clear" id="clearBtn">Clear</button>
+      </div>
+
+      <div class="status-note" id="statusNote" aria-live="polite"></div>
+
+      <textarea id="msgInput" placeholder="Tap inside here and paste the text or email you want to check..."></textarea>
+
+      <div class="samples-wrap">
+        <span class="samples-label">Don't have a text handy? Tap an example to see how it works:</span>
+        <div class="sample-pills">
+          <button type="button" class="pill-btn" data-sample="scamBank">Try Fake Bank Text</button>
+          <button type="button" class="pill-btn" data-sample="scamToll">Try Fake Toll / Package Text</button>
+          <button type="button" class="pill-btn" data-sample="realAlert">Try Real Payment Alert</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-check" id="checkBtn">🔍 Check This Message Now</button>
+
+      <p class="privacy-reassure">
+        🔒 Checked right on your own device — your message never leaves your phone or computer.
+      </p>
+
+      <!-- Hidden-by-default Result Card -->
+      <section class="result-box" id="resultBox" aria-live="polite">
+        <div class="verdict-badge" id="verdictBadge"></div>
+        <h2 class="result-title" id="resultTitle"></h2>
+        <ul class="reasons" id="reasonsList"></ul>
+        <div class="action-box" id="actionBox"></div>
+      </section>
+    </main>
+
+    <!-- FTC Scam Statistics -->
+    <section class="stats-section" aria-label="Scam Statistics">
+      <h2>Why Checking Before You Tap Matters</h2>
+      <p class="stats-intro">Scammers send millions of fake bank, delivery, and toll texts every day — and one hasty tap gets expensive fast.</p>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-num">$15.9 Billion</span>
+          <span class="stat-desc">Reported lost to U.S. fraud in 2025 — nearly triple 2021 levels.</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">$296 Million</span>
+          <span class="stat-desc">Lost by adults 60+ to text scams alone in 2025 (up 61% in one year).</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">$748 – $2,000</span>
+          <span class="stat-desc">Typical (median) loss per imposter scam — highest for adults 70+.</span>
+        </div>
+      </div>
+      <p class="stats-source">Source: Federal Trade Commission (FTC) Consumer Sentinel &amp; Protecting Older Consumers reports.</p>
+    </section>
+
+    <!-- Golden Rule Callout -->
+    <div class="golden-rule">
+      <strong>Golden Rule:</strong> Never give gift cards, bank passwords, or 6-digit codes to anyone who texts or calls you first.
+    </div>
+
+    <!-- All-Access Bundle Offer -->
+    <section class="bundle-card" aria-label="Pricebilt All-Access Bundle">
+      <span class="bundle-kicker">PAY ONCE • OWN FOREVER • NO SUBSCRIPTIONS</span>
+      <h3>All-Access Bundle — $59 Once</h3>
+      <p>
+        Want all 15 Pricebilt offline tools — including our Subscription &amp; Bill Auditor, Photo GPS Wiper, and Family Legacy Vault — with zero monthly fees?
+      </p>
+      <a class="bundle-btn" href="https://buy.stripe.com/bJe3cx8NN2vydzk3B00kE0a">Unlock All 15 Tools — $59 Once →</a>
+      <span class="bundle-sub">Instant email delivery • 30-day money-back guarantee • Built in Grand Junction, CO</span>
+    </section>
+
+    <!-- Trust Footer -->
+    <footer>
+      <p>
+        Built by <strong>Pricebilt, Inc.</strong> · Grand Junction, CO ·
+        <a href="https://pricebilt.info/">See All 15 Tools</a> ·
+        <a href="mailto:brian@pricebilt.info">brian@pricebilt.info</a> ·
+        <a href="https://pricebilt.info/privacy.html">Privacy</a> ·
+        <a href="https://pricebilt.info/terms.html">Terms &amp; Refunds</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const msgInput = document.getElementById("msgInput");
+      const pasteBtn = document.getElementById("pasteBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const checkBtn = document.getElementById("checkBtn");
+      const statusNote = document.getElementById("statusNote");
+      const resultBox = document.getElementById("resultBox");
+      const verdictBadge = document.getElementById("verdictBadge");
+      const resultTitle = document.getElementById("resultTitle");
+      const reasonsList = document.getElementById("reasonsList");
+      const actionBox = document.getElementById("actionBox");
+
+      // Built-in example messages (concatenated fake domain without http prefix)
+      const SAMPLES = {
+        scamBank: "URGENT Bank Alert: Unauthorized $489.00 purchase detected. Reply with your 6-digit verification code or send $489 via Cash App to secure your account immediately.",
+        scamToll: "USPS / Highway Toll Notice: You have an unpaid toll balance of $6.85. Pay today at " + "usps-toll-verify" + ".example to avoid legal action and late fees.",
+        realAlert: "Cash App: Your $13.13 payment at McDonald's was declined because there wasn't enough money in your Cash App balance."
+      };
+
+      // Known legitimate domains (score +0)
+      const OFFICIAL_DOMAINS = [
+        "cash.app", "paypal.com", "venmo.com", "zellepay.com",
+        "amazon.com", "apple.com", "icloud.com", "google.com",
+        "microsoft.com", "usps.com", "ups.com", "fedex.com",
+        "irs.gov", "ssa.gov", "medicare.gov", "chase.com",
+        "wellsfargo.com", "bankofamerica.com", "citibank.com",
+        "citi.com", "capitalone.com", "discover.com",
+        "americanexpress.com", "netflix.com", "ebay.com",
+        "walmart.com", "target.com", "mcdonalds.com",
+        "pricebilt.info"
+      ];
+
+      // URL shorteners (score +2)
+      const SHORTENERS = [
+        "bit.ly", "tinyurl.com", "t.co", "cutt.ly", "rb.gy",
+        "is.gd", "shorturl.at", "rebrand.ly", "tiny.cc",
+        "ow.ly", "s.id", "lnkd.in", "buff.ly", "goo.gl"
+      ];
+
+      // Risky TLDs including .example for testing fake lookalikes (score +3)
+      const RISKY_TLDS = /\.(example|xyz|top|click|zip|tk|ml|gq|cf|ga|buzz|rest|cfd|sbs|icu|vip|loan|work|support|secure)$/i;
+
+      // Brand-spoof keywords inside non-official hostnames (score +3)
+      const BRAND_SPOOF_WORDS = /(cashapp|cash-app|paypal|venmo|zelle|amazon|apple|usps|fedex|ups|irs|chase|wellsfargo|bankofamerica|netflix|medicare|ssa|login|verify|secure|wallet|unlock|alert|refund|billing|support)/i;
+
+      function isOfficialHost(host) {
+        return OFFICIAL_DOMAINS.some(function (d) {
+          return host === d || host.endsWith("." + d);
+        });
+      }
+
+      function isShortener(host) {
+        return SHORTENERS.some(function (d) {
+          return host === d || host.endsWith("." + d);
+        });
+      }
+
+      function extractHosts(text) {
+        const pattern = /(?:https?:\/\/[^\s<>"')]+|www\.[^\s<>"')]+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|gov|edu|info|app|io|co|us|me|ly|example|xyz|top|click|zip|tk|ml|gq|cf|ga|buzz|rest|cfd|sbs|icu|vip|loan|work|support|secure|online|site|shop|link|live|cc|biz|tv)\b(?:\/[^\s<>"')]*)?)/gi;
+        const matches = text.match(pattern) || [];
+        const hosts = [];
+        matches.forEach(function (raw) {
+          const cleaned = raw
+            .replace(/^https?:\/\//i, "")
+            .split(/[/?#]/)[0]
+            .toLowerCase()
+            .replace(/^www\./, "")
+            .replace(/:\d+$/, "");
+          if (cleaned && hosts.indexOf(cleaned) === -1) {
+            hosts.push(cleaned);
+          }
+        });
+        return hosts;
+      }
+
+      function hasIpLink(text) {
+        return /https?:\/\/\d{1,3}(?:\.\d{1,3}){3}(?:[:/]|$)/i.test(text);
+      }
+
+      function addReason(list, text) {
+        if (list.indexOf(text) === -1) {
+          list.push(text);
+        }
+      }
+
+      function analyzeMessage(raw) {
+        const text = raw.trim();
+        const lower = text.toLowerCase();
+        const sentences = text.split(/[.!?\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+
+        let score = 0;
+        const reasons = [];
+        const notes = [];
+
+        // 1. Gift cards (+3) — skip protective warnings
+        const giftCardHit = sentences.some(function (s) {
+          if (/\b(never|don't|do not|won't|will not)\b/i.test(s) && /gift\s*card/i.test(s)) return false;
+          return /\b(gift\s*card|google\s*play\s*card|apple\s*card|itunes\s*card|steam\s*card|target\s*card|amazon\s*card|prepaid\s*(debit\s*)?card|reload\s*pack|moneypak)\b/i.test(s);
+        });
+        if (giftCardHit) {
+          score += 3;
+          addReason(reasons, "Mentions gift cards or prepaid cards — one of the biggest signs of a scam.");
+        }
+
+        // 2. Wire transfers / crypto / mailing cash (+3)
+        if (/\b(wire\s*transfer|western\s*union|moneygram|bitcoin|btc|crypto(currency)?|usdt|ethereum|cash\s+in\s+(the\s+)?mail|gold\s*bars?|bitcoin\s*atm)\b/i.test(text)) {
+          score += 3;
+          addReason(reasons, "Asks for or pushes wire transfers, cryptocurrency, or mailing cash.");
+        }
+
+        // 3. Payment-app DEMANDS ONLY (+3) — passive alerts stay 0 points
+        const askPayApp =
+          /\b(send|pay|transfer|wire|refund|reimburse|deposit|forward)\b[^.!?;\n]{0,40}\b(cash\s*app|zelle|venmo|chime|paypal|apple\s*cash)\b/i.test(text) ||
+          /\b(via|using|through|to\s+my)\s+(cash\s*app|zelle|venmo|chime|paypal|apple\s*cash)\b/i.test(text) ||
+          /\b(cash\s*app|zelle|venmo)\s+(me|us|right\s*now|now|today|immediately)\b/i.test(text) ||
+          /\b(send|pay|transfer|refund|deposit)\b[^.!?;\n]{0,30}\$[a-z][a-z0-9_]{2,}/i.test(text);
+        if (askPayApp) {
+          score += 3;
+          addReason(reasons, "Asks you to send money through a payment app like Cash App, Zelle, or Venmo.");
+        }
+
+        // 4. Info / code requests (+3) — skip "do not share this code" warnings
+        const infoRequestHit = sentences.some(function (s) {
+          if (/\b(never|don't|do not|won't|will not)\s+(ever\s+)?(share|give|send|tell|read|ask)\b/i.test(s)) return false;
+          return /\b(enter|send|reply\s+with|give|share|confirm|verify|provide|text\s+me|read\s+me|tell\s+me|submit|type)\b[^.!?;\n]{0,40}\b(password|passcode|pin|ssn|social\s*security|routing\s*number|bank\s*(account\s*)?(number|login)|debit\s*card|credit\s*card|card\s*number|cvv|security\s*code|verification\s*code|one[-\s]*time\s*(code|passcode)|otp|\d[-\s]?digit\s*code|login)\b/i.test(s);
+        });
+        if (infoRequestHit) {
+          score += 3;
+          addReason(reasons, "Asks for a password, sign-in code, Social Security number, or card/bank details.");
+        }
+
+        // 5. Remote access (+3)
+        if (/\b(anydesk|teamviewer|ultraviewer|logmein|remote\s*access|screen\s*share|download\s+the\s+support\s+app)\b/i.test(text)) {
+          score += 3;
+          addReason(reasons, "Asks for remote access to your phone or computer — a common tech-support scam.");
+        }
+
+        // 6. Secrecy tactics (+3)
+        if (/\b(keep\s+this\s+(a\s+)?secret|do\s*not\s+tell|don't\s+tell|tell\s+no\s+one|stay\s+on\s+the\s+line|don't\s+hang\s+up|do\s*not\s+hang\s+up)\b/i.test(text)) {
+          score += 3;
+          addReason(reasons, "Tells you to keep this secret or stay on the line — a classic pressure tactic.");
+        }
+
+        // 7. Arrest / legal / IRS threats (+3)
+        if (/\b(arrest\s*warrant|warrant\s+for\s+your\s+arrest|be\s+arrested|go\s+to\s+jail|lawsuit|legal\s+action|irs\s+(agent|debt|lien|lawsuit)|police\s+are\s+on\s+the\s+way|sheriff|bench\s+warrant|court\s+order|ssn\s+(will\s+be\s+)?suspended)\b/i.test(text)) {
+          score += 3;
+          addReason(reasons, "Threatens arrest, jail, lawsuits, or government action to scare you.");
+        }
+
+        // 8. Prizes / overpayments (+3)
+        if (/\b(you('ve|\s+have)?\s+won|winner|sweepstakes|lottery|unclaimed\s+(funds|money|prize)|inheritance|free\s+(grant|money|gift|iphone)|claim\s+your\s+prize|overpaid\s+you|accidental\s+(transfer|payment)|send\s+(back|the\s+difference))\b/i.test(text)) {
+          score += 3;
+          addReason(reasons, "Promises surprise prizes or free money, or mentions refunding an 'accidental' overpayment.");
+        }
+
+        // 9. Unpaid tolls / package fees (+2)
+        if (/\b(unpaid\s+toll|outstanding\s+toll|toll\s+(fee|bill|balance)|redelivery\s+fee|customs\s+fee|incomplete\s+address|missing\s+(street|house)\s+number)\b/i.test(text)) {
+          score += 2;
+          addReason(reasons, "Claims you owe an unpaid toll or package delivery fee — a very common text scam.");
+        }
+
+        // 10. Links & hostnames
+        const hosts = extractHosts(text);
+        let hasSuspiciousLink = false;
+        let hasUnknownLink = false;
+        let hasOfficialLink = false;
+
+        if (hasIpLink(text)) {
+          score += 3;
+          hasSuspiciousLink = true;
+          addReason(reasons, "Uses a raw number link instead of a real company web address.");
+        }
+
+        hosts.forEach(function (host) {
+          if (isOfficialHost(host)) {
+            hasOfficialLink = true;
+          } else if (isShortener(host)) {
+            score += 2;
+            hasSuspiciousLink = true;
+            addReason(reasons, "Uses a shortened link (" + host + ") that hides the real website.");
+          } else if (RISKY_TLDS.test(host) || BRAND_SPOOF_WORDS.test(host)) {
+            score += 3;
+            hasSuspiciousLink = true;
+            addReason(reasons, "Contains a suspicious or lookalike web link (" + host + ").");
+          } else {
+            hasUnknownLink = true;
+            score += 1;
+            addReason(reasons, "Includes a web link (" + host + ") — safer to open the official app instead of tapping it.");
+          }
+        });
+
+        // 11. US phone number (+1)
+        const hasPhone = /(?:\+?1[\s.\-]?)?\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}\b/.test(text);
+        if (hasPhone) {
+          score += 1;
+          addReason(reasons, "Includes a phone number to call — always use the number on the back of your card instead.");
+        }
+
+        // 12. "Wasn't you" scare paired with phone or non-official link (+2)
+        const wasntYou = /\b(if\s+(this|that)\s+(wasn't|was\s+not)\s+you|did\s+not\s+authorize|didn't\s+authorize|unauthorized\s+(charge|purchase|payment|login|activity)|cancel\s+this\s+(charge|order|payment))\b/i.test(text);
+        if (wasntYou && (hasPhone || hasSuspiciousLink || hasUnknownLink)) {
+          score += 2;
+          addReason(reasons, "Tries to alarm you about a charge and push you to call a number or click a link inside the message.");
+        }
+
+        // 13. Urgency / account suspension (+1)
+        if (/\b(act\s+now|urgent|immediately|right\s+away|final\s+(notice|warning|attempt)|last\s+chance|expires?\s+(today|tonight|soon|in\s+\d+)|within\s+\d+\s*(min|minute|hour|hr|day)|account\s+(will\s+be|has\s+been)\s+(locked|suspended|closed|frozen|terminated|deactivated)|failure\s+to\s+(pay|respond|verify)|suspended\s+until)\b/i.test(text)) {
+          score += 1;
+          addReason(reasons, "Uses urgent pressure or threatens to lock or close an account.");
+        }
+
+        // 14. Generic spam greetings (+1)
+        if (/\b(dear\s+(valued\s+)?(customer|member|user|account\s*holder)|kindly\s+(verify|update|send|reply|click))\b/i.test(text)) {
+          score += 1;
+          addReason(reasons, "Uses generic or awkward wording ('Dear customer' / 'Kindly') often seen in scam messages.");
+        }
+
+        // Helpful Green notes
+        if (hasOfficialLink && !hasSuspiciousLink && !hasUnknownLink) {
+          addReason(notes, "Any web link shown looks like an official company address.");
+        }
+        if (/\b(cash\s*app|zelle|venmo|paypal|bank|chase|wells\s*fargo|usps|ups|fedex|amazon|apple|mcdonald'?s)\b/i.test(lower)) {
+          addReason(notes, "Mentions a real company or payment app name — since scammers copy those names too, open the official app directly if anything looks unexpected.");
+        }
+        if (/\bcode\b/i.test(text) && /\b(do\s*not\s+share|don't\s+share|never\s+share)\b/i.test(text)) {
+          addReason(notes, "Includes a normal safety warning not to share your code.");
+        }
+
+        let level = "green";
+        let badge = "🟢 GREEN LIGHT — LOOKS OK";
+        let title = "No scam tricks spotted.";
+        let action = "WHAT TO DO: Even when a text looks normal, wording alone can't prove it's 100% real. If you didn't expect this alert, open the official app directly (don't reply to the text) just to double-check.";
+        let displayList = notes.length ? notes : ["No urgent threats, payment demands, or suspicious links were found."];
+
+        if (score >= 3) {
+          level = "red";
+          badge = "🔴 RED LIGHT — DANGER";
+          title = "This looks like a SCAM.";
+          action = "WHAT TO DO: Delete this message. Do NOT click any links. Do NOT call the phone number inside this message. Do NOT reply.";
+          displayList = reasons;
+        } else if (score >= 1) {
+          level = "yellow";
+          badge = "🟡 YELLOW LIGHT — BE CAREFUL";
+          title = "Double-check before trusting this.";
+          action = "WHAT TO DO: Do NOT tap links or call phone numbers listed inside this message. Open the official app yourself or call the number on the back of your card.";
+          displayList = reasons;
+        }
+
+        return { level: level, badge: badge, title: title, list: displayList, action: action };
+      }
+
+      function renderResult(res) {
+        resultBox.className = "result-box " + res.level;
+        verdictBadge.textContent = res.badge;
+        resultTitle.textContent = res.title;
+        reasonsList.innerHTML = "";
+        res.list.forEach(function (item) {
+          const li = document.createElement("li");
+          li.textContent = item;
+          reasonsList.appendChild(li);
+        });
+        actionBox.textContent = res.action;
+        resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      document.querySelectorAll(".pill-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const key = btn.getAttribute("data-sample");
+          if (SAMPLES[key]) {
+            msgInput.value = SAMPLES[key];
+            statusNote.textContent = "Example loaded — checking now...";
+            renderResult(analyzeMessage(msgInput.value));
+          }
+        });
+      });
+
+      pasteBtn.addEventListener("click", async function () {
+        statusNote.textContent = "";
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text) {
+            msgInput.value = text;
+            statusNote.textContent = "Message pasted! Tap Check This Message Now.";
+          } else {
+            statusNote.textContent = "Your clipboard is empty. Copy the text first, then try again.";
+          }
+        } catch (err) {
+          msgInput.focus();
+          statusNote.textContent = "Tap and hold inside the white box below, then tap Paste.";
+        }
+      });
+
+      clearBtn.addEventListener("click", function () {
+        msgInput.value = "";
+        statusNote.textContent = "";
+        resultBox.className = "result-box";
+      });
+
+      checkBtn.addEventListener("click", function () {
+        statusNote.textContent = "";
+        if (!msgInput.value.trim()) {
+          statusNote.textContent = "Paste or type a message in the box first.";
+          msgInput.focus();
+          return;
+        }
+        renderResult(analyzeMessage(msgInput.value));
+      });
+    })();
+  </script>
+</body>
+</html>
