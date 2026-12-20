@@ -211,7 +211,6 @@
     </p>
   </footer>
 </div>
-
 <script>
 (function () {
   function byId(id) {
@@ -370,4 +369,148 @@
       } else {
         unkLink = true;
         score += 1;
-        addUnique(reasons, "Includes a web link (" + host + ") - saf
+        addUnique(reasons, "Includes a web link (" + host + ") - safer to open the official app instead of tapping it.");
+      }
+    }
+
+    var hasPhone = new RegExp("(?:\\+?1[\\s.\\-]?)?\\(?\\d{3}\\)?[\\s.\\-]?\\d{3}[\\s.\\-]?\\d{4}\\b").test(text);
+    if (hasPhone) {
+      score += 1;
+      addUnique(reasons, "Includes a phone number to call - always use the number on the back of your card instead.");
+    }
+    if (new RegExp("\\b(if\\s+(this|that)\\s+(wasn't|was\\s+not)\\s+you|did\\s+not\\s+authorize|didn't\\s+authorize|unauthorized\\s+(charge|purchase|payment|login|activity)|cancel\\s+this\\s+(charge|order|payment))\\b", "i").test(text) && (hasPhone || badLink || unkLink)) {
+      score += 2;
+      addUnique(reasons, "Tries to alarm you about a charge and push you to call a number or click a link inside the message.");
+    }
+    if (new RegExp("\\b(act\\s+now|urgent|immediately|right\\s+away|final\\s+(notice|warning|attempt)|last\\s+chance|expires?\\s+(today|tonight|soon|in\\s+\\d+)|within\\s+\\d+\\s*(min|minute|hour|hr|day)|account\\s+(will\\s+be|has\\s+been)\\s+(locked|suspended|closed|frozen|terminated|deactivated)|failure\\s+to\\s+(pay|respond|verify)|suspended\\s+until)\\b", "i").test(text)) {
+      score += 1;
+      addUnique(reasons, "Uses urgent pressure or threatens to lock or close an account.");
+    }
+    if (new RegExp("\\b(dear\\s+(valued\\s+)?(customer|member|user|account\\s*holder)|kindly\\s+(verify|update|send|reply|click))\\b", "i").test(text)) {
+      score += 1;
+      addUnique(reasons, "Uses generic or awkward wording ('Dear customer' / 'Kindly') often seen in scam messages.");
+    }
+
+    if (okLink && !badLink && !unkLink) {
+      addUnique(notes, "Any web link shown looks like an official company address.");
+    }
+    if (new RegExp("\\b(cash\\s*app|zelle|venmo|paypal|bank|chase|wells\\s*fargo|usps|ups|fedex|amazon|apple|mcdonald'?s)\\b", "i").test(text)) {
+      addUnique(notes, "Mentions a real company or payment app name - since scammers copy those names too, open the official app directly if anything looks unexpected.");
+    }
+    if (new RegExp("\\bcode\\b", "i").test(text) && new RegExp("\\b(do\\s*not\\s+share|don't\\s+share|never\\s+share)\\b", "i").test(text)) {
+      addUnique(notes, "Includes a normal safety warning not to share your code.");
+    }
+
+    if (score >= 3) {
+      return {
+        level: "red",
+        badge: "RED LIGHT - DANGER",
+        title: "This looks like a SCAM.",
+        list: reasons,
+        action: "WHAT TO DO: Delete this message. Do NOT click any links. Do NOT call the phone number inside this message. Do NOT reply."
+      };
+    }
+    if (score >= 1) {
+      return {
+        level: "yellow",
+        badge: "YELLOW LIGHT - BE CAREFUL",
+        title: "Double-check before trusting this.",
+        list: reasons,
+        action: "WHAT TO DO: Do NOT tap links or call phone numbers listed inside this message. Open the official app yourself or call the number on the back of your card."
+      };
+    }
+    return {
+      level: "green",
+      badge: "GREEN LIGHT - LOOKS OK",
+      title: "No scam tricks spotted.",
+      list: notes.length ? notes : ["No urgent threats, payment demands, or suspicious links were found."],
+      action: "WHAT TO DO: Even when a text looks normal, wording alone can't prove it's 100% real. If you didn't expect this alert, open the official app directly (don't reply to the text) just to double-check."
+    };
+  }
+
+  function render(res) {
+    resultBox.className = "result-box " + res.level;
+    byId("verdictBadge").textContent = res.badge;
+    byId("resultTitle").textContent = res.title;
+    var ul = byId("reasonsList");
+    ul.innerHTML = "";
+    for (var i = 0; i < res.list.length; i++) {
+      var li = document.createElement("li");
+      li.textContent = res.list[i];
+      ul.appendChild(li);
+    }
+    byId("actionBox").textContent = res.action;
+    try {
+      resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (e1) {
+      try {
+        resultBox.scrollIntoView();
+      } catch (e2) {}
+    }
+  }
+
+  function runCheck(text) {
+    try {
+      statusNote.textContent = "";
+      var cleaned = (text || "").replace(/^\s+|\s+$/g, "");
+      if (!cleaned) {
+        statusNote.textContent = "Paste or type a message in the box first.";
+        if (msgInput) {
+          msgInput.focus();
+        }
+        return;
+      }
+      render(analyze(cleaned));
+    } catch (err) {
+      statusNote.textContent = "Could not check message: " + (err && err.message ? err.message : err);
+    }
+  }
+
+  var pills = document.querySelectorAll(".pill-btn");
+  for (var p = 0; p < pills.length; p++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-sample");
+        var sample = SAMPLES[key];
+        if (sample) {
+          msgInput.value = sample;
+          statusNote.textContent = "Example loaded - checking now...";
+          render(analyze(sample));
+        }
+      });
+    })(pills[p]);
+  }
+
+  byId("pasteBtn").addEventListener("click", function () {
+    statusNote.textContent = "";
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function (txt) {
+        if (txt) {
+          msgInput.value = txt;
+          statusNote.textContent = "Message pasted! Tap Check This Message Now.";
+        } else {
+          statusNote.textContent = "Your clipboard is empty. Copy the text first, then try again.";
+        }
+      }, function () {
+        msgInput.focus();
+        statusNote.textContent = "Tap and hold inside the white box below, then tap Paste.";
+      });
+    } else {
+      msgInput.focus();
+      statusNote.textContent = "Tap and hold inside the white box below, then tap Paste.";
+    }
+  });
+
+  byId("clearBtn").addEventListener("click", function () {
+    msgInput.value = "";
+    statusNote.textContent = "";
+    resultBox.className = "result-box";
+  });
+
+  byId("checkBtn").addEventListener("click", function () {
+    runCheck(msgInput.value);
+  });
+})();
+</script>
+</body>
+</html>
