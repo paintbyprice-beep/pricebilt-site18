@@ -1,1 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AirGap Runway | Executive Scenario Modeler</title>
+<style>
+  :root {
+    --bg: #070a12;
+    --surface: #0f1422;
+    --surface-2: #161d30;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #10b981;
+    --accent-glow: rgba(16, 185, 129, 0.16);
+    --blue: #3b82f6;
+    --amber: #f59e0b;
+    --danger: #f43f5e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at top center, #111936 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+    padding: 18px 14px 32px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
 
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #3b82f6, #10b981);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #03151e;
+    font-size: 0.92rem;
+    letter-spacing: -0.04em;
+  }
+  .logo h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+  .logo p { font-size: 0.75rem; color: var(--muted); }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* Presets Bar */
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .preset-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .preset-btn:hover { border-color: var(--accent); }
+  .preset-btn.active {
+    background: var(--accent-glow);
+    border-color: rgba(16, 185, 129, 0.5);
+    color: var(--accent);
+  }
+
+  /* KPI Strip */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (min-width: 768px) {
+    .kpis { grid-template-columns: repeat(4, 1fr); }
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+  }
+  .kpi-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-family: var(--mono);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .kpi-sub {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    margin-top: 3px;
+    color: var(--muted);
+  }
+  .pos { color: var(--accent) !important; }
+  .neg { color: var(--danger) !important; }
+  .warn { color: var(--amber) !important; }
+
+  /* Main Layout */
+  .grid-main {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 820px) {
+    .grid-main { grid-template-columns: 1fr 1.15fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Base Inputs */
+  .base-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .field label {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+  .field input:focus { outline: none; border-color: var(--accent); }
+
+  /* Sliders */
+  .slider-group { margin-bottom: 14px; }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    margin-bottom: 5px;
+  }
+  .slider-head span:last-child {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--accent);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  /* 12-Month Projection Bars */
+  .chart-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 44px 1fr 82px;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+  }
+  .bar-track {
+    height: 10px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--accent));
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+  .bar-fill.low { background: var(--danger); }
+  .bar-amt { text-align: right; color: var(--text); }
+
+  /* Board Summary Box */
+  .summary-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.55;
+    margin-bottom: 12px;
+    white-space: pre-wrap;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.action {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-emerald { background: var(--accent); color: #031f14; }
+  .btn-subtle { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+
+  footer {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-mark">AR</div>
+      <div>
+        <h1>AirGap Runway</h1>
+        <p>Offline Executive "What-If" Modeler &bull; Price Built, Inc.</p>
+      </div>
+    </div>
+    <div class="status-pill">
+      <span class="pulse"></span>
+      <span id="netState">AIR-GAPPED &bull; LOCAL RAM</span>
+    </div>
+  </header>
+
+  <div class="presets">
+    <button class="preset-btn active" onclick="applyPreset('base', this)">Baseline Plan</button>
+    <button class="preset-btn" onclick="applyPreset('recession', this)">Recession Stress (-20% Rev)</button>
+    <button class="preset-btn" onclick="applyPreset('efficiency', this)">Lean Restructuring</button>
+    <button class="preset-btn" onclick="applyPreset('expansion', this)">Aggressive Expansion</button>
+  </div>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">Monthly Net Cash Flow</div>
+      <div class="kpi-val" id="kpiNet">$0</div>
+      <div class="kpi-sub" id="kpiMargin">0.0% operating margin</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Cash Runway</div>
+      <div class="kpi-val" id="kpiRunway">0 mo</div>
+      <div class="kpi-sub" id="kpiRunwaySub">Based on current reserves</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">12-Month Ending Cash</div>
+      <div class="kpi-val" id="kpiEndCash">$0</div>
+      <div class="kpi-sub" id="kpiDelta">$0 net 12-mo change</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Annualized EBITDA</div>
+      <div class="kpi-val" id="kpiEbitda">$0</div>
+      <div class="kpi-sub">Projected run-rate</div>
+    </div>
+  </section>
+
+  <main class="grid-main">
+    <div class="card">
+      <div class="card-title">
+        <span>1. Baseline &amp; Levers</span>
+        <span style="font-family:var(--mono); font-size:0.7rem; color:var(--accent);">LIVE CALC</span>
+      </div>
+
+      <div class="base-grid">
+        <div class="field">
+          <label for="cashReserve">Cash Reserves ($)</label>
+          <input type="number" id="cashReserve" value="4800000" step="100000" oninput="recalc()">
+        </div>
+        <div class="field">
+          <label for="baseRev">Monthly Revenue ($)</label>
+          <input type="number" id="baseRev" value="1250000" step="25000" oninput="recalc()">
+        </div>
+        <div class="field">
+          <label for="basePayroll">Monthly Payroll ($)</label>
+          <input type="number" id="basePayroll" value="780000" step="10000" oninput="recalc()">
+        </div>
+        <div class="field">
+          <label for="baseOpex">Fixed Ops &amp; Overhead ($)</label>
+          <input type="number" id="baseOpex" value="390000" step="10000" oninput="recalc()">
+        </div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-head">
+          <span>Revenue / Volume Shift</span>
+          <span id="lblRevShift">0%</span>
+        </div>
+        <input type="range" id="slRevShift" min="-40" max="50" value="0" oninput="recalc()">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-head">
+          <span>Pricing Adjustment</span>
