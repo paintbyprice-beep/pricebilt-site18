@@ -1,1 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AirGap Redact | Price Built, Inc.</title>
+<style>
+  :root {
+    --bg: #070a12;
+    --surface: #0f1422;
+    --surface-2: #161d30;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #10b981;
+    --accent-glow: rgba(16, 185, 129, 0.16);
+    --blue: #3b82f6;
+    --danger: #f43f5e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at top center, #111936 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+    padding: 18px 14px 32px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; }
+
+  /* Top Bar */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #031f14;
+    font-size: 0.95rem;
+    letter-spacing: -0.04em;
+  }
+  .logo h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+  .logo p { font-size: 0.75rem; color: var(--muted); }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* Control Strip */
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(10px);
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .pill {
+    cursor: pointer;
+    user-select: none;
+  }
+  .pill input { display: none; }
+  .pill span {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.15s ease;
+  }
+  .pill input:checked + span {
+    background: var(--accent-glow);
+    border-color: rgba(16, 185, 129, 0.5);
+    color: var(--text);
+  }
+  .input-bar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 700px) {
+    .input-bar { grid-template-columns: 1fr 240px; }
+  }
+  input[type="text"], select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 13px;
+    border-radius: 9px;
+    font-size: 0.86rem;
+    font-family: var(--sans);
+  }
+  input[type="text"]:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 768px) {
+    .workspace { grid-template-columns: 1fr 1fr; }
+  }
+  .pane {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  .pane-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .pane-title {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .counter {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--accent);
+  }
+  textarea {
+    width: 100%;
+    min-height: 230px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 13px;
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-emerald { background: var(--accent); color: #031f14; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-subtle {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-wipe {
+    background: rgba(244, 63, 94, 0.12);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    color: #fda4af;
+    margin-left: auto;
+  }
+
+  /* Token Key Drawer */
+  .vault {
+    display: none;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .vault-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .tag-chip {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: var(--muted);
+  }
+  .tag-chip b { color: var(--accent); font-weight: 600; }
+
+  footer {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-mark">AG</div>
+      <div>
+        <h1>AirGap Redact</h1>
+        <p>Zero-Leak Executive Sandbox &bull; Price Built, Inc.</p>
+      </div>
+    </div>
+    <div class="status-pill">
+      <span class="pulse"></span>
+      <span id="netState">AIR-GAPPED &bull; RAM ONLY</span>
+    </div>
+  </header>
+
+  <section class="controls">
+    <div class="pills">
+      <label class="pill"><input type="checkbox" id="chkEmail" checked onchange="liveScrub()"><span>Emails</span></label>
+      <label class="pill"><input type="checkbox" id="chkPhone" checked onchange="liveScrub()"><span>Phones</span></label>
+      <label class="pill"><input type="checkbox" id="chkSSN" checked onchange="liveScrub()"><span>SSNs</span></label>
+      <label class="pill"><input type="checkbox" id="chkMoney" checked onchange="liveScrub()"><span>Dollar Amounts</span></label>
+      <label class="pill"><input type="checkbox" id="chkEIN" checked onchange="liveScrub()"><span>EINs</span></label>
+      <label class="pill"><input type="checkbox" id="chkCard" checked onchange="liveScrub()"><span>Cards</span></label>
+    </div>
+    <div class="input-bar">
+      <input type="text" id="customTerms" oninput="liveScrub()" placeholder="Custom confidential names or codenames (comma-separated)...">
+      <select id="redactMode" onchange="liveScrub()">
+        <option value="token">Reversible AI Tokens ([ENTITY_1])</option>
+        <option value="blackout">Permanent Mask ([REDACTED])</option>
+      </select>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <div class="pane">
+      <div class="pane-head">
+        <span class="pane-title">Confidential Source</span>
+        <span class="counter" id="charCount">0 chars</span>
+      </div>
+      <textarea id="inputText" oninput="liveScrub()" placeholder="Paste sensitive memo, contract, or notes here for instant local redaction..."></textarea>
+      <div class="actions">
+        <button class="btn-subtle" onclick="loadSample()">Sample Memo</button>
+        <button class="btn-wipe" onclick="wipeAll()">Wipe RAM</button>
+      </div>
+    </div>
+
+    <div class="pane">
+      <div class="pane-head">
+        <span class="pane-title">Sanitized Safe Output</span>
+        <span class="counter" id="scrubCount">0 items masked</span>
+      </div>
+      <textarea id="outputText" readonly placeholder="Clean, AI-safe text appears here automatically..."></textarea>
+      <div class="actions">
+        <button class="btn-emerald" onclick="copySafe()">Copy Safe Text</button>
+        <button class="btn-blue" onclick="restoreAll()">Restore Originals</button>
+      </div>
+      <div class="vault" id="vaultBox">
+        <div class="pane-title">Session Key (Local RAM Only)</div>
+        <div class="vault-grid" id="vaultGrid"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Price Built, Inc. &bull; Single-File Offline Utility &bull;
+    <a href="#verify" onclick="verifySecurity(event)">Verify Zero-Network Audit</a>
+  </footer>
+</div>
+
+<script>
+  var tokenMap = {};
+  var counters = {};
+
+  function syncNet() {
+    var el = document.getElementById('netState');
+    el.textContent = navigator.onLine
+      ? 'ZERO CLOUD CALLS | LOCAL RAM'
+      : 'OFFLINE VERIFIED | 100% AIR-GAPPED';
+  }
+  window.addEventListener('online', syncNet);
+  window.addEventListener('offline', syncNet);
+  syncNet();
+
+  function makeToken(label, raw, mode) {
+    if (mode === 'blackout') return '[REDACTED_' + label + ']';
+    for (var k in tokenMap) {
+      if (tokenMap[k] === raw) return k;
+    }
+    counters[label] = (counters[label] || 0) + 1;
+    var tok = '[' + label + '_' + counters[label] + ']';
+    tokenMap[tok] = raw;
+    return tok;
+  }
+
+  function cleanRx(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function liveScrub() {
+    var src = document.getElementById('inputText').value;
+    document.getElementById('charCount').textContent = src.length + ' chars';
+
+    if (!src.trim()) {
+      document.getElementById('outputText').value = '';
 
