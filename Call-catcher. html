@@ -1,0 +1,553 @@
+{
+  "name": "callcatcher",
+  "version": "1.0.0",
+  "description": "Missed-call text-back for contractors",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "stripe": "^14.0.0",
+    "twilio": "^5.0.0"
+  }
+}{
+  "name": "callcatcher",
+  "version": "1.0.0",
+  "description": "Missed-call text-back for contractors",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "stripe": "^14.0.0",
+    "twilio": "^5.0.0"
+  }
+}require('dotenv').config();
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const cors = require('cors');
+const twilio = require('twilio');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const DB_PATH = path.join(__dirname, 'db.json');
+
+// --- Simple JSON DB (Perfect for first 20 customers, migrate to Supabase later) ---
+function loadDB() {
+  try {
+    return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+  } catch (e) {
+    return { accounts: [], messages: [], calls: [], optOuts: [] };
+  }
+}
+function saveDB(db) {
+  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2));
+}
+
+// --- Clients ---
+let twilioClient = null;
+if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN) {
+  twilioClient = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
+}
+let stripe = null;
+if (process.env.STRIPE_SECRET_KEY) {
+  stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+}
+
+app.use(cors());
+app.use(express.urlencoded({ extended: false }));
+// Use JSON parser except for Stripe webhook
+app.use((req, res, next) => {
+  if (req.originalUrl === '/stripe-webhook') return next();
+  express.json()(req, res, next);
+});
+app.use(express.static('public'));
+
+// Helpers
+function getAccountByTwilioNumber(toNumber) {
+  const db = loadDB();
+  // Normalize: compare last 10 digits
+  const clean = (n) => (n || '').replace(/\D/g, '').slice(-10);
+  return db.accounts.find(a => clean(a.twilioNumber) === clean(toNumber));
+}
+function getAccountById(id) {
+  const db = loadDB();
+  return db.accounts.find(a => a.id === id);
+}
+async function sendSms(from, to, body) {
+  if (!twilioClient) {
+    console.log(`[MOCK SMS] From ${from} To ${to}: ${body}`);
+    return { sid: 'mock_' + Date.now() };
+  }
+  return await twilioClient.messages.create({ from, to, body });
+}
+
+// ================= TWILIO VOICE =================
+// Set this as Voice Webhook in Twilio: https://YOUR-APP.onrender.com/voice
+app.post('/voice', (req, res) => {
+  const to = req.body.To;
+  const from = req.body.From;
+  const account = getAccountByTwilioNumber(to);
+  const VoiceResponse = twilio.twiml.VoiceResponse;
+  const twiml = new VoiceResponse();
+
+  if (!account) {
+    twiml.say('Sorry, this number is not configured.');
+    res.type('text/xml').send(twiml.toString());
+    return;
+  }
+
+  // Try to ring owner for 20 seconds, then go to /call-complete
+  const dial = twiml.dial({
+    timeout: 20,
+    action: `/call-complete?accountId=${account.id}&caller=${encodeURIComponent(from)}`,
+    method: 'POST'
+  });
+  dial.number(account.ownerPhone);
+  // If owner doesn't answer, caller hears this while we text them
+  twiml.say('Sorry we missed you. We just sent you a text so we can help you faster.');
+
+  res.type('text/xml').send(twiml.toString());
+});
+
+// After Dial attempt
+app.post('/call-complete', async (req, res) => {
+  const accountId = req.query.accountId;
+  const caller = req.query.caller;
+  const dialStatus = req.body.DialCallStatus; // completed, no-answer, busy, failed, canceled
+  const VoiceResponse = twilio.twiml.VoiceResponse;
+  const twiml = new VoiceResponse();
+
+  const db = loadDB();
+  const account = db.accounts.find(a => a.id === accountId);
+
+  if (account) {
+    db.calls.push({
+      id: 'call_' + Date.now(),
+      accountId,
+      from: caller,
+      status: dialStatus,
+      timestamp: new Date().toISOString()
+    });
+    saveDB(db);
+
+    // If MISSED, send auto-text (unless opted out)
+    if (dialStatus !== 'completed' && caller) {
+      const isOptedOut = db.optOuts.includes(caller.replace(/\D/g, '').slice(-10));
+      if (!isOptedOut) {
+        let template = account.template || "Hey it's {{business}} - sorry we missed you, we're on a job. What do you need + what's the service address? Send photos here for fastest quote. Reply STOP to opt-out.";
+        template = template.replace(/{{business}}/g, account.businessName).replace(/{business}/g, account.businessName);
+        // Enforce compliance footer
+        if (!template.toUpperCase().includes('STOP')) {
+          template += ' Reply STOP to opt-out.';
+        }
+        try {
+          await sendSms(account.twilioNumber, caller, template);
+          const db2 = loadDB();
+          db2.messages.push({
+            id: 'msg_' + Date.now(),
+            accountId,
+            from: account.twilioNumber,
+            to: caller,
+            body: template,
+            direction: 'outbound-auto',
+            timestamp: new Date().toISOString()
+          });
+          saveDB(db2);
+        } catch (err) {
+          console.error('Auto-text failed:', err.message);
+        }
+      }
+    }
+  }
+  res.type('text/xml').send(twiml.toString());
+});
+
+// ================= TWILIO SMS INBOX =================
+// Set this as Messaging Webhook in Twilio: https://YOUR-APP.onrender.com/sms
+app.post('/sms', async (req, res) => {
+  const from = req.body.From;
+  const to = req.body.To;
+  const body = (req.body.Body || '').trim();
+  const VoiceResponse = twilio.twiml.MessagingResponse;
+  const twiml = new VoiceResponse();
+  const db = loadDB();
+
+  const cleanFrom = from.replace(/\D/g, '').slice(-10);
+
+  // TCPA Compliance: STOP / HELP
+  if (body.toUpperCase() === 'STOP') {
+    if (!db.optOuts.includes(cleanFrom)) {
+      db.optOuts.push(cleanFrom);
+      saveDB(db);
+    }
+    twiml.message('You have been unsubscribed and will receive no further messages. Reply START to re-subscribe.');
+    res.type('text/xml').send(twiml.toString());
+    return;
+  }
+  if (body.toUpperCase() === 'START') {
+    db.optOuts = db.optOuts.filter(n => n !== cleanFrom);
+    saveDB(db);
+    twiml.message('You have been re-subscribed.');
+    res.type('text/xml').send(twiml.toString());
+    return;
+  }
+  if (body.toUpperCase() === 'HELP') {
+    twiml.message('CallCatcher alerts from your contractor. Reply STOP to opt-out. For help call your contractor directly.');
+    res.type('text/xml').send(twiml.toString());
+    return;
+  }
+  if (db.optOuts.includes(cleanFrom)) {
+    res.type('text/xml').send(twiml.toString());
+    return; // ignore opted out
+  }
+
+  const account = getAccountByTwilioNumber(to);
+  if (!account) {
+    res.type('text/xml').send(twiml.toString());
+    return;
+  }
+
+  // Save inbound lead message
+  db.messages.push({
+    id: 'msg_' + Date.now(),
+    accountId: account.id,
+    from: from,
+    to: to,
+    body: body,
+    direction: 'inbound',
+    timestamp: new Date().toISOString()
+  });
+  saveDB(db);
+
+  // Forward to owner
+  try {
+    await sendSms(account.twilioNumber, account.ownerPhone, `New lead ${from}: ${body}`);
+  } catch (err) {
+    console.error('Forward to owner failed:', err.message);
+  }
+
+  res.type('text/xml').send(twiml.toString());
+});
+
+// ================= DASHBOARD API =================
+app.post('/api/account', (req, res) => {
+  const { id, businessName, ownerPhone, twilioNumber, template, reviewLink } = req.body;
+  if (!businessName || !ownerPhone || !twilioNumber) {
+    return res.status(400).json({ error: 'businessName, ownerPhone, twilioNumber required' });
+  }
+  const db = loadDB();
+  if (id) {
+    const acc = db.accounts.find(a => a.id === id);
+    if (!acc) return res.status(404).json({ error: 'Not found' });
+    acc.businessName = businessName;
+    acc.ownerPhone = ownerPhone;
+    acc.twilioNumber = twilioNumber;
+    acc.template = template;
+    acc.reviewLink = reviewLink;
+    saveDB(db);
+    return res.json(acc);
+  } else {
+    const newAcc = {
+      id: 'acc_' + Date.now(),
+      businessName, ownerPhone, twilioNumber, template, reviewLink,
+      active: true,
+      createdAt: new Date().toISOString()
+    };
+    db.accounts.push(newAcc);
+    saveDB(db);
+    return res.json(newAcc);
+  }
+});
+
+app.get('/api/account/:id', (req, res) => {
+  const acc = getAccountById(req.params.id);
+  if (!acc) return res.status(404).json({ error: 'Not found' });
+  res.json(acc);
+});
+
+app.get('/api/inbox/:accountId', (req, res) => {
+  const db = loadDB();
+  const messages = db.messages.filter(m => m.accountId === req.params.accountId).slice(-100).reverse();
+  const calls = db.calls.filter(c => c.accountId === req.params.accountId).slice(-50).reverse();
+  res.json({ messages, calls });
+});
+
+app.post('/api/reply', async (req, res) => {
+  const { accountId, to, body } = req.body;
+  const account = getAccountById(accountId);
+  if (!account) return res.status(404).json({ error: 'Account not found' });
+  try {
+    await sendSms(account.twilioNumber, to, body);
+    const db = loadDB();
+    db.messages.push({
+      id: 'msg_' + Date.now(),
+      accountId, from: account.twilioNumber, to, body,
+      direction: 'outbound-manual',
+      timestamp: new Date().toISOString()
+    });
+    saveDB(db);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/stats/:accountId', (req, res) => {
+  const db = loadDB();
+  const calls = db.calls.filter(c => c.accountId === req.params.accountId);
+  const messages = db.messages.filter(m => m.accountId === req.params.accountId);
+  const missed = calls.filter(c => c.status !== 'completed').length;
+  const inbound = messages.filter(m => m.direction === 'inbound').length;
+  const replied = messages.filter(m => m.direction === 'outbound-manual').length;
+  res.json({
+    totalCalls: calls.length,
+    missedCalls: missed,
+    inboundLeads: inbound,
+    manualReplies: replied,
+    estimatedSaved: missed * 750 // avg job value assumption for display
+  });
+});
+
+// ================= STRIPE (Optional for auto-billing) =================
+app.post('/api/create-checkout-session', async (req, res) => {
+  if (!stripe) return res.status(500).json({ error: 'Stripe not configured' });
+  const { accountId, email } = req.body;
+  const session = await stripe.checkout.sessions.create({
+    mode: 'subscription',
+    customer_email: email,
+    line_items: [{ price: process.env.STRIPE_PRICE_ID, quantity: 1 }],
+    success_url: `${process.env.APP_URL}/?accountId=${accountId}&paid=1`,
+    cancel_url: `${process.env.APP_URL}/?accountId=${accountId}&canceled=1`,
+    metadata: { accountId }
+  });
+  res.json({ url: session.url });
+});
+
+app.post('/stripe-webhook', express.raw({ type: 'application/json' }), (req, res) => {
+  if (!stripe) return res.sendStatus(200);
+  const sig = req.headers['stripe-signature'];
+  try {
+    const event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
+    if (event.type === 'checkout.session.completed') {
+      const accountId = event.data.object.metadata?.accountId;
+      if (accountId) {
+        const db = loadDB();
+        const acc = db.accounts.find(a => a.id === accountId);
+        if (acc) { acc.active = true; saveDB(db); }
+      }
+    }
+    res.sendStatus(200);
+  } catch (err) {
+    console.error('Stripe webhook error:', err.message);
+    res.status(400).send(`Webhook Error: ${err.message}`);
+  }
+});
+
+app.listen(PORT, () => console.log(`CallCatcher running on port ${PORT}`));PORT=3000
+APP_URL=http://localhost:3000
+TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+TWILIO_AUTH_TOKEN=your_twilio_auth_token_here
+STRIPE_SECRET_KEY=sk_test_your_key_here
+STRIPE_PRICE_ID=price_your_79usd_price_id
+STRIPE_WEBHOOK_SECRET=whsec_your_secret_herenode_modules/
+.env
+.DS_Store<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CallCatcher Dashboard</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>📞 CallCatcher</h1>
+    <p>Missed-call text-back on autopilot</p>
+  </header>
+
+  <section class="card">
+    <h2>1. Business Settings</h2>
+    <input id="businessName" placeholder="Business Name (e.g. Mike's Plumbing)" />
+    <input id="ownerPhone" placeholder="Owner Cell (+15551234567)" />
+    <input id="twilioNumber" placeholder="Twilio Number (+15557654321)" />
+    <textarea id="template" rows="3" placeholder="Auto-reply template..."></textarea>
+    <input id="reviewLink" placeholder="Google Review Link (optional)" />
+    <button onclick="saveAccount()">Save Settings</button>
+    <p id="saveMsg" class="muted"></p>
+    <p class="muted">Account ID: <span id="accountIdLabel">new</span></p>
+  </section>
+
+  <section class="card">
+    <h2>2. This Week</h2>
+    <div class="stats">
+      <div><strong id="statMissed">0</strong><span>Missed Caught</span></div>
+      <div><strong id="statLeads">0</strong><span>Texts In</span></div>
+      <div><strong id="statSaved">$0</strong><span>Est. Saved</span></div>
+    </div>
+    <p class="muted">We caught these calls. Reply fast or lose them.</p>
+  </section>
+
+  <section class="card">
+    <h2>3. Inbox</h2>
+    <button onclick="loadInbox()" class="secondary">Refresh Inbox</button>
+    <div id="inbox"></div>
+    <h3>Reply to Lead</h3>
+    <input id="replyTo" placeholder="Lead number +1555..." />
+    <textarea id="replyBody" rows="2" placeholder="Type reply..."></textarea>
+    <button onclick="sendReply()">Send Text</button>
+  </section>
+
+  <section class="card">
+    <h2>4. Billing</h2>
+    <input id="billingEmail" placeholder="Billing email" />
+    <button onclick="startCheckout()">Activate $79/mo Subscription</button>
+    <p class="muted">Runs to your corp Stripe account. Auto-retries failed payments.</p>
+  </section>
+</div>
+<script src="app.js"></script>
+</body>
+</html>* { box-sizing: border-box; font-family: -apple-system, Arial, sans-serif; }
+body { background: #f5f6f8; margin: 0; padding: 16px; color: #222; }
+.container { max-width: 640px; margin: 0 auto; }
+header { text-align: center; margin-bottom: 16px; }
+header h1 { margin: 0; }
+.card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+input, textarea { width: 100%; padding: 12px; margin: 6px 0; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; }
+button { width: 100%; padding: 13px; background: #111; color: #fff; border: 0; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+button.secondary { background: #e9ebef; color: #111; }
+.muted { color: #777; font-size: 13px; }
+.stats { display: flex; gap: 12px; text-align: center; }
+.stats div { flex: 1; background: #f5f6f8; border-radius: 8px; padding: 12px; }
+.stats strong { display: block; font-size: 22px; }
+.stats span { font-size: 12px; color: #666; }
+#inbox { max-height: 400px; overflow-y: auto; margin: 10px 0; border-top: 1px solid #eee; }
+.msg { padding: 10px; border-bottom: 1px solid #eee; }
+.msg small { color: #888; display: block; }
+.msg.inbound { border-left: 4px solid #22c55e; }
+.msg.outbound-auto { border-left: 4px solid #3b82f6; }
+.msg.outbound-manual { border-left: 4px solid #111; }let accountId = new URLSearchParams(window.location.search).get('accountId') || localStorage.getItem('cc_accountId') || '';
+
+if (accountId) {
+  document.getElementById('accountIdLabel').textContent = accountId;
+  loadAccount();
+  loadInbox();
+  loadStats();
+  setInterval(() => { loadInbox(); loadStats(); }, 8000);
+} else {
+  document.getElementById('template').value = "Hey it's {{business}} - sorry we missed you, we're on a job. What do you need + what's the service address? Send photos here for fastest quote. Reply STOP to opt-out.";
+}
+
+async function saveAccount() {
+  const payload = {
+    id: accountId || undefined,
+    businessName: document.getElementById('businessName').value,
+    ownerPhone: document.getElementById('ownerPhone').value,
+    twilioNumber: document.getElementById('twilioNumber').value,
+    template: document.getElementById('template').value,
+    reviewLink: document.getElementById('reviewLink').value
+  };
+  const res = await fetch('/api/account', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (data.id) {
+    accountId = data.id;
+    localStorage.setItem('cc_accountId', accountId);
+    document.getElementById('accountIdLabel').textContent = accountId;
+    document.getElementById('saveMsg').textContent = 'Saved! Bookmark: ?accountId=' + accountId;
+    loadStats();
+  } else {
+    document.getElementById('saveMsg').textContent = 'Error: ' + (data.error || 'failed');
+  }
+}
+
+async function loadAccount() {
+  const res = await fetch('/api/account/' + accountId);
+  if (!res.ok) return;
+  const a = await res.json();
+  document.getElementById('businessName').value = a.businessName || '';
+  document.getElementById('ownerPhone').value = a.ownerPhone || '';
+  document.getElementById('twilioNumber').value = a.twilioNumber || '';
+  document.getElementById('template').value = a.template || '';
+  document.getElementById('reviewLink').value = a.reviewLink || '';
+}
+
+async function loadInbox() {
+  if (!accountId) return;
+  const res = await fetch('/api/inbox/' + accountId);
+  const data = await res.json();
+  const box = document.getElementById('inbox');
+  box.innerHTML = '';
+  const all = [
+    ...data.messages.map(m => ({ t: m.timestamp, html: `<div class="msg ${m.direction}"><small>${m.timestamp} | ${m.direction} | ${m.from} → ${m.to}</small>${m.body}</div>` })),
+    ...data.calls.map(c => ({ t: c.timestamp, html: `<div class="msg"><small>${c.timestamp} | CALL ${c.status}</small>📞 Call from ${c.from} - ${c.status}</div>` }))
+  ].sort((a,b) => new Date(b.t) - new Date(a.t));
+
+  box.innerHTML = all.length ? all.map(x => x.html).join('') : '<p class="muted">No activity yet. Miss a call to test.</p>';
+}
+
+async function loadStats() {
+  if (!accountId) return;
+  const res = await fetch('/api/stats/' + accountId);
+  const s = await res.json();
+  document.getElementById('statMissed').textContent = s.missedCalls;
+  document.getElementById('statLeads').textContent = s.inboundLeads;
+  document.getElementById('statSaved').textContent = '$' + s.estimatedSaved.toLocaleString();
+}
+
+async function sendReply() {
+  const to = document.getElementById('replyTo').value;
+  const body = document.getElementById('replyBody').value;
+  if (!to || !body) return alert('Enter number and message');
+  const res = await fetch('/api/reply', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ accountId, to, body })
+  });
+  const data = await res.json();
+  if (data.success) {
+    document.getElementById('replyBody').value = '';
+    loadInbox();
+  } else alert(data.error);
+}
+
+async function startCheckout() {
+  const email = document.getElementById('billingEmail').value;
+  if (!email || !accountId) return alert('Save settings + enter billing email first');
+  const res = await fetch('/api/create-checkout-session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ accountId, email })
+  });
+  const data = await res.json();
+  if (data.url) window.location.href = data.url;
+  else alert(data.error || 'Stripe not configured yet');
+}# CallCatcher
+Missed-call text-back for contractors. Runs under your existing corp.
+
+## Quick Deploy
+1. Push this folder to GitHub
+2. Create free account on Render.com -> New Web Service -> Connect repo
+3. Build: `npm install`, Start: `npm start`
+4. Add Environment Variables from `.env.example` in Render dashboard
+5. In Twilio Console for each number:
+   - Voice Webhook: `https://YOUR-APP.onrender.com/voice`
+   - Messaging Webhook: `https://YOUR-APP.onrender.com/sms`
+
+## How to onboard a plumber in 5 mins
+1. Buy local Twilio number ($1.15/mo)
+2. Open `https://YOUR-APP.onrender.com/?accountId=NEW`, fill settings, Save
+3. Tell owner: Forward on no-answer to Twilio number, or put Twilio number on Google Business
+4. Test: Call Twilio number, hang up after 2 rings, check auto-text
+5. Send Stripe Payment Link for $79/mo
