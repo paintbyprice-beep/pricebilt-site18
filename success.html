@@ -1,1 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscription Active — Pricebilt Proxy</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 24px 16px;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 28px 22px;
+    }
+    .badge {
+      display: inline-block;
+      background: #065f46;
+      color: #6ee7b7;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; }
+    p { color: #cbd5e1; font-size: 0.95rem; }
+    .key-box {
+      background: #020617;
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      word-break: break-all;
+    }
+    code { color: #38bdf8; font-size: 0.95rem; }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover { background: #1d4ed8; }
+    pre {
+      background: #020617;
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+    .warn {
+      background: #451a03;
+      border: 1px solid #b45309;
+      color: #fde68a;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="badge">● ACTIVE — $75/MO PRO PLAN</span>
+    <h1>Your Pricebilt Proxy Key is Ready</h1>
+    <p>Save your API key below. For security, it is only shown once on this screen.</p>
+
+    <div class="key-box">
+      <code id="apiKey">Loading your pb_live_ key...</code>
+      <button onclick="copyKey()">Copy Key</button>
+    </div>
+
+    <div class="warn">
+      <strong>Important:</strong> Copy and store this key in your <code>.env</code> file now. If you lose it, email <strong>Brian@pricebilt.info</strong> for a key rotation.
+    </div>
+
+    <h3 style="margin-top: 24px;">2-Line Drop-In Quickstart</h3>
+    <pre>import OpenAI from "openai";
+
+const client = new OpenAI({
+  apiKey: "YOUR_OPENAI_KEY",
+  baseURL: "https://pricebilt.info",
+  defaultHeaders: { "X-Pricebilt-Key": "YOUR_PB_LIVE_KEY" }
+});</pre>
+  </div>
+
+  <script>
+    async function loadKey() {
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get("session_id");
+      const keyEl = document.getElementById("apiKey");
+
+      if (!sessionId) {
+        keyEl.textContent = "Missing session_id. Check your email or contact Brian@pricebilt.info.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`/verify-session?session_id=${encodeURIComponent(sessionId)}`);
+        const data = await res.json();
+        if (data.apiKey) {
+          keyEl.textContent = data.apiKey;
+        } else {
+          keyEl.textContent = data.error || "Key provisioning in progress. Refresh in 5 seconds.";
+        }
+      } catch (err) {
+        keyEl.textContent = "Connection error. Refresh this page in a few seconds.";
+      }
+    }
+
+    function copyKey() {
+      const text = document.getElementById("apiKey").textContent;
+      navigator.clipboard.writeText(text);
+      alert("API key copied to clipboard!");
+    }
+
+    loadKey();
+  </script>
+</body>
+</html>
 
